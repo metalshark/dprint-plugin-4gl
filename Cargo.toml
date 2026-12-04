@@ -1,11 +1,13 @@
 [workspace]
 resolver = "2"
 members         = [
+  "crates/biome_l4g_factory",
   "crates/biome_l4g_syntax",
   "xtask/codegen",
   "xtask/ungrammar",
 ]
 default-members = [
+  "crates/biome_l4g_factory",
   "crates/biome_l4g_syntax",
 ]
 
@@ -28,6 +30,7 @@ biome_rowan       = "=0.7.3"
 biome_string_case = "=0.7.3"
 
 # This repository.
+biome_l4g_syntax  = { path = "crates/biome_l4g_syntax" }
 biome_ungrammar   = { path = "xtask/ungrammar" }
 
 # Third party, versions as Biome 0.7.3 uses them.
