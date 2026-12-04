@@ -1,0 +1,19 @@
+.DS_Store
+# Build output
+**/target
+/dist
+# Editors
+.vscode/*
+.idea
+.zed/*
+# Pending snapshots
+*.snap.new
+*.pending-snap
+# Private corpora and local settings never live in this repository
+.env
+.env.*
+/corpus
+# Local scratch
+/scratch
+# Local extra terms for scripts/pre-push (copy scripts/denylist-terms.example.txt)
+/scripts/denylist-terms.txt

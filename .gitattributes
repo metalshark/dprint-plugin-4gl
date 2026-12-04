@@ -1,0 +1,32 @@
+# Normalise text to LF, as Biome does.
+* text=auto eol=lf
+
+# Generated files.
+**/generated/* linguist-generated=true text=auto eol=lf
+
+# Binary files
+*.wasm binary
+
+# Fixtures that must keep their bytes (CRLF, lone CR, NUL) are listed with -text. A test in the formatter crate
+# checks that every fixture with a carriage return is listed.
+
+# Parser fixtures.
+/crates/biome_l4g_parser/tests/l4g_test_suite/ok/lexical/crlf.src -text
+/crates/biome_l4g_parser/tests/l4g_test_suite/ok/lexical/crlf.src.snap -text
+/crates/biome_l4g_parser/tests/l4g_test_suite/ok/lexical/lone_cr.src -text
+/crates/biome_l4g_parser/tests/l4g_test_suite/ok/lexical/lone_cr.src.snap -text
+/crates/biome_l4g_parser/tests/l4g_test_suite/ok/lexical/continuation_crlf.src -text
+/crates/biome_l4g_parser/tests/l4g_test_suite/ok/lexical/continuation_crlf.src.snap -text
+/crates/biome_l4g_parser/tests/l4g_test_suite/err/declarations/mask_nul.src -text
+/crates/biome_l4g_parser/tests/l4g_test_suite/err/declarations/mask_nul.src.snap -text
+
+# Formatter fixtures.
+/crates/biome_l4g_formatter/tests/specs/l4g/ignore_biome_crlf/*.src -text
+/crates/biome_l4g_formatter/tests/specs/l4g/ignore_biome_cr/*.src -text
+/crates/biome_l4g_formatter/tests/specs/l4g/line_endings/crlf/*.src -text
+/crates/biome_l4g_formatter/tests/specs/l4g/line_endings/cr/*.src -text
+/crates/biome_l4g_formatter/tests/specs/l4g/line_endings/lf_forced/crlf_input.src -text
+/crates/biome_l4g_formatter/tests/specs/l4g/line_endings/lf_forced/lone_cr_input.src -text
+/crates/biome_l4g_formatter/tests/specs/l4g/bogus/unchanged_by_default/crlf_kept.src -text
+/crates/biome_l4g_formatter/tests/specs/l4g/bogus/unchanged_by_default/mixed_endings_no_final_newline_kept.src -text
+/crates/biome_l4g_formatter/tests/specs/l4g/trivia_crlf/*.src -text
