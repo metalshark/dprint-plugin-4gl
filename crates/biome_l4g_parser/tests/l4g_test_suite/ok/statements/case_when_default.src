@@ -1,0 +1,6 @@
+Case TYPE
+  When 1
+    A = 1
+  When Default
+    A = 2
+Endcase

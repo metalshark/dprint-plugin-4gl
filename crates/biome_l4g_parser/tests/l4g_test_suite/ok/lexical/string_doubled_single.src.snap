@@ -1,0 +1,27 @@
+---
+source: crates/biome_l4g_parser/tests/spec_test/mod.rs
+expression: snapshot
+---
+## Input
+```src
+B = 'it''s'
+
+```
+
+## CST
+
+```
+0: L4G_ROOT@0..12
+  0: (empty)
+  1: L4G_STATEMENT_LIST@0..12
+    0: L4G_ASSIGNMENT_STATEMENT@0..11
+      0: L4G_NAME_REFERENCE@0..2
+        0: IDENT@0..2 "B" [] [Whitespace(" ")]
+      1: EQ@2..4 "=" [] [Whitespace(" ")]
+      2: L4G_STRING_LITERAL_EXPRESSION@4..11
+        0: L4G_STRING_LITERAL@4..11 "'it''s'" [] []
+    1: L4G_STATEMENT_SEPARATOR@11..12
+      0: EOL@11..12 "\n" [] []
+  2: EOF@12..12 "" [] []
+
+```

@@ -1,0 +1,43 @@
+---
+source: crates/biome_l4g_parser/tests/spec_test/mod.rs
+expression: snapshot
+---
+## Input
+```src
+Gosub LABEL junk
+
+```
+
+## CST
+
+```
+0: L4G_ROOT@0..17
+  0: (empty)
+  1: L4G_STATEMENT_LIST@0..17
+    0: L4G_GOSUB_STATEMENT@0..12
+      0: GOSUB_KW@0..6 "Gosub" [] [Whitespace(" ")]
+      1: L4G_LABEL_REFERENCE@6..12
+        0: IDENT@6..12 "LABEL" [] [Whitespace(" ")]
+      2: (empty)
+    1: L4G_BOGUS_STATEMENT@12..16
+      0: IDENT@12..16 "junk" [] []
+    2: L4G_STATEMENT_SEPARATOR@16..17
+      0: EOL@16..17 "\n" [] []
+  2: EOF@17..17 "" [] []
+
+```
+
+## Diagnostics
+
+```
+gosub_junk.src:1:13 parse ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+  × Unexpected `junk` after a complete statement.
+  
+  > 1 │ Gosub LABEL junk
+      │             ^^^^
+    2 │ 
+  
+  i Separate statements with a line end or a `:`.
+  
+```

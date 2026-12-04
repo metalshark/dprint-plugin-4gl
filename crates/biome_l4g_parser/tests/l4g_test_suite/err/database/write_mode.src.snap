@@ -1,0 +1,48 @@
+---
+source: crates/biome_l4g_parser/tests/spec_test/mod.rs
+expression: snapshot
+---
+## Input
+```src
+Write [ABC] First
+
+```
+
+## CST
+
+```
+0: L4G_ROOT@0..18
+  0: (empty)
+  1: L4G_STATEMENT_LIST@0..18
+    0: L4G_DATABASE_STATEMENT@0..17
+      0: WRITE_KW@0..6 "Write" [] [Whitespace(" ")]
+      1: L4G_EXPRESSION_LIST@6..12
+        0: L4G_CLASS_REFERENCE@6..12
+          0: L_BRACK@6..7 "[" [] []
+          1: (empty)
+          2: L4G_ALIAS_REFERENCE@7..10
+            0: IDENT@7..10 "ABC" [] []
+          3: R_BRACK@10..12 "]" [] [Whitespace(" ")]
+      2: L4G_READ_MODE@12..17
+        0: FIRST_KW@12..17 "First" [] []
+      3: L4G_CLAUSE_LIST@17..17
+    1: L4G_STATEMENT_SEPARATOR@17..18
+      0: EOL@17..18 "\n" [] []
+  2: EOF@18..18 "" [] []
+
+```
+
+## Diagnostics
+
+```
+write_mode.src:1:13 parse ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+  × `Write` does not take a read mode.
+  
+  > 1 │ Write [ABC] First
+      │             ^^^^^
+    2 │ 
+  
+  i Only `Read`, `Readlock`, `Rewrite` and `Delete` take `First`, `Last`, `Next`, `Prev` or `Curr`.
+  
+```

@@ -1,0 +1,54 @@
+---
+source: crates/biome_l4g_parser/tests/spec_test/mod.rs
+expression: snapshot
+---
+## Input
+```src
+Funprog
+
+```
+
+## CST
+
+```
+0: L4G_ROOT@0..8
+  0: (empty)
+  1: L4G_STATEMENT_LIST@0..8
+    0: L4G_SUBPROG_STATEMENT@0..8
+      0: FUNPROG_KW@0..7 "Funprog" [] []
+      1: (empty)
+      2: (empty)
+      3: L4G_STATEMENT_LIST@7..8
+        0: L4G_STATEMENT_SEPARATOR@7..8
+          0: EOL@7..8 "\n" [] []
+      4: (empty)
+  2: EOF@8..8 "" [] []
+
+```
+
+## Diagnostics
+
+```
+funprog.src:1:8 parse ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+  × Expected a name, found the end of the line.
+  
+  > 1 │ Funprog
+      │        
+    2 │ 
+  
+funprog.src:2:1 parse ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+  × `Funprog` is never closed: expected `End`.
+  
+    1 │ Funprog
+  > 2 │ 
+      │ 
+  
+  i `Funprog` starts here.
+  
+  > 1 │ Funprog
+      │ ^^^^^^^
+    2 │ 
+  
+```

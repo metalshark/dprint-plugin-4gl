@@ -1,0 +1,52 @@
+---
+source: crates/biome_l4g_parser/tests/spec_test/mod.rs
+expression: snapshot
+---
+## Input
+```src
+Variable Char A() Sized
+
+```
+
+## CST
+
+```
+0: L4G_ROOT@0..24
+  0: (empty)
+  1: L4G_STATEMENT_LIST@0..24
+    0: L4G_DECLARATION_STATEMENT@0..23
+      0: (empty)
+      1: VARIABLE_KW@0..9 "Variable" [] [Whitespace(" ")]
+      2: L4G_TYPE@9..14
+        0: CHAR_KW@9..14 "Char" [] [Whitespace(" ")]
+      3: L4G_DECLARATOR_LIST@14..23
+        0: L4G_DECLARATOR@14..23
+          0: L4G_NAME_BINDING@14..15
+            0: IDENT@14..15 "A" [] []
+          1: L4G_SIZE_CLAUSE@15..18
+            0: L_PAREN@15..16 "(" [] []
+            1: (empty)
+            2: R_PAREN@16..18 ")" [] [Whitespace(" ")]
+          2: L4G_DIMENSION_LIST@18..18
+          3: L4G_SIZED_CLAUSE@18..23
+            0: SIZED_KW@18..23 "Sized" [] []
+            1: (empty)
+          4: (empty)
+    1: L4G_STATEMENT_SEPARATOR@23..24
+      0: EOL@23..24 "\n" [] []
+  2: EOF@24..24 "" [] []
+
+```
+
+## Diagnostics
+
+```
+sized.src:1:24 parse ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+  × Expected an expression, found the end of the line.
+  
+  > 1 │ Variable Char A() Sized
+      │                        
+    2 │ 
+  
+```

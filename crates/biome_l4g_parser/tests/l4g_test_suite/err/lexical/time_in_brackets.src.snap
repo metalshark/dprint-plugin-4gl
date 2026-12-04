@@ -1,0 +1,62 @@
+---
+source: crates/biome_l4g_parser/tests/spec_test/mod.rs
+expression: snapshot
+---
+## Input
+```src
+X = [12:30:00]
+
+```
+
+## CST
+
+```
+0: L4G_ROOT@0..15
+  0: (empty)
+  1: L4G_STATEMENT_LIST@0..15
+    0: L4G_ASSIGNMENT_STATEMENT@0..10
+      0: L4G_NAME_REFERENCE@0..2
+        0: IDENT@0..2 "X" [] [Whitespace(" ")]
+      1: EQ@2..4 "=" [] [Whitespace(" ")]
+      2: L4G_CLASS_REFERENCE@4..10
+        0: L_BRACK@4..5 "[" [] []
+        1: L4G_CLASS_PREFIX@5..8
+          0: IDENT@5..7 "12" [] []
+          1: COLON@7..8 ":" [] []
+        2: L4G_ALIAS_REFERENCE@8..10
+          0: IDENT@8..10 "30" [] []
+        3: (empty)
+    1: L4G_STATEMENT_SEPARATOR@10..11
+      0: COLON@10..11 ":" [] []
+    2: L4G_BOGUS_STATEMENT@11..14
+      0: L4G_NAME_REFERENCE@11..13
+        0: IDENT@11..13 "00" [] []
+      1: R_BRACK@13..14 "]" [] []
+    3: L4G_STATEMENT_SEPARATOR@14..15
+      0: EOL@14..15 "\n" [] []
+  2: EOF@15..15 "" [] []
+
+```
+
+## Diagnostics
+
+```
+time_in_brackets.src:1:11 parse ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+  × Expected `]`, found `:`.
+  
+  > 1 │ X = [12:30:00]
+      │           ^
+    2 │ 
+  
+time_in_brackets.src:1:14 parse ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+  × Unknown statement.
+  
+  > 1 │ X = [12:30:00]
+      │              ^
+    2 │ 
+  
+  i A statement is an assignment, a label, a block, a database statement or a known instruction.
+  
+```

@@ -1,0 +1,56 @@
+---
+source: crates/biome_l4g_parser/tests/spec_test/mod.rs
+expression: snapshot
+---
+## Input
+```src
+For [ITM]ITMREF Order With KEYX
+  A = 1
+Next
+
+```
+
+## CST
+
+```
+0: L4G_ROOT@0..45
+  0: (empty)
+  1: L4G_STATEMENT_LIST@0..45
+    0: L4G_FOR_STATEMENT@0..44
+      0: FOR_KW@0..4 "For" [] [Whitespace(" ")]
+      1: L4G_FOR_KEY_HEADER@4..31
+        0: L4G_FIELD_REFERENCE@4..16
+          0: L4G_CLASS_REFERENCE@4..9
+            0: L_BRACK@4..5 "[" [] []
+            1: (empty)
+            2: L4G_ALIAS_REFERENCE@5..8
+              0: IDENT@5..8 "ITM" [] []
+            3: R_BRACK@8..9 "]" [] []
+          1: L4G_LITERAL_NAME@9..16
+            0: IDENT@9..16 "ITMREF" [] [Whitespace(" ")]
+        1: (empty)
+        2: L4G_CLAUSE_LIST@16..31
+          0: L4G_ORDER_WITH_CLAUSE@16..31
+            0: ORDER_KW@16..22 "Order" [] [Whitespace(" ")]
+            1: WITH_KW@22..27 "With" [] [Whitespace(" ")]
+            2: L4G_NAME_REFERENCE@27..31
+              0: IDENT@27..31 "KEYX" [] []
+      2: L4G_STATEMENT_LIST@31..40
+        0: L4G_STATEMENT_SEPARATOR@31..32
+          0: EOL@31..32 "\n" [] []
+        1: L4G_ASSIGNMENT_STATEMENT@32..39
+          0: L4G_NAME_REFERENCE@32..36
+            0: IDENT@32..36 "A" [Whitespace("  ")] [Whitespace(" ")]
+          1: EQ@36..38 "=" [] [Whitespace(" ")]
+          2: L4G_NUMBER_LITERAL_EXPRESSION@38..39
+            0: L4G_NUMBER_LITERAL@38..39 "1" [] []
+        2: L4G_STATEMENT_SEPARATOR@39..40
+          0: EOL@39..40 "\n" [] []
+      3: L4G_NEXT_CLAUSE@40..44
+        0: NEXT_KW@40..44 "Next" [] []
+        1: (empty)
+    1: L4G_STATEMENT_SEPARATOR@44..45
+      0: EOL@44..45 "\n" [] []
+  2: EOF@45..45 "" [] []
+
+```

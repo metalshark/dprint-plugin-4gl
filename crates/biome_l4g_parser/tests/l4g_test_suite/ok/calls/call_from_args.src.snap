@@ -1,0 +1,47 @@
+---
+source: crates/biome_l4g_parser/tests/spec_test/mod.rs
+expression: snapshot
+---
+## Input
+```src
+Call SUB2(A, B + 1, "text") From OTHERPROG
+
+```
+
+## CST
+
+```
+0: L4G_ROOT@0..43
+  0: (empty)
+  1: L4G_STATEMENT_LIST@0..43
+    0: L4G_CALL_STATEMENT@0..42
+      0: CALL_KW@0..5 "Call" [] [Whitespace(" ")]
+      1: L4G_NAME_REFERENCE@5..9
+        0: IDENT@5..9 "SUB2" [] []
+      2: L4G_ARGUMENTS@9..28
+        0: L_PAREN@9..10 "(" [] []
+        1: L4G_EXPRESSION_LIST@10..26
+          0: L4G_NAME_REFERENCE@10..11
+            0: IDENT@10..11 "A" [] []
+          1: COMMA@11..13 "," [] [Whitespace(" ")]
+          2: L4G_BINARY_EXPRESSION@13..18
+            0: L4G_NAME_REFERENCE@13..15
+              0: IDENT@13..15 "B" [] [Whitespace(" ")]
+            1: PLUS@15..17 "+" [] [Whitespace(" ")]
+            2: L4G_NUMBER_LITERAL_EXPRESSION@17..18
+              0: L4G_NUMBER_LITERAL@17..18 "1" [] []
+          3: COMMA@18..20 "," [] [Whitespace(" ")]
+          4: L4G_STRING_LITERAL_EXPRESSION@20..26
+            0: L4G_STRING_LITERAL@20..26 "\"text\"" [] []
+        2: R_PAREN@26..28 ")" [] [Whitespace(" ")]
+      3: (empty)
+      4: L4G_FROM_CLAUSE@28..42
+        0: FROM_KW@28..33 "From" [] [Whitespace(" ")]
+        1: (empty)
+        2: L4G_NAME_REFERENCE@33..42
+          0: IDENT@33..42 "OTHERPROG" [] []
+    1: L4G_STATEMENT_SEPARATOR@42..43
+      0: EOL@42..43 "\n" [] []
+  2: EOF@43..43 "" [] []
+
+```

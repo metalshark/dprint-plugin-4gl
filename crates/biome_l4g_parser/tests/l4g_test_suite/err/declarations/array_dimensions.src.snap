@@ -1,0 +1,56 @@
+---
+source: crates/biome_l4g_parser/tests/spec_test/mod.rs
+expression: snapshot
+---
+## Input
+```src
+Local Integer A(1..
+
+```
+
+## CST
+
+```
+0: L4G_ROOT@0..20
+  0: (empty)
+  1: L4G_STATEMENT_LIST@0..20
+    0: L4G_DECLARATION_STATEMENT@0..19
+      0: (empty)
+      1: LOCAL_KW@0..6 "Local" [] [Whitespace(" ")]
+      2: L4G_TYPE@6..14
+        0: INTEGER_KW@6..14 "Integer" [] [Whitespace(" ")]
+      3: L4G_DECLARATOR_LIST@14..19
+        0: L4G_DECLARATOR@14..19
+          0: L4G_NAME_BINDING@14..15
+            0: IDENT@14..15 "A" [] []
+          1: (empty)
+          2: L4G_DIMENSION_LIST@15..19
+            0: L4G_DIMENSION@15..19
+              0: L_PAREN@15..16 "(" [] []
+              1: L4G_DIMENSION_BOUND_LIST@16..19
+                0: L4G_RANGE_EXPRESSION@16..19
+                  0: L4G_NUMBER_LITERAL_EXPRESSION@16..17
+                    0: L4G_NUMBER_LITERAL@16..17 "1" [] []
+                  1: DOT2@17..19 ".." [] []
+                  2: (empty)
+              2: (empty)
+          3: (empty)
+          4: (empty)
+    1: L4G_STATEMENT_SEPARATOR@19..20
+      0: EOL@19..20 "\n" [] []
+  2: EOF@20..20 "" [] []
+
+```
+
+## Diagnostics
+
+```
+array_dimensions.src:1:20 parse ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+  × Expected `)`, found the end of the line.
+  
+  > 1 │ Local Integer A(1..
+      │                    
+    2 │ 
+  
+```

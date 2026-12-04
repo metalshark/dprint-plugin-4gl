@@ -1,0 +1,39 @@
+---
+source: crates/biome_l4g_parser/tests/spec_test/mod.rs
+expression: snapshot
+---
+## Input
+```src
+Readlock [ITM]ITM0 = "X"
+
+```
+
+## CST
+
+```
+0: L4G_ROOT@0..25
+  0: (empty)
+  1: L4G_STATEMENT_LIST@0..25
+    0: L4G_DATABASE_STATEMENT@0..24
+      0: READLOCK_KW@0..9 "Readlock" [] [Whitespace(" ")]
+      1: L4G_EXPRESSION_LIST@9..24
+        0: L4G_BINARY_EXPRESSION@9..24
+          0: L4G_FIELD_REFERENCE@9..19
+            0: L4G_CLASS_REFERENCE@9..14
+              0: L_BRACK@9..10 "[" [] []
+              1: (empty)
+              2: L4G_ALIAS_REFERENCE@10..13
+                0: IDENT@10..13 "ITM" [] []
+              3: R_BRACK@13..14 "]" [] []
+            1: L4G_LITERAL_NAME@14..19
+              0: IDENT@14..19 "ITM0" [] [Whitespace(" ")]
+          1: EQ@19..21 "=" [] [Whitespace(" ")]
+          2: L4G_STRING_LITERAL_EXPRESSION@21..24
+            0: L4G_STRING_LITERAL@21..24 "\"X\"" [] []
+      2: (empty)
+      3: L4G_CLAUSE_LIST@24..24
+    1: L4G_STATEMENT_SEPARATOR@24..25
+      0: EOL@24..25 "\n" [] []
+  2: EOF@25..25 "" [] []
+
+```

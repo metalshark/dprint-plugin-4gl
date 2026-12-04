@@ -1,0 +1,46 @@
+---
+source: crates/biome_l4g_parser/tests/spec_test/mod.rs
+expression: snapshot
+---
+## Input
+```src
+Variable Char TXTLIST()(1..)
+
+```
+
+## CST
+
+```
+0: L4G_ROOT@0..29
+  0: (empty)
+  1: L4G_STATEMENT_LIST@0..29
+    0: L4G_DECLARATION_STATEMENT@0..28
+      0: (empty)
+      1: VARIABLE_KW@0..9 "Variable" [] [Whitespace(" ")]
+      2: L4G_TYPE@9..14
+        0: CHAR_KW@9..14 "Char" [] [Whitespace(" ")]
+      3: L4G_DECLARATOR_LIST@14..28
+        0: L4G_DECLARATOR@14..28
+          0: L4G_NAME_BINDING@14..21
+            0: IDENT@14..21 "TXTLIST" [] []
+          1: L4G_SIZE_CLAUSE@21..23
+            0: L_PAREN@21..22 "(" [] []
+            1: (empty)
+            2: R_PAREN@22..23 ")" [] []
+          2: L4G_DIMENSION_LIST@23..28
+            0: L4G_DIMENSION@23..28
+              0: L_PAREN@23..24 "(" [] []
+              1: L4G_DIMENSION_BOUND_LIST@24..27
+                0: L4G_RANGE_EXPRESSION@24..27
+                  0: L4G_NUMBER_LITERAL_EXPRESSION@24..25
+                    0: L4G_NUMBER_LITERAL@24..25 "1" [] []
+                  1: DOT2@25..27 ".." [] []
+                  2: (empty)
+              2: R_PAREN@27..28 ")" [] []
+          3: (empty)
+          4: (empty)
+    1: L4G_STATEMENT_SEPARATOR@28..29
+      0: EOL@28..29 "\n" [] []
+  2: EOF@29..29 "" [] []
+
+```

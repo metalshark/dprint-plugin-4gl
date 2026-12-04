@@ -1,0 +1,47 @@
+---
+source: crates/biome_l4g_parser/tests/spec_test/mod.rs
+expression: snapshot
+---
+## Input
+```src
+A = B = 1 And C < 2 Or D >= 3
+
+```
+
+## CST
+
+```
+0: L4G_ROOT@0..30
+  0: (empty)
+  1: L4G_STATEMENT_LIST@0..30
+    0: L4G_ASSIGNMENT_STATEMENT@0..29
+      0: L4G_NAME_REFERENCE@0..2
+        0: IDENT@0..2 "A" [] [Whitespace(" ")]
+      1: EQ@2..4 "=" [] [Whitespace(" ")]
+      2: L4G_BINARY_EXPRESSION@4..29
+        0: L4G_BINARY_EXPRESSION@4..20
+          0: L4G_BINARY_EXPRESSION@4..10
+            0: L4G_NAME_REFERENCE@4..6
+              0: IDENT@4..6 "B" [] [Whitespace(" ")]
+            1: EQ@6..8 "=" [] [Whitespace(" ")]
+            2: L4G_NUMBER_LITERAL_EXPRESSION@8..10
+              0: L4G_NUMBER_LITERAL@8..10 "1" [] [Whitespace(" ")]
+          1: AND_KW@10..14 "And" [] [Whitespace(" ")]
+          2: L4G_BINARY_EXPRESSION@14..20
+            0: L4G_NAME_REFERENCE@14..16
+              0: IDENT@14..16 "C" [] [Whitespace(" ")]
+            1: L_ANGLE@16..18 "<" [] [Whitespace(" ")]
+            2: L4G_NUMBER_LITERAL_EXPRESSION@18..20
+              0: L4G_NUMBER_LITERAL@18..20 "2" [] [Whitespace(" ")]
+        1: OR_KW@20..23 "Or" [] [Whitespace(" ")]
+        2: L4G_BINARY_EXPRESSION@23..29
+          0: L4G_NAME_REFERENCE@23..25
+            0: IDENT@23..25 "D" [] [Whitespace(" ")]
+          1: GTEQ@25..28 ">=" [] [Whitespace(" ")]
+          2: L4G_NUMBER_LITERAL_EXPRESSION@28..29
+            0: L4G_NUMBER_LITERAL@28..29 "3" [] []
+    1: L4G_STATEMENT_SEPARATOR@29..30
+      0: EOL@29..30 "\n" [] []
+  2: EOF@30..30 "" [] []
+
+```

@@ -1,0 +1,2 @@
+Filter [F:TBLA] Order By FLDA Asc; FLDB Desc; FLDC
+Filter [F:TBLA] Order By FLDA; FLDB Desc

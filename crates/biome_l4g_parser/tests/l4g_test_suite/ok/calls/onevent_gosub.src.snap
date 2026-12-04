@@ -1,0 +1,48 @@
+---
+source: crates/biome_l4g_parser/tests/spec_test/mod.rs
+expression: snapshot
+---
+## Input
+```src
+Onevent EVENT_ONE Gosub LABEL From SCRIPT
+Onevent EVENT_TWO Gosub $LABEL
+
+```
+
+## CST
+
+```
+0: L4G_ROOT@0..73
+  0: (empty)
+  1: L4G_STATEMENT_LIST@0..73
+    0: L4G_ON_EVENT_GOSUB_STATEMENT@0..41
+      0: (empty)
+      1: IDENT@0..8 "Onevent" [] [Whitespace(" ")]
+      2: L4G_NAME_REFERENCE@8..18
+        0: IDENT@8..18 "EVENT_ONE" [] [Whitespace(" ")]
+      3: (empty)
+      4: GOSUB_KW@18..24 "Gosub" [] [Whitespace(" ")]
+      5: L4G_LABEL_REFERENCE@24..30
+        0: IDENT@24..30 "LABEL" [] [Whitespace(" ")]
+      6: L4G_FROM_CLAUSE@30..41
+        0: FROM_KW@30..35 "From" [] [Whitespace(" ")]
+        1: (empty)
+        2: L4G_NAME_REFERENCE@35..41
+          0: IDENT@35..41 "SCRIPT" [] []
+    1: L4G_STATEMENT_SEPARATOR@41..42
+      0: EOL@41..42 "\n" [] []
+    2: L4G_ON_EVENT_GOSUB_STATEMENT@42..72
+      0: (empty)
+      1: IDENT@42..50 "Onevent" [] [Whitespace(" ")]
+      2: L4G_NAME_REFERENCE@50..60
+        0: IDENT@50..60 "EVENT_TWO" [] [Whitespace(" ")]
+      3: (empty)
+      4: GOSUB_KW@60..66 "Gosub" [] [Whitespace(" ")]
+      5: L4G_LABEL_REFERENCE@66..72
+        0: L4G_LABEL_LITERAL@66..72 "$LABEL" [] []
+      6: (empty)
+    3: L4G_STATEMENT_SEPARATOR@72..73
+      0: EOL@72..73 "\n" [] []
+  2: EOF@73..73 "" [] []
+
+```

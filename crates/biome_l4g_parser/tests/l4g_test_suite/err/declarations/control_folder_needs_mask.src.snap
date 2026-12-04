@@ -1,0 +1,52 @@
+---
+source: crates/biome_l4g_parser/tests/spec_test/mod.rs
+expression: snapshot
+---
+## Input
+```src
+Local Inpbox "Title" From SCRIPT , Folder
+
+```
+
+## CST
+
+```
+0: L4G_ROOT@0..42
+  0: (empty)
+  1: L4G_STATEMENT_LIST@0..42
+    0: L4G_CONTROL_DECLARATION_STATEMENT@0..41
+      0: (empty)
+      1: LOCAL_KW@0..6 "Local" [] [Whitespace(" ")]
+      2: L4G_LITERAL_NAME@6..13
+        0: IDENT@6..13 "Inpbox" [] [Whitespace(" ")]
+      3: L4G_STRING_LITERAL_EXPRESSION@13..21
+        0: L4G_STRING_LITERAL@13..21 "\"Title\"" [] [Whitespace(" ")]
+      4: L4G_CONTROL_CLAUSE_LIST@21..41
+        0: L4G_FROM_CLAUSE@21..33
+          0: FROM_KW@21..26 "From" [] [Whitespace(" ")]
+          1: (empty)
+          2: L4G_NAME_REFERENCE@26..33
+            0: IDENT@26..33 "SCRIPT" [] [Whitespace(" ")]
+        1: L4G_CONTROL_FOLDER_CLAUSE@33..41
+          0: COMMA@33..35 "," [] [Whitespace(" ")]
+          1: L4G_LITERAL_NAME@35..41
+            0: IDENT@35..41 "Folder" [] []
+          2: (empty)
+    1: L4G_STATEMENT_SEPARATOR@41..42
+      0: EOL@41..42 "\n" [] []
+  2: EOF@42..42 "" [] []
+
+```
+
+## Diagnostics
+
+```
+control_folder_needs_mask.src:1:42 parse ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+  × Expected `mask`, found the end of the line.
+  
+  > 1 │ Local Inpbox "Title" From SCRIPT , Folder
+      │                                          
+    2 │ 
+  
+```

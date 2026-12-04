@@ -1,0 +1,49 @@
+---
+source: crates/biome_l4g_parser/tests/spec_test/mod.rs
+expression: snapshot
+---
+## Input
+```src
+CALL SUBPROGRAM(0.,6)
+B = 2. + 0.5
+
+```
+
+## CST
+
+```
+0: L4G_ROOT@0..35
+  0: (empty)
+  1: L4G_STATEMENT_LIST@0..35
+    0: L4G_CALL_STATEMENT@0..21
+      0: CALL_KW@0..5 "CALL" [] [Whitespace(" ")]
+      1: L4G_NAME_REFERENCE@5..15
+        0: IDENT@5..15 "SUBPROGRAM" [] []
+      2: L4G_ARGUMENTS@15..21
+        0: L_PAREN@15..16 "(" [] []
+        1: L4G_EXPRESSION_LIST@16..20
+          0: L4G_NUMBER_LITERAL_EXPRESSION@16..18
+            0: L4G_NUMBER_LITERAL@16..18 "0." [] []
+          1: COMMA@18..19 "," [] []
+          2: L4G_NUMBER_LITERAL_EXPRESSION@19..20
+            0: L4G_NUMBER_LITERAL@19..20 "6" [] []
+        2: R_PAREN@20..21 ")" [] []
+      3: (empty)
+      4: (empty)
+    1: L4G_STATEMENT_SEPARATOR@21..22
+      0: EOL@21..22 "\n" [] []
+    2: L4G_ASSIGNMENT_STATEMENT@22..34
+      0: L4G_NAME_REFERENCE@22..24
+        0: IDENT@22..24 "B" [] [Whitespace(" ")]
+      1: EQ@24..26 "=" [] [Whitespace(" ")]
+      2: L4G_BINARY_EXPRESSION@26..34
+        0: L4G_NUMBER_LITERAL_EXPRESSION@26..29
+          0: L4G_NUMBER_LITERAL@26..29 "2." [] [Whitespace(" ")]
+        1: PLUS@29..31 "+" [] [Whitespace(" ")]
+        2: L4G_NUMBER_LITERAL_EXPRESSION@31..34
+          0: L4G_NUMBER_LITERAL@31..34 "0.5" [] []
+    3: L4G_STATEMENT_SEPARATOR@34..35
+      0: EOL@34..35 "\n" [] []
+  2: EOF@35..35 "" [] []
+
+```

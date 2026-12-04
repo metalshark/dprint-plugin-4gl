@@ -1,0 +1,46 @@
+---
+source: crates/biome_l4g_parser/tests/spec_test/mod.rs
+expression: snapshot
+---
+## Input
+```src
+When Default
+
+```
+
+## CST
+
+```
+0: L4G_ROOT@0..13
+  0: (empty)
+  1: L4G_STATEMENT_LIST@0..13
+    0: L4G_BOGUS_STATEMENT@0..5
+      0: WHEN_KW@0..5 "When" [] [Whitespace(" ")]
+    1: L4G_BOGUS_STATEMENT@5..12
+      0: DEFAULT_KW@5..12 "Default" [] []
+    2: L4G_STATEMENT_SEPARATOR@12..13
+      0: EOL@12..13 "\n" [] []
+  2: EOF@13..13 "" [] []
+
+```
+
+## Diagnostics
+
+```
+default_stray.src:1:1 parse ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+  × Stray `When` outside its block.
+  
+  > 1 │ When Default
+      │ ^^^^
+    2 │ 
+  
+default_stray.src:1:6 parse ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+  × Stray `Default` outside its block.
+  
+  > 1 │ When Default
+      │      ^^^^^^^
+    2 │ 
+  
+```

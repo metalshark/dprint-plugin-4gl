@@ -1,0 +1,52 @@
+---
+source: crates/biome_l4g_parser/tests/spec_test/mod.rs
+expression: snapshot
+---
+## Input
+```src
+If A = 1 & B = 2 : C = 1 : Endif
+
+```
+
+## CST
+
+```
+0: L4G_ROOT@0..33
+  0: (empty)
+  1: L4G_STATEMENT_LIST@0..33
+    0: L4G_IF_STATEMENT@0..32
+      0: IF_KW@0..3 "If" [] [Whitespace(" ")]
+      1: L4G_BINARY_EXPRESSION@3..17
+        0: L4G_BINARY_EXPRESSION@3..9
+          0: L4G_NAME_REFERENCE@3..5
+            0: IDENT@3..5 "A" [] [Whitespace(" ")]
+          1: EQ@5..7 "=" [] [Whitespace(" ")]
+          2: L4G_NUMBER_LITERAL_EXPRESSION@7..9
+            0: L4G_NUMBER_LITERAL@7..9 "1" [] [Whitespace(" ")]
+        1: AMP@9..11 "&" [] [Whitespace(" ")]
+        2: L4G_BINARY_EXPRESSION@11..17
+          0: L4G_NAME_REFERENCE@11..13
+            0: IDENT@11..13 "B" [] [Whitespace(" ")]
+          1: EQ@13..15 "=" [] [Whitespace(" ")]
+          2: L4G_NUMBER_LITERAL_EXPRESSION@15..17
+            0: L4G_NUMBER_LITERAL@15..17 "2" [] [Whitespace(" ")]
+      2: (empty)
+      3: L4G_STATEMENT_LIST@17..27
+        0: L4G_STATEMENT_SEPARATOR@17..19
+          0: COLON@17..19 ":" [] [Whitespace(" ")]
+        1: L4G_ASSIGNMENT_STATEMENT@19..25
+          0: L4G_NAME_REFERENCE@19..21
+            0: IDENT@19..21 "C" [] [Whitespace(" ")]
+          1: EQ@21..23 "=" [] [Whitespace(" ")]
+          2: L4G_NUMBER_LITERAL_EXPRESSION@23..25
+            0: L4G_NUMBER_LITERAL@23..25 "1" [] [Whitespace(" ")]
+        2: L4G_STATEMENT_SEPARATOR@25..27
+          0: COLON@25..27 ":" [] [Whitespace(" ")]
+      4: L4G_ELSIF_CLAUSE_LIST@27..27
+      5: (empty)
+      6: ENDIF_KW@27..32 "Endif" [] []
+    1: L4G_STATEMENT_SEPARATOR@32..33
+      0: EOL@32..33 "\n" [] []
+  2: EOF@33..33 "" [] []
+
+```

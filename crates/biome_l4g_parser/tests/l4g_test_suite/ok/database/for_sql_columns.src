@@ -1,0 +1,2 @@
+For (Char P1, Char P2(20)) From "5" Sql "select a, b" As [TSTY]
+Next

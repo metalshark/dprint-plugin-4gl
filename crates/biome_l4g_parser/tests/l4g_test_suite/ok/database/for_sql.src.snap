@@ -1,0 +1,84 @@
+---
+source: crates/biome_l4g_parser/tests/spec_test/mod.rs
+expression: snapshot
+---
+## Input
+```src
+For (Integer P1) From "5" Sql REQUEST(0..2) As [TSTY]
+  A = P1
+Next
+
+```
+
+## CST
+
+```
+0: L4G_ROOT@0..68
+  0: (empty)
+  1: L4G_STATEMENT_LIST@0..68
+    0: L4G_FOR_STATEMENT@0..67
+      0: FOR_KW@0..4 "For" [] [Whitespace(" ")]
+      1: L4G_FOR_SQL_HEADER@4..53
+        0: L4G_FOR_COLUMNS@4..17
+          0: L_PAREN@4..5 "(" [] []
+          1: L4G_FOR_COLUMN_LIST@5..15
+            0: L4G_FOR_COLUMN@5..15
+              0: L4G_TYPE@5..13
+                0: INTEGER_KW@5..13 "Integer" [] [Whitespace(" ")]
+              1: L4G_DECLARATOR@13..15
+                0: L4G_NAME_BINDING@13..15
+                  0: IDENT@13..15 "P1" [] []
+                1: (empty)
+                2: L4G_DIMENSION_LIST@15..15
+                3: (empty)
+                4: (empty)
+          2: R_PAREN@15..17 ")" [] [Whitespace(" ")]
+        1: L4G_CLAUSE_LIST@17..53
+          0: L4G_FROM_CLAUSE@17..26
+            0: FROM_KW@17..22 "From" [] [Whitespace(" ")]
+            1: (empty)
+            2: L4G_STRING_LITERAL_EXPRESSION@22..26
+              0: L4G_STRING_LITERAL@22..26 "\"5\"" [] [Whitespace(" ")]
+          1: L4G_SQL_CLAUSE@26..44
+            0: SQL_KW@26..30 "Sql" [] [Whitespace(" ")]
+            1: L4G_CALL_EXPRESSION@30..44
+              0: L4G_NAME_REFERENCE@30..37
+                0: IDENT@30..37 "REQUEST" [] []
+              1: L4G_ARGUMENTS@37..44
+                0: L_PAREN@37..38 "(" [] []
+                1: L4G_EXPRESSION_LIST@38..42
+                  0: L4G_RANGE_EXPRESSION@38..42
+                    0: L4G_NUMBER_LITERAL_EXPRESSION@38..39
+                      0: L4G_NUMBER_LITERAL@38..39 "0" [] []
+                    1: DOT2@39..41 ".." [] []
+                    2: L4G_NUMBER_LITERAL_EXPRESSION@41..42
+                      0: L4G_NUMBER_LITERAL@41..42 "2" [] []
+                2: R_PAREN@42..44 ")" [] [Whitespace(" ")]
+          2: L4G_AS_CLAUSE@44..53
+            0: AS_KW@44..47 "As" [] [Whitespace(" ")]
+            1: L4G_EXPRESSION_LIST@47..53
+              0: L4G_CLASS_REFERENCE@47..53
+                0: L_BRACK@47..48 "[" [] []
+                1: (empty)
+                2: L4G_ALIAS_REFERENCE@48..52
+                  0: IDENT@48..52 "TSTY" [] []
+                3: R_BRACK@52..53 "]" [] []
+      2: L4G_STATEMENT_LIST@53..63
+        0: L4G_STATEMENT_SEPARATOR@53..54
+          0: EOL@53..54 "\n" [] []
+        1: L4G_ASSIGNMENT_STATEMENT@54..62
+          0: L4G_NAME_REFERENCE@54..58
+            0: IDENT@54..58 "A" [Whitespace("  ")] [Whitespace(" ")]
+          1: EQ@58..60 "=" [] [Whitespace(" ")]
+          2: L4G_NAME_REFERENCE@60..62
+            0: IDENT@60..62 "P1" [] []
+        2: L4G_STATEMENT_SEPARATOR@62..63
+          0: EOL@62..63 "\n" [] []
+      3: L4G_NEXT_CLAUSE@63..67
+        0: NEXT_KW@63..67 "Next" [] []
+        1: (empty)
+    1: L4G_STATEMENT_SEPARATOR@67..68
+      0: EOL@67..68 "\n" [] []
+  2: EOF@68..68 "" [] []
+
+```

@@ -1,0 +1,38 @@
+---
+source: crates/biome_l4g_parser/tests/spec_test/mod.rs
+expression: snapshot
+---
+## Input
+```src
+Local Mask
+
+```
+
+## CST
+
+```
+0: L4G_ROOT@0..11
+  0: (empty)
+  1: L4G_STATEMENT_LIST@0..11
+    0: L4G_MASK_DECLARATION_STATEMENT@0..10
+      0: LOCAL_KW@0..6 "Local" [] [Whitespace(" ")]
+      1: MASK_KW@6..10 "Mask" [] []
+      2: L4G_MASK_DECLARATOR_LIST@10..10
+    1: L4G_STATEMENT_SEPARATOR@10..11
+      0: EOL@10..11 "\n" [] []
+  2: EOF@11..11 "" [] []
+
+```
+
+## Diagnostics
+
+```
+local_mask_empty.src:1:11 parse ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+  × Expected a declarator, found the end of the line.
+  
+  > 1 │ Local Mask
+      │           
+    2 │ 
+  
+```

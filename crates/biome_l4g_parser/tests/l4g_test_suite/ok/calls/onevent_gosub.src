@@ -1,0 +1,2 @@
+Onevent EVENT_ONE Gosub LABEL From SCRIPT
+Onevent EVENT_TWO Gosub $LABEL

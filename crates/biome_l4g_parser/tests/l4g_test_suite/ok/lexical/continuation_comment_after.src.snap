@@ -1,0 +1,32 @@
+---
+source: crates/biome_l4g_parser/tests/spec_test/mod.rs
+expression: snapshot
+---
+## Input
+```src
+TXT = "first " & # comment after the continuation
+      + "second"
+
+```
+
+## CST
+
+```
+0: L4G_ROOT@0..67
+  0: (empty)
+  1: L4G_STATEMENT_LIST@0..67
+    0: L4G_ASSIGNMENT_STATEMENT@0..66
+      0: L4G_NAME_REFERENCE@0..4
+        0: IDENT@0..4 "TXT" [] [Whitespace(" ")]
+      1: EQ@4..6 "=" [] [Whitespace(" ")]
+      2: L4G_BINARY_EXPRESSION@6..66
+        0: L4G_STRING_LITERAL_EXPRESSION@6..49
+          0: L4G_STRING_LITERAL@6..49 "\"first \"" [] [Whitespace(" "), Whitespace("&"), Whitespace(" "), Comments("# comment after the c ...")]
+        1: PLUS@49..58 "+" [Newline("\n"), Whitespace("      ")] [Whitespace(" ")]
+        2: L4G_STRING_LITERAL_EXPRESSION@58..66
+          0: L4G_STRING_LITERAL@58..66 "\"second\"" [] []
+    1: L4G_STATEMENT_SEPARATOR@66..67
+      0: EOL@66..67 "\n" [] []
+  2: EOF@67..67 "" [] []
+
+```

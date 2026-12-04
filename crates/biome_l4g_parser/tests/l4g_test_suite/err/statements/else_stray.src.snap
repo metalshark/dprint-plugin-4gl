@@ -1,0 +1,36 @@
+---
+source: crates/biome_l4g_parser/tests/spec_test/mod.rs
+expression: snapshot
+---
+## Input
+```src
+Else
+
+```
+
+## CST
+
+```
+0: L4G_ROOT@0..5
+  0: (empty)
+  1: L4G_STATEMENT_LIST@0..5
+    0: L4G_BOGUS_STATEMENT@0..4
+      0: ELSE_KW@0..4 "Else" [] []
+    1: L4G_STATEMENT_SEPARATOR@4..5
+      0: EOL@4..5 "\n" [] []
+  2: EOF@5..5 "" [] []
+
+```
+
+## Diagnostics
+
+```
+else_stray.src:1:1 parse ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+  × Stray `Else` outside its block.
+  
+  > 1 │ Else
+      │ ^^^^
+    2 │ 
+  
+```

@@ -1,0 +1,26 @@
+---
+source: crates/biome_l4g_parser/tests/spec_test/mod.rs
+expression: snapshot
+---
+## Input
+```src
+Gosub LABEL1
+
+```
+
+## CST
+
+```
+0: L4G_ROOT@0..13
+  0: (empty)
+  1: L4G_STATEMENT_LIST@0..13
+    0: L4G_GOSUB_STATEMENT@0..12
+      0: GOSUB_KW@0..6 "Gosub" [] [Whitespace(" ")]
+      1: L4G_LABEL_REFERENCE@6..12
+        0: IDENT@6..12 "LABEL1" [] []
+      2: (empty)
+    1: L4G_STATEMENT_SEPARATOR@12..13
+      0: EOL@12..13 "\n" [] []
+  2: EOF@13..13 "" [] []
+
+```

@@ -1,0 +1,4 @@
+Subprog A
+  If B = 1
+    C = 2
+End

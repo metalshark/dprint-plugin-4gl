@@ -1,0 +1,5 @@
+Subprog FIRST
+  N = 1
+Subprog SECOND
+  N = 2
+End

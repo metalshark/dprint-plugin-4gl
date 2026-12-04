@@ -1,0 +1,60 @@
+---
+source: crates/biome_l4g_parser/tests/spec_test/mod.rs
+expression: snapshot
+---
+## Input
+```src
+If A )
+  B = 1
+Endif
+
+```
+
+## CST
+
+```
+0: L4G_ROOT@0..21
+  0: (empty)
+  1: L4G_STATEMENT_LIST@0..21
+    0: L4G_IF_STATEMENT@0..20
+      0: IF_KW@0..3 "If" [] [Whitespace(" ")]
+      1: L4G_NAME_REFERENCE@3..5
+        0: IDENT@3..5 "A" [] [Whitespace(" ")]
+      2: (empty)
+      3: L4G_STATEMENT_LIST@5..15
+        0: L4G_BOGUS_STATEMENT@5..6
+          0: R_PAREN@5..6 ")" [] []
+        1: L4G_STATEMENT_SEPARATOR@6..7
+          0: EOL@6..7 "\n" [] []
+        2: L4G_ASSIGNMENT_STATEMENT@7..14
+          0: L4G_NAME_REFERENCE@7..11
+            0: IDENT@7..11 "B" [Whitespace("  ")] [Whitespace(" ")]
+          1: EQ@11..13 "=" [] [Whitespace(" ")]
+          2: L4G_NUMBER_LITERAL_EXPRESSION@13..14
+            0: L4G_NUMBER_LITERAL@13..14 "1" [] []
+        3: L4G_STATEMENT_SEPARATOR@14..15
+          0: EOL@14..15 "\n" [] []
+      4: L4G_ELSIF_CLAUSE_LIST@15..15
+      5: (empty)
+      6: ENDIF_KW@15..20 "Endif" [] []
+    1: L4G_STATEMENT_SEPARATOR@20..21
+      0: EOL@20..21 "\n" [] []
+  2: EOF@21..21 "" [] []
+
+```
+
+## Diagnostics
+
+```
+if_header_junk.src:1:6 parse ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+  × Unexpected token in the `If` header.
+  
+  > 1 │ If A )
+      │      ^
+    2 │   B = 1
+    3 │ Endif
+  
+  i A header ends at the end of the line or at a `:`.
+  
+```

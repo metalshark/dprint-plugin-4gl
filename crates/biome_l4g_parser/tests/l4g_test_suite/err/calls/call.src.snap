@@ -1,0 +1,40 @@
+---
+source: crates/biome_l4g_parser/tests/spec_test/mod.rs
+expression: snapshot
+---
+## Input
+```src
+Call
+
+```
+
+## CST
+
+```
+0: L4G_ROOT@0..5
+  0: (empty)
+  1: L4G_STATEMENT_LIST@0..5
+    0: L4G_CALL_STATEMENT@0..4
+      0: CALL_KW@0..4 "Call" [] []
+      1: (empty)
+      2: (empty)
+      3: (empty)
+      4: (empty)
+    1: L4G_STATEMENT_SEPARATOR@4..5
+      0: EOL@4..5 "\n" [] []
+  2: EOF@5..5 "" [] []
+
+```
+
+## Diagnostics
+
+```
+call.src:1:5 parse ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+  × Expected a name, found the end of the line.
+  
+  > 1 │ Call
+      │     
+    2 │ 
+  
+```

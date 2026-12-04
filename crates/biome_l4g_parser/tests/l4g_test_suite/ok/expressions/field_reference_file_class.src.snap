@@ -1,0 +1,36 @@
+---
+source: crates/biome_l4g_parser/tests/spec_test/mod.rs
+expression: snapshot
+---
+## Input
+```src
+A = [F:ITM]ITMREF
+
+```
+
+## CST
+
+```
+0: L4G_ROOT@0..18
+  0: (empty)
+  1: L4G_STATEMENT_LIST@0..18
+    0: L4G_ASSIGNMENT_STATEMENT@0..17
+      0: L4G_NAME_REFERENCE@0..2
+        0: IDENT@0..2 "A" [] [Whitespace(" ")]
+      1: EQ@2..4 "=" [] [Whitespace(" ")]
+      2: L4G_FIELD_REFERENCE@4..17
+        0: L4G_CLASS_REFERENCE@4..11
+          0: L_BRACK@4..5 "[" [] []
+          1: L4G_CLASS_PREFIX@5..7
+            0: IDENT@5..6 "F" [] []
+            1: COLON@6..7 ":" [] []
+          2: L4G_ALIAS_REFERENCE@7..10
+            0: IDENT@7..10 "ITM" [] []
+          3: R_BRACK@10..11 "]" [] []
+        1: L4G_LITERAL_NAME@11..17
+          0: IDENT@11..17 "ITMREF" [] []
+    1: L4G_STATEMENT_SEPARATOR@17..18
+      0: EOL@17..18 "\n" [] []
+  2: EOF@18..18 "" [] []
+
+```

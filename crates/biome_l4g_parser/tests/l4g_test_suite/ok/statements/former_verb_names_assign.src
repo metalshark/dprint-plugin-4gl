@@ -1,0 +1,4 @@
+LOOP = 1
+Exit = 2
+Continue = 3
+Readseq = 4

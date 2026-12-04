@@ -1,0 +1,35 @@
+---
+source: crates/biome_l4g_parser/tests/spec_test/mod.rs
+expression: snapshot
+---
+## Input
+```src
+Execsql From "FOLDER" Sql "update ITMMASTER set A = 1"
+
+```
+
+## CST
+
+```
+0: L4G_ROOT@0..55
+  0: (empty)
+  1: L4G_STATEMENT_LIST@0..55
+    0: L4G_DATABASE_STATEMENT@0..54
+      0: EXECSQL_KW@0..8 "Execsql" [] [Whitespace(" ")]
+      1: L4G_EXPRESSION_LIST@8..8
+      2: (empty)
+      3: L4G_CLAUSE_LIST@8..54
+        0: L4G_FROM_CLAUSE@8..22
+          0: FROM_KW@8..13 "From" [] [Whitespace(" ")]
+          1: (empty)
+          2: L4G_STRING_LITERAL_EXPRESSION@13..22
+            0: L4G_STRING_LITERAL@13..22 "\"FOLDER\"" [] [Whitespace(" ")]
+        1: L4G_SQL_CLAUSE@22..54
+          0: SQL_KW@22..26 "Sql" [] [Whitespace(" ")]
+          1: L4G_STRING_LITERAL_EXPRESSION@26..54
+            0: L4G_STRING_LITERAL@26..54 "\"update ITMMASTER set A = 1\"" [] []
+    1: L4G_STATEMENT_SEPARATOR@54..55
+      0: EOL@54..55 "\n" [] []
+  2: EOF@55..55 "" [] []
+
+```

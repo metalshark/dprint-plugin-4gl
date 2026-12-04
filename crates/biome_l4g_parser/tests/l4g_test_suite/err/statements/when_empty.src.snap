@@ -1,0 +1,62 @@
+---
+source: crates/biome_l4g_parser/tests/spec_test/mod.rs
+expression: snapshot
+---
+## Input
+```src
+Case TYPE
+  When
+    A = 1
+Endcase
+
+```
+
+## CST
+
+```
+0: L4G_ROOT@0..35
+  0: (empty)
+  1: L4G_STATEMENT_LIST@0..35
+    0: L4G_CASE_STATEMENT@0..34
+      0: CASE_KW@0..5 "Case" [] [Whitespace(" ")]
+      1: L4G_NAME_REFERENCE@5..9
+        0: IDENT@5..9 "TYPE" [] []
+      2: L4G_STATEMENT_LIST@9..10
+        0: L4G_STATEMENT_SEPARATOR@9..10
+          0: EOL@9..10 "\n" [] []
+      3: L4G_CASE_CLAUSE_LIST@10..27
+        0: L4G_WHEN_CLAUSE@10..27
+          0: WHEN_KW@10..16 "When" [Whitespace("  ")] []
+          1: L4G_EXPRESSION_LIST@16..16
+          2: L4G_STATEMENT_LIST@16..27
+            0: L4G_STATEMENT_SEPARATOR@16..17
+              0: EOL@16..17 "\n" [] []
+            1: L4G_ASSIGNMENT_STATEMENT@17..26
+              0: L4G_NAME_REFERENCE@17..23
+                0: IDENT@17..23 "A" [Whitespace("    ")] [Whitespace(" ")]
+              1: EQ@23..25 "=" [] [Whitespace(" ")]
+              2: L4G_NUMBER_LITERAL_EXPRESSION@25..26
+                0: L4G_NUMBER_LITERAL@25..26 "1" [] []
+            2: L4G_STATEMENT_SEPARATOR@26..27
+              0: EOL@26..27 "\n" [] []
+      4: ENDCASE_KW@27..34 "Endcase" [] []
+    1: L4G_STATEMENT_SEPARATOR@34..35
+      0: EOL@34..35 "\n" [] []
+  2: EOF@35..35 "" [] []
+
+```
+
+## Diagnostics
+
+```
+when_empty.src:2:7 parse ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+  × A `When` clause needs at least one value.
+  
+    1 │ Case TYPE
+  > 2 │   When
+      │       
+    3 │     A = 1
+    4 │ Endcase
+  
+```

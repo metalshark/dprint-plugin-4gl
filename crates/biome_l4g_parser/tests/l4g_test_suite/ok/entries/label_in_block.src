@@ -1,0 +1,5 @@
+If A
+  $ONE
+  B = 1
+Endif
+C = 1

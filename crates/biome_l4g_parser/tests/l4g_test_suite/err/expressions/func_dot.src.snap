@@ -1,0 +1,47 @@
+---
+source: crates/biome_l4g_parser/tests/spec_test/mod.rs
+expression: snapshot
+---
+## Input
+```src
+A = func LIBA.
+
+```
+
+## CST
+
+```
+0: L4G_ROOT@0..15
+  0: (empty)
+  1: L4G_STATEMENT_LIST@0..15
+    0: L4G_ASSIGNMENT_STATEMENT@0..14
+      0: L4G_NAME_REFERENCE@0..2
+        0: IDENT@0..2 "A" [] [Whitespace(" ")]
+      1: EQ@2..4 "=" [] [Whitespace(" ")]
+      2: L4G_FUNC_EXPRESSION@4..14
+        0: FUNC_KW@4..9 "func" [] [Whitespace(" ")]
+        1: L4G_QUALIFIED_NAME@9..14
+          0: L4G_NAME_PART_LIST@9..14
+            0: L4G_LITERAL_NAME@9..13
+              0: IDENT@9..13 "LIBA" [] []
+            1: DOT@13..14 "." [] []
+            2: (empty)
+        2: (empty)
+    1: L4G_STATEMENT_SEPARATOR@14..15
+      0: EOL@14..15 "\n" [] []
+  2: EOF@15..15 "" [] []
+
+```
+
+## Diagnostics
+
+```
+func_dot.src:1:15 parse ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+  × Expected a name, found the end of the line.
+  
+  > 1 │ A = func LIBA.
+      │               
+    2 │ 
+  
+```

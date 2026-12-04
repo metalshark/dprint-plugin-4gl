@@ -1,0 +1,63 @@
+---
+source: crates/biome_l4g_parser/tests/spec_test/mod.rs
+expression: snapshot
+---
+## Input
+```src
+Subprog A
+End 1 2
+
+```
+
+## CST
+
+```
+0: L4G_ROOT@0..18
+  0: (empty)
+  1: L4G_STATEMENT_LIST@0..18
+    0: L4G_SUBPROG_STATEMENT@0..16
+      0: SUBPROG_KW@0..8 "Subprog" [] [Whitespace(" ")]
+      1: L4G_NAME_BINDING@8..9
+        0: IDENT@8..9 "A" [] []
+      2: (empty)
+      3: L4G_STATEMENT_LIST@9..10
+        0: L4G_STATEMENT_SEPARATOR@9..10
+          0: EOL@9..10 "\n" [] []
+      4: L4G_END_STATEMENT@10..16
+        0: END_KW@10..14 "End" [] [Whitespace(" ")]
+        1: L4G_NUMBER_LITERAL_EXPRESSION@14..16
+          0: L4G_NUMBER_LITERAL@14..16 "1" [] [Whitespace(" ")]
+    1: L4G_BOGUS_STATEMENT@16..17
+      0: L4G_NUMBER_LITERAL@16..17 "2" [] []
+    2: L4G_STATEMENT_SEPARATOR@17..18
+      0: EOL@17..18 "\n" [] []
+  2: EOF@18..18 "" [] []
+
+```
+
+## Diagnostics
+
+```
+subprog_end_trailing.src:2:1 parse ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+  × `End` of a `Subprog` returns no value.
+  
+    1 │ Subprog A
+  > 2 │ End 1 2
+      │ ^^^
+    3 │ 
+  
+  i Write `End` alone, or use a `Funprog`.
+  
+subprog_end_trailing.src:2:7 parse ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+  × Unexpected `2` after a complete statement.
+  
+    1 │ Subprog A
+  > 2 │ End 1 2
+      │       ^
+    3 │ 
+  
+  i Separate statements with a line end or a `:`.
+  
+```

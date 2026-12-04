@@ -1,0 +1,105 @@
+---
+source: crates/biome_l4g_parser/tests/spec_test/mod.rs
+expression: snapshot
+---
+## Input
+```src
+RES = Funciu = "pkg.Class:Method" Using [BRIDGE] With (ARG1, ARG2)
+OBJ = Funciu = TARGET Using [BRIDGE] With ( )
+ERR = Funciu = OBJ + ":LastError" Using [BRIDGE] With ()
+
+```
+
+## CST
+
+```
+0: L4G_ROOT@0..170
+  0: (empty)
+  1: L4G_STATEMENT_LIST@0..170
+    0: L4G_ASSIGNMENT_STATEMENT@0..66
+      0: L4G_NAME_REFERENCE@0..4
+        0: IDENT@0..4 "RES" [] [Whitespace(" ")]
+      1: EQ@4..6 "=" [] [Whitespace(" ")]
+      2: L4G_JAVA_BRIDGE_CALL_EXPRESSION@6..66
+        0: FUNCIU_KW@6..13 "Funciu" [] [Whitespace(" ")]
+        1: EQ@13..15 "=" [] [Whitespace(" ")]
+        2: L4G_STRING_LITERAL_EXPRESSION@15..34
+          0: L4G_STRING_LITERAL@15..34 "\"pkg.Class:Method\"" [] [Whitespace(" ")]
+        3: L4G_USING_CLAUSE@34..49
+          0: USING_KW@34..40 "Using" [] [Whitespace(" ")]
+          1: L4G_EXPRESSION_LIST@40..49
+            0: L4G_CLASS_REFERENCE@40..49
+              0: L_BRACK@40..41 "[" [] []
+              1: (empty)
+              2: L4G_ALIAS_REFERENCE@41..47
+                0: IDENT@41..47 "BRIDGE" [] []
+              3: R_BRACK@47..49 "]" [] [Whitespace(" ")]
+        4: WITH_KW@49..54 "With" [] [Whitespace(" ")]
+        5: L4G_ARGUMENTS@54..66
+          0: L_PAREN@54..55 "(" [] []
+          1: L4G_EXPRESSION_LIST@55..65
+            0: L4G_NAME_REFERENCE@55..59
+              0: IDENT@55..59 "ARG1" [] []
+            1: COMMA@59..61 "," [] [Whitespace(" ")]
+            2: L4G_NAME_REFERENCE@61..65
+              0: IDENT@61..65 "ARG2" [] []
+          2: R_PAREN@65..66 ")" [] []
+    1: L4G_STATEMENT_SEPARATOR@66..67
+      0: EOL@66..67 "\n" [] []
+    2: L4G_ASSIGNMENT_STATEMENT@67..112
+      0: L4G_NAME_REFERENCE@67..71
+        0: IDENT@67..71 "OBJ" [] [Whitespace(" ")]
+      1: EQ@71..73 "=" [] [Whitespace(" ")]
+      2: L4G_JAVA_BRIDGE_CALL_EXPRESSION@73..112
+        0: FUNCIU_KW@73..80 "Funciu" [] [Whitespace(" ")]
+        1: EQ@80..82 "=" [] [Whitespace(" ")]
+        2: L4G_NAME_REFERENCE@82..89
+          0: IDENT@82..89 "TARGET" [] [Whitespace(" ")]
+        3: L4G_USING_CLAUSE@89..104
+          0: USING_KW@89..95 "Using" [] [Whitespace(" ")]
+          1: L4G_EXPRESSION_LIST@95..104
+            0: L4G_CLASS_REFERENCE@95..104
+              0: L_BRACK@95..96 "[" [] []
+              1: (empty)
+              2: L4G_ALIAS_REFERENCE@96..102
+                0: IDENT@96..102 "BRIDGE" [] []
+              3: R_BRACK@102..104 "]" [] [Whitespace(" ")]
+        4: WITH_KW@104..109 "With" [] [Whitespace(" ")]
+        5: L4G_ARGUMENTS@109..112
+          0: L_PAREN@109..111 "(" [] [Whitespace(" ")]
+          1: L4G_EXPRESSION_LIST@111..111
+          2: R_PAREN@111..112 ")" [] []
+    3: L4G_STATEMENT_SEPARATOR@112..113
+      0: EOL@112..113 "\n" [] []
+    4: L4G_ASSIGNMENT_STATEMENT@113..169
+      0: L4G_NAME_REFERENCE@113..117
+        0: IDENT@113..117 "ERR" [] [Whitespace(" ")]
+      1: EQ@117..119 "=" [] [Whitespace(" ")]
+      2: L4G_JAVA_BRIDGE_CALL_EXPRESSION@119..169
+        0: FUNCIU_KW@119..126 "Funciu" [] [Whitespace(" ")]
+        1: EQ@126..128 "=" [] [Whitespace(" ")]
+        2: L4G_BINARY_EXPRESSION@128..147
+          0: L4G_NAME_REFERENCE@128..132
+            0: IDENT@128..132 "OBJ" [] [Whitespace(" ")]
+          1: PLUS@132..134 "+" [] [Whitespace(" ")]
+          2: L4G_STRING_LITERAL_EXPRESSION@134..147
+            0: L4G_STRING_LITERAL@134..147 "\":LastError\"" [] [Whitespace(" ")]
+        3: L4G_USING_CLAUSE@147..162
+          0: USING_KW@147..153 "Using" [] [Whitespace(" ")]
+          1: L4G_EXPRESSION_LIST@153..162
+            0: L4G_CLASS_REFERENCE@153..162
+              0: L_BRACK@153..154 "[" [] []
+              1: (empty)
+              2: L4G_ALIAS_REFERENCE@154..160
+                0: IDENT@154..160 "BRIDGE" [] []
+              3: R_BRACK@160..162 "]" [] [Whitespace(" ")]
+        4: WITH_KW@162..167 "With" [] [Whitespace(" ")]
+        5: L4G_ARGUMENTS@167..169
+          0: L_PAREN@167..168 "(" [] []
+          1: L4G_EXPRESSION_LIST@168..168
+          2: R_PAREN@168..169 ")" [] []
+    5: L4G_STATEMENT_SEPARATOR@169..170
+      0: EOL@169..170 "\n" [] []
+  2: EOF@170..170 "" [] []
+
+```

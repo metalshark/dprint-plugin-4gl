@@ -1,0 +1,66 @@
+---
+source: crates/biome_l4g_parser/tests/spec_test/mod.rs
+expression: snapshot
+---
+## Input
+```src
+Subprog A
+  While A
+    Endif
+  Wend
+End
+
+```
+
+## CST
+
+```
+0: L4G_ROOT@0..41
+  0: (empty)
+  1: L4G_STATEMENT_LIST@0..41
+    0: L4G_SUBPROG_STATEMENT@0..40
+      0: SUBPROG_KW@0..8 "Subprog" [] [Whitespace(" ")]
+      1: L4G_NAME_BINDING@8..9
+        0: IDENT@8..9 "A" [] []
+      2: (empty)
+      3: L4G_STATEMENT_LIST@9..37
+        0: L4G_STATEMENT_SEPARATOR@9..10
+          0: EOL@9..10 "\n" [] []
+        1: L4G_WHILE_STATEMENT@10..36
+          0: WHILE_KW@10..18 "While" [Whitespace("  ")] [Whitespace(" ")]
+          1: L4G_NAME_REFERENCE@18..19
+            0: IDENT@18..19 "A" [] []
+          2: L4G_STATEMENT_LIST@19..30
+            0: L4G_STATEMENT_SEPARATOR@19..20
+              0: EOL@19..20 "\n" [] []
+            1: L4G_BOGUS_STATEMENT@20..29
+              0: ENDIF_KW@20..29 "Endif" [Whitespace("    ")] []
+            2: L4G_STATEMENT_SEPARATOR@29..30
+              0: EOL@29..30 "\n" [] []
+          3: WEND_KW@30..36 "Wend" [Whitespace("  ")] []
+        2: L4G_STATEMENT_SEPARATOR@36..37
+          0: EOL@36..37 "\n" [] []
+      4: L4G_END_STATEMENT@37..40
+        0: END_KW@37..40 "End" [] []
+        1: (empty)
+    1: L4G_STATEMENT_SEPARATOR@40..41
+      0: EOL@40..41 "\n" [] []
+  2: EOF@41..41 "" [] []
+
+```
+
+## Diagnostics
+
+```
+stray_endif_in_while.src:3:5 parse ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+  × Stray `Endif` outside its block.
+  
+    1 │ Subprog A
+    2 │   While A
+  > 3 │     Endif
+      │     ^^^^^
+    4 │   Wend
+    5 │ End
+  
+```

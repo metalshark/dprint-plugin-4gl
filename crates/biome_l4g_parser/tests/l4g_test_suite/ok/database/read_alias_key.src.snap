@@ -1,0 +1,181 @@
+---
+source: crates/biome_l4g_parser/tests/spec_test/mod.rs
+expression: snapshot
+---
+## Input
+```src
+Read [TBLA] IDXA = [M:MSKA]FLDA;FLDB
+Read [TBLA] IDXA=6;FLDB Where A = 1
+Read [TBLA] =
+Read [F:TBLA] = Where A = 1
+Readlock [F:TBLA] Curr
+Delete [F:TBLA] Prev
+Look [TBLA]IDXA First
+
+```
+
+## CST
+
+```
+0: L4G_ROOT@0..181
+  0: (empty)
+  1: L4G_STATEMENT_LIST@0..181
+    0: L4G_DATABASE_STATEMENT@0..36
+      0: READ_KW@0..5 "Read" [] [Whitespace(" ")]
+      1: L4G_EXPRESSION_LIST@5..12
+        0: L4G_CLASS_REFERENCE@5..12
+          0: L_BRACK@5..6 "[" [] []
+          1: (empty)
+          2: L4G_ALIAS_REFERENCE@6..10
+            0: IDENT@6..10 "TBLA" [] []
+          3: R_BRACK@10..12 "]" [] [Whitespace(" ")]
+      2: (empty)
+      3: L4G_CLAUSE_LIST@12..36
+        0: L4G_DATABASE_KEY@12..36
+          0: IDENT@12..17 "IDXA" [] [Whitespace(" ")]
+          1: EQ@17..19 "=" [] [Whitespace(" ")]
+          2: L4G_KEY_VALUE_EXPRESSION@19..36
+            0: L4G_KEY_VALUE_LIST@19..36
+              0: L4G_FIELD_REFERENCE@19..31
+                0: L4G_CLASS_REFERENCE@19..27
+                  0: L_BRACK@19..20 "[" [] []
+                  1: L4G_CLASS_PREFIX@20..22
+                    0: IDENT@20..21 "M" [] []
+                    1: COLON@21..22 ":" [] []
+                  2: L4G_ALIAS_REFERENCE@22..26
+                    0: IDENT@22..26 "MSKA" [] []
+                  3: R_BRACK@26..27 "]" [] []
+                1: L4G_LITERAL_NAME@27..31
+                  0: IDENT@27..31 "FLDA" [] []
+              1: SEMICOLON@31..32 ";" [] []
+              2: L4G_NAME_REFERENCE@32..36
+                0: IDENT@32..36 "FLDB" [] []
+    1: L4G_STATEMENT_SEPARATOR@36..37
+      0: EOL@36..37 "\n" [] []
+    2: L4G_DATABASE_STATEMENT@37..72
+      0: READ_KW@37..42 "Read" [] [Whitespace(" ")]
+      1: L4G_EXPRESSION_LIST@42..49
+        0: L4G_CLASS_REFERENCE@42..49
+          0: L_BRACK@42..43 "[" [] []
+          1: (empty)
+          2: L4G_ALIAS_REFERENCE@43..47
+            0: IDENT@43..47 "TBLA" [] []
+          3: R_BRACK@47..49 "]" [] [Whitespace(" ")]
+      2: (empty)
+      3: L4G_CLAUSE_LIST@49..72
+        0: L4G_DATABASE_KEY@49..61
+          0: IDENT@49..53 "IDXA" [] []
+          1: EQ@53..54 "=" [] []
+          2: L4G_KEY_VALUE_EXPRESSION@54..61
+            0: L4G_KEY_VALUE_LIST@54..61
+              0: L4G_NUMBER_LITERAL_EXPRESSION@54..55
+                0: L4G_NUMBER_LITERAL@54..55 "6" [] []
+              1: SEMICOLON@55..56 ";" [] []
+              2: L4G_NAME_REFERENCE@56..61
+                0: IDENT@56..61 "FLDB" [] [Whitespace(" ")]
+        1: L4G_WHERE_CLAUSE@61..72
+          0: WHERE_KW@61..67 "Where" [] [Whitespace(" ")]
+          1: L4G_BINARY_EXPRESSION@67..72
+            0: L4G_NAME_REFERENCE@67..69
+              0: IDENT@67..69 "A" [] [Whitespace(" ")]
+            1: EQ@69..71 "=" [] [Whitespace(" ")]
+            2: L4G_NUMBER_LITERAL_EXPRESSION@71..72
+              0: L4G_NUMBER_LITERAL@71..72 "1" [] []
+    3: L4G_STATEMENT_SEPARATOR@72..73
+      0: EOL@72..73 "\n" [] []
+    4: L4G_DATABASE_STATEMENT@73..86
+      0: READ_KW@73..78 "Read" [] [Whitespace(" ")]
+      1: L4G_EXPRESSION_LIST@78..85
+        0: L4G_CLASS_REFERENCE@78..85
+          0: L_BRACK@78..79 "[" [] []
+          1: (empty)
+          2: L4G_ALIAS_REFERENCE@79..83
+            0: IDENT@79..83 "TBLA" [] []
+          3: R_BRACK@83..85 "]" [] [Whitespace(" ")]
+      2: (empty)
+      3: L4G_CLAUSE_LIST@85..86
+        0: L4G_DATABASE_KEY@85..86
+          0: (empty)
+          1: EQ@85..86 "=" [] []
+          2: (empty)
+    5: L4G_STATEMENT_SEPARATOR@86..87
+      0: EOL@86..87 "\n" [] []
+    6: L4G_DATABASE_STATEMENT@87..114
+      0: READ_KW@87..92 "Read" [] [Whitespace(" ")]
+      1: L4G_EXPRESSION_LIST@92..101
+        0: L4G_CLASS_REFERENCE@92..101
+          0: L_BRACK@92..93 "[" [] []
+          1: L4G_CLASS_PREFIX@93..95
+            0: IDENT@93..94 "F" [] []
+            1: COLON@94..95 ":" [] []
+          2: L4G_ALIAS_REFERENCE@95..99
+            0: IDENT@95..99 "TBLA" [] []
+          3: R_BRACK@99..101 "]" [] [Whitespace(" ")]
+      2: (empty)
+      3: L4G_CLAUSE_LIST@101..114
+        0: L4G_DATABASE_KEY@101..103
+          0: (empty)
+          1: EQ@101..103 "=" [] [Whitespace(" ")]
+          2: (empty)
+        1: L4G_WHERE_CLAUSE@103..114
+          0: WHERE_KW@103..109 "Where" [] [Whitespace(" ")]
+          1: L4G_BINARY_EXPRESSION@109..114
+            0: L4G_NAME_REFERENCE@109..111
+              0: IDENT@109..111 "A" [] [Whitespace(" ")]
+            1: EQ@111..113 "=" [] [Whitespace(" ")]
+            2: L4G_NUMBER_LITERAL_EXPRESSION@113..114
+              0: L4G_NUMBER_LITERAL@113..114 "1" [] []
+    7: L4G_STATEMENT_SEPARATOR@114..115
+      0: EOL@114..115 "\n" [] []
+    8: L4G_DATABASE_STATEMENT@115..137
+      0: READLOCK_KW@115..124 "Readlock" [] [Whitespace(" ")]
+      1: L4G_EXPRESSION_LIST@124..133
+        0: L4G_CLASS_REFERENCE@124..133
+          0: L_BRACK@124..125 "[" [] []
+          1: L4G_CLASS_PREFIX@125..127
+            0: IDENT@125..126 "F" [] []
+            1: COLON@126..127 ":" [] []
+          2: L4G_ALIAS_REFERENCE@127..131
+            0: IDENT@127..131 "TBLA" [] []
+          3: R_BRACK@131..133 "]" [] [Whitespace(" ")]
+      2: L4G_READ_MODE@133..137
+        0: CURR_KW@133..137 "Curr" [] []
+      3: L4G_CLAUSE_LIST@137..137
+    9: L4G_STATEMENT_SEPARATOR@137..138
+      0: EOL@137..138 "\n" [] []
+    10: L4G_DATABASE_STATEMENT@138..158
+      0: DELETE_KW@138..145 "Delete" [] [Whitespace(" ")]
+      1: L4G_EXPRESSION_LIST@145..154
+        0: L4G_CLASS_REFERENCE@145..154
+          0: L_BRACK@145..146 "[" [] []
+          1: L4G_CLASS_PREFIX@146..148
+            0: IDENT@146..147 "F" [] []
+            1: COLON@147..148 ":" [] []
+          2: L4G_ALIAS_REFERENCE@148..152
+            0: IDENT@148..152 "TBLA" [] []
+          3: R_BRACK@152..154 "]" [] [Whitespace(" ")]
+      2: L4G_READ_MODE@154..158
+        0: PREV_KW@154..158 "Prev" [] []
+      3: L4G_CLAUSE_LIST@158..158
+    11: L4G_STATEMENT_SEPARATOR@158..159
+      0: EOL@158..159 "\n" [] []
+    12: L4G_DATABASE_STATEMENT@159..180
+      0: LOOK_KW@159..164 "Look" [] [Whitespace(" ")]
+      1: L4G_EXPRESSION_LIST@164..175
+        0: L4G_FIELD_REFERENCE@164..175
+          0: L4G_CLASS_REFERENCE@164..170
+            0: L_BRACK@164..165 "[" [] []
+            1: (empty)
+            2: L4G_ALIAS_REFERENCE@165..169
+              0: IDENT@165..169 "TBLA" [] []
+            3: R_BRACK@169..170 "]" [] []
+          1: L4G_LITERAL_NAME@170..175
+            0: IDENT@170..175 "IDXA" [] [Whitespace(" ")]
+      2: L4G_READ_MODE@175..180
+        0: FIRST_KW@175..180 "First" [] []
+      3: L4G_CLAUSE_LIST@180..180
+    13: L4G_STATEMENT_SEPARATOR@180..181
+      0: EOL@180..181 "\n" [] []
+  2: EOF@181..181 "" [] []
+
+```

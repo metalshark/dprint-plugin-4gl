@@ -1,0 +1,47 @@
+---
+source: crates/biome_l4g_parser/tests/spec_test/mod.rs
+expression: snapshot
+---
+## Input
+```src
+Global Mesbox "Title" From SCRIPT At A_POS Mask [MSK]
+
+```
+
+## CST
+
+```
+0: L4G_ROOT@0..54
+  0: (empty)
+  1: L4G_STATEMENT_LIST@0..54
+    0: L4G_CONTROL_DECLARATION_STATEMENT@0..53
+      0: (empty)
+      1: GLOBAL_KW@0..7 "Global" [] [Whitespace(" ")]
+      2: L4G_LITERAL_NAME@7..14
+        0: IDENT@7..14 "Mesbox" [] [Whitespace(" ")]
+      3: L4G_STRING_LITERAL_EXPRESSION@14..22
+        0: L4G_STRING_LITERAL@14..22 "\"Title\"" [] [Whitespace(" ")]
+      4: L4G_CONTROL_CLAUSE_LIST@22..53
+        0: L4G_FROM_CLAUSE@22..34
+          0: FROM_KW@22..27 "From" [] [Whitespace(" ")]
+          1: (empty)
+          2: L4G_NAME_REFERENCE@27..34
+            0: IDENT@27..34 "SCRIPT" [] [Whitespace(" ")]
+        1: L4G_CONTROL_WORD_CLAUSE@34..43
+          0: L4G_LITERAL_NAME@34..37
+            0: IDENT@34..37 "At" [] [Whitespace(" ")]
+          1: L4G_NAME_REFERENCE@37..43
+            0: IDENT@37..43 "A_POS" [] [Whitespace(" ")]
+        2: L4G_CONTROL_MASK_CLAUSE@43..53
+          0: MASK_KW@43..48 "Mask" [] [Whitespace(" ")]
+          1: L4G_ALIAS_BINDING@48..53
+            0: L_BRACK@48..49 "[" [] []
+            1: (empty)
+            2: L4G_NAME_BINDING@49..52
+              0: IDENT@49..52 "MSK" [] []
+            3: R_BRACK@52..53 "]" [] []
+    1: L4G_STATEMENT_SEPARATOR@53..54
+      0: EOL@53..54 "\n" [] []
+  2: EOF@54..54 "" [] []
+
+```

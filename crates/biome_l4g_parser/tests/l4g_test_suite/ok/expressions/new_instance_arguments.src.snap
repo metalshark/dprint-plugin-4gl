@@ -1,0 +1,52 @@
+---
+source: crates/biome_l4g_parser/tests/spec_test/mod.rs
+expression: snapshot
+---
+## Input
+```src
+OBJ = NewInstance C_CLASS(CTX, NullUuid, 1, this, "N") AllocGroup this
+
+```
+
+## CST
+
+```
+0: L4G_ROOT@0..71
+  0: (empty)
+  1: L4G_STATEMENT_LIST@0..71
+    0: L4G_ASSIGNMENT_STATEMENT@0..70
+      0: L4G_NAME_REFERENCE@0..4
+        0: IDENT@0..4 "OBJ" [] [Whitespace(" ")]
+      1: EQ@4..6 "=" [] [Whitespace(" ")]
+      2: L4G_NEW_INSTANCE_EXPRESSION@6..70
+        0: NEWINSTANCE_KW@6..18 "NewInstance" [] [Whitespace(" ")]
+        1: (empty)
+        2: L4G_NAME_REFERENCE@18..25
+          0: IDENT@18..25 "C_CLASS" [] []
+        3: L4G_ARGUMENTS@25..55
+          0: L_PAREN@25..26 "(" [] []
+          1: L4G_EXPRESSION_LIST@26..53
+            0: L4G_NAME_REFERENCE@26..29
+              0: IDENT@26..29 "CTX" [] []
+            1: COMMA@29..31 "," [] [Whitespace(" ")]
+            2: L4G_NAME_REFERENCE@31..39
+              0: IDENT@31..39 "NullUuid" [] []
+            3: COMMA@39..41 "," [] [Whitespace(" ")]
+            4: L4G_NUMBER_LITERAL_EXPRESSION@41..42
+              0: L4G_NUMBER_LITERAL@41..42 "1" [] []
+            5: COMMA@42..44 "," [] [Whitespace(" ")]
+            6: L4G_NAME_REFERENCE@44..48
+              0: IDENT@44..48 "this" [] []
+            7: COMMA@48..50 "," [] [Whitespace(" ")]
+            8: L4G_STRING_LITERAL_EXPRESSION@50..53
+              0: L4G_STRING_LITERAL@50..53 "\"N\"" [] []
+          2: R_PAREN@53..55 ")" [] [Whitespace(" ")]
+        4: L4G_ALLOC_GROUP_CLAUSE@55..70
+          0: ALLOCGROUP_KW@55..66 "AllocGroup" [] [Whitespace(" ")]
+          1: L4G_NAME_REFERENCE@66..70
+            0: IDENT@66..70 "this" [] []
+    1: L4G_STATEMENT_SEPARATOR@70..71
+      0: EOL@70..71 "\n" [] []
+  2: EOF@71..71 "" [] []
+
+```

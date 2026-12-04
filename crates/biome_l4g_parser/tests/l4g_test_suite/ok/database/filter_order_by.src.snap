@@ -1,0 +1,49 @@
+---
+source: crates/biome_l4g_parser/tests/spec_test/mod.rs
+expression: snapshot
+---
+## Input
+```src
+Filter [F:TBLA] Where CHGDATE >= CUTOFF Order By CHGKEY
+
+```
+
+## CST
+
+```
+0: L4G_ROOT@0..56
+  0: (empty)
+  1: L4G_STATEMENT_LIST@0..56
+    0: L4G_DATABASE_STATEMENT@0..55
+      0: FILTER_KW@0..7 "Filter" [] [Whitespace(" ")]
+      1: L4G_EXPRESSION_LIST@7..16
+        0: L4G_CLASS_REFERENCE@7..16
+          0: L_BRACK@7..8 "[" [] []
+          1: L4G_CLASS_PREFIX@8..10
+            0: IDENT@8..9 "F" [] []
+            1: COLON@9..10 ":" [] []
+          2: L4G_ALIAS_REFERENCE@10..14
+            0: IDENT@10..14 "TBLA" [] []
+          3: R_BRACK@14..16 "]" [] [Whitespace(" ")]
+      2: (empty)
+      3: L4G_CLAUSE_LIST@16..55
+        0: L4G_WHERE_CLAUSE@16..40
+          0: WHERE_KW@16..22 "Where" [] [Whitespace(" ")]
+          1: L4G_BINARY_EXPRESSION@22..40
+            0: L4G_NAME_REFERENCE@22..30
+              0: IDENT@22..30 "CHGDATE" [] [Whitespace(" ")]
+            1: GTEQ@30..33 ">=" [] [Whitespace(" ")]
+            2: L4G_NAME_REFERENCE@33..40
+              0: IDENT@33..40 "CUTOFF" [] [Whitespace(" ")]
+        1: L4G_ORDER_BY_CLAUSE@40..55
+          0: ORDER_KW@40..46 "Order" [] [Whitespace(" ")]
+          1: BY_KW@46..49 "By" [] [Whitespace(" ")]
+          2: L4G_EXPRESSION_LIST@49..55
+            0: L4G_NAME_REFERENCE@49..55
+              0: IDENT@49..55 "CHGKEY" [] []
+          3: (empty)
+    1: L4G_STATEMENT_SEPARATOR@55..56
+      0: EOL@55..56 "\n" [] []
+  2: EOF@56..56 "" [] []
+
+```

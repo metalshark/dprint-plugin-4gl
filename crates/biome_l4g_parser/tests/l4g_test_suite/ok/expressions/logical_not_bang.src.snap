@@ -1,0 +1,42 @@
+---
+source: crates/biome_l4g_parser/tests/spec_test/mod.rs
+expression: snapshot
+---
+## Input
+```src
+If !fstat : C = 2 : Endif
+
+```
+
+## CST
+
+```
+0: L4G_ROOT@0..26
+  0: (empty)
+  1: L4G_STATEMENT_LIST@0..26
+    0: L4G_IF_STATEMENT@0..25
+      0: IF_KW@0..3 "If" [] [Whitespace(" ")]
+      1: L4G_UNARY_EXPRESSION@3..10
+        0: BANG@3..4 "!" [] []
+        1: L4G_NAME_REFERENCE@4..10
+          0: IDENT@4..10 "fstat" [] [Whitespace(" ")]
+      2: (empty)
+      3: L4G_STATEMENT_LIST@10..20
+        0: L4G_STATEMENT_SEPARATOR@10..12
+          0: COLON@10..12 ":" [] [Whitespace(" ")]
+        1: L4G_ASSIGNMENT_STATEMENT@12..18
+          0: L4G_NAME_REFERENCE@12..14
+            0: IDENT@12..14 "C" [] [Whitespace(" ")]
+          1: EQ@14..16 "=" [] [Whitespace(" ")]
+          2: L4G_NUMBER_LITERAL_EXPRESSION@16..18
+            0: L4G_NUMBER_LITERAL@16..18 "2" [] [Whitespace(" ")]
+        2: L4G_STATEMENT_SEPARATOR@18..20
+          0: COLON@18..20 ":" [] [Whitespace(" ")]
+      4: L4G_ELSIF_CLAUSE_LIST@20..20
+      5: (empty)
+      6: ENDIF_KW@20..25 "Endif" [] []
+    1: L4G_STATEMENT_SEPARATOR@25..26
+      0: EOL@25..26 "\n" [] []
+  2: EOF@26..26 "" [] []
+
+```

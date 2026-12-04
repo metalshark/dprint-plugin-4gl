@@ -1,0 +1,5 @@
+Local Inpbox "Title" From SCRIPT At A_POS With A_PREV Mask [MSK]
+& As [MSK]
+Titled [MSK] TIT
+Titled [F:MSK] "Fixed" + TIT
+Return

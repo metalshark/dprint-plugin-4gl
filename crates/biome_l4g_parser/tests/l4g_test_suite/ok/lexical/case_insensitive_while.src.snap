@@ -1,0 +1,45 @@
+---
+source: crates/biome_l4g_parser/tests/spec_test/mod.rs
+expression: snapshot
+---
+## Input
+```src
+While a < 10 : a = a + 1 : WEND
+
+```
+
+## CST
+
+```
+0: L4G_ROOT@0..32
+  0: (empty)
+  1: L4G_STATEMENT_LIST@0..32
+    0: L4G_WHILE_STATEMENT@0..31
+      0: WHILE_KW@0..6 "While" [] [Whitespace(" ")]
+      1: L4G_BINARY_EXPRESSION@6..13
+        0: L4G_NAME_REFERENCE@6..8
+          0: IDENT@6..8 "a" [] [Whitespace(" ")]
+        1: L_ANGLE@8..10 "<" [] [Whitespace(" ")]
+        2: L4G_NUMBER_LITERAL_EXPRESSION@10..13
+          0: L4G_NUMBER_LITERAL@10..13 "10" [] [Whitespace(" ")]
+      2: L4G_STATEMENT_LIST@13..27
+        0: L4G_STATEMENT_SEPARATOR@13..15
+          0: COLON@13..15 ":" [] [Whitespace(" ")]
+        1: L4G_ASSIGNMENT_STATEMENT@15..25
+          0: L4G_NAME_REFERENCE@15..17
+            0: IDENT@15..17 "a" [] [Whitespace(" ")]
+          1: EQ@17..19 "=" [] [Whitespace(" ")]
+          2: L4G_BINARY_EXPRESSION@19..25
+            0: L4G_NAME_REFERENCE@19..21
+              0: IDENT@19..21 "a" [] [Whitespace(" ")]
+            1: PLUS@21..23 "+" [] [Whitespace(" ")]
+            2: L4G_NUMBER_LITERAL_EXPRESSION@23..25
+              0: L4G_NUMBER_LITERAL@23..25 "1" [] [Whitespace(" ")]
+        2: L4G_STATEMENT_SEPARATOR@25..27
+          0: COLON@25..27 ":" [] [Whitespace(" ")]
+      3: WEND_KW@27..31 "WEND" [] []
+    1: L4G_STATEMENT_SEPARATOR@31..32
+      0: EOL@31..32 "\n" [] []
+  2: EOF@32..32 "" [] []
+
+```

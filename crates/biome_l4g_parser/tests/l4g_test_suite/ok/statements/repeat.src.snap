@@ -1,0 +1,48 @@
+---
+source: crates/biome_l4g_parser/tests/spec_test/mod.rs
+expression: snapshot
+---
+## Input
+```src
+Repeat
+  I = I + 1
+Until I >= 10
+
+```
+
+## CST
+
+```
+0: L4G_ROOT@0..33
+  0: (empty)
+  1: L4G_STATEMENT_LIST@0..33
+    0: L4G_REPEAT_STATEMENT@0..32
+      0: REPEAT_KW@0..6 "Repeat" [] []
+      1: L4G_STATEMENT_LIST@6..19
+        0: L4G_STATEMENT_SEPARATOR@6..7
+          0: EOL@6..7 "\n" [] []
+        1: L4G_ASSIGNMENT_STATEMENT@7..18
+          0: L4G_NAME_REFERENCE@7..11
+            0: IDENT@7..11 "I" [Whitespace("  ")] [Whitespace(" ")]
+          1: EQ@11..13 "=" [] [Whitespace(" ")]
+          2: L4G_BINARY_EXPRESSION@13..18
+            0: L4G_NAME_REFERENCE@13..15
+              0: IDENT@13..15 "I" [] [Whitespace(" ")]
+            1: PLUS@15..17 "+" [] [Whitespace(" ")]
+            2: L4G_NUMBER_LITERAL_EXPRESSION@17..18
+              0: L4G_NUMBER_LITERAL@17..18 "1" [] []
+        2: L4G_STATEMENT_SEPARATOR@18..19
+          0: EOL@18..19 "\n" [] []
+      2: L4G_UNTIL_CLAUSE@19..32
+        0: UNTIL_KW@19..25 "Until" [] [Whitespace(" ")]
+        1: L4G_BINARY_EXPRESSION@25..32
+          0: L4G_NAME_REFERENCE@25..27
+            0: IDENT@25..27 "I" [] [Whitespace(" ")]
+          1: GTEQ@27..30 ">=" [] [Whitespace(" ")]
+          2: L4G_NUMBER_LITERAL_EXPRESSION@30..32
+            0: L4G_NUMBER_LITERAL@30..32 "10" [] []
+    1: L4G_STATEMENT_SEPARATOR@32..33
+      0: EOL@32..33 "\n" [] []
+  2: EOF@33..33 "" [] []
+
+```

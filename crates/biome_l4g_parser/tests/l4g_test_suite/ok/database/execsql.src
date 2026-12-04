@@ -1,0 +1,1 @@
+Execsql From "FOLDER" Sql "update ITMMASTER set A = 1"

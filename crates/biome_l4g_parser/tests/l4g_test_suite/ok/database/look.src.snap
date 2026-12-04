@@ -1,0 +1,39 @@
+---
+source: crates/biome_l4g_parser/tests/spec_test/mod.rs
+expression: snapshot
+---
+## Input
+```src
+Look [ITM]ITM0 = ITEM
+
+```
+
+## CST
+
+```
+0: L4G_ROOT@0..22
+  0: (empty)
+  1: L4G_STATEMENT_LIST@0..22
+    0: L4G_DATABASE_STATEMENT@0..21
+      0: LOOK_KW@0..5 "Look" [] [Whitespace(" ")]
+      1: L4G_EXPRESSION_LIST@5..21
+        0: L4G_BINARY_EXPRESSION@5..21
+          0: L4G_FIELD_REFERENCE@5..15
+            0: L4G_CLASS_REFERENCE@5..10
+              0: L_BRACK@5..6 "[" [] []
+              1: (empty)
+              2: L4G_ALIAS_REFERENCE@6..9
+                0: IDENT@6..9 "ITM" [] []
+              3: R_BRACK@9..10 "]" [] []
+            1: L4G_LITERAL_NAME@10..15
+              0: IDENT@10..15 "ITM0" [] [Whitespace(" ")]
+          1: EQ@15..17 "=" [] [Whitespace(" ")]
+          2: L4G_NAME_REFERENCE@17..21
+            0: IDENT@17..21 "ITEM" [] []
+      2: (empty)
+      3: L4G_CLAUSE_LIST@21..21
+    1: L4G_STATEMENT_SEPARATOR@21..22
+      0: EOL@21..22 "\n" [] []
+  2: EOF@22..22 "" [] []
+
+```

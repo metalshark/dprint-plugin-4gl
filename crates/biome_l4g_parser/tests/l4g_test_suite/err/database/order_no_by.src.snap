@@ -1,0 +1,52 @@
+---
+source: crates/biome_l4g_parser/tests/spec_test/mod.rs
+expression: snapshot
+---
+## Input
+```src
+Filter [ABC] Order X
+
+```
+
+## CST
+
+```
+0: L4G_ROOT@0..21
+  0: (empty)
+  1: L4G_STATEMENT_LIST@0..21
+    0: L4G_DATABASE_STATEMENT@0..20
+      0: FILTER_KW@0..7 "Filter" [] [Whitespace(" ")]
+      1: L4G_EXPRESSION_LIST@7..13
+        0: L4G_CLASS_REFERENCE@7..13
+          0: L_BRACK@7..8 "[" [] []
+          1: (empty)
+          2: L4G_ALIAS_REFERENCE@8..11
+            0: IDENT@8..11 "ABC" [] []
+          3: R_BRACK@11..13 "]" [] [Whitespace(" ")]
+      2: (empty)
+      3: L4G_CLAUSE_LIST@13..20
+        0: L4G_ORDER_BY_CLAUSE@13..20
+          0: ORDER_KW@13..19 "Order" [] [Whitespace(" ")]
+          1: (empty)
+          2: L4G_EXPRESSION_LIST@19..20
+            0: L4G_NAME_REFERENCE@19..20
+              0: IDENT@19..20 "X" [] []
+          3: (empty)
+    1: L4G_STATEMENT_SEPARATOR@20..21
+      0: EOL@20..21 "\n" [] []
+  2: EOF@21..21 "" [] []
+
+```
+
+## Diagnostics
+
+```
+order_no_by.src:1:20 parse ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+  × Expected `By` or `With` after `Order`.
+  
+  > 1 │ Filter [ABC] Order X
+      │                    ^
+    2 │ 
+  
+```

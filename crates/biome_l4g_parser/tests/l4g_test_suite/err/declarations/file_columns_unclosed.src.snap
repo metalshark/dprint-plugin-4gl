@@ -1,0 +1,52 @@
+---
+source: crates/biome_l4g_parser/tests/spec_test/mod.rs
+expression: snapshot
+---
+## Input
+```src
+Local File (Integer A
+
+```
+
+## CST
+
+```
+0: L4G_ROOT@0..22
+  0: (empty)
+  1: L4G_STATEMENT_LIST@0..22
+    0: L4G_FILE_COLUMNS_DECLARATION_STATEMENT@0..21
+      0: LOCAL_KW@0..6 "Local" [] [Whitespace(" ")]
+      1: FILE_KW@6..11 "File" [] [Whitespace(" ")]
+      2: L_PAREN@11..12 "(" [] []
+      3: L4G_FILE_COLUMN_LIST@12..21
+        0: L4G_FILE_COLUMN@12..21
+          0: L4G_TYPE@12..20
+            0: INTEGER_KW@12..20 "Integer" [] [Whitespace(" ")]
+          1: L4G_DECLARATOR@20..21
+            0: L4G_NAME_BINDING@20..21
+              0: IDENT@20..21 "A" [] []
+            1: (empty)
+            2: L4G_DIMENSION_LIST@21..21
+            3: (empty)
+            4: (empty)
+      4: (empty)
+      5: (empty)
+      6: (empty)
+    1: L4G_STATEMENT_SEPARATOR@21..22
+      0: EOL@21..22 "\n" [] []
+  2: EOF@22..22 "" [] []
+
+```
+
+## Diagnostics
+
+```
+file_columns_unclosed.src:1:22 parse ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+  × Expected `)`, found the end of the line.
+  
+  > 1 │ Local File (Integer A
+      │                      
+    2 │ 
+  
+```

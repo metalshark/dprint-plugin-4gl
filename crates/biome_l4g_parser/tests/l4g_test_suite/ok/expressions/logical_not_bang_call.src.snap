@@ -1,0 +1,65 @@
+---
+source: crates/biome_l4g_parser/tests/spec_test/mod.rs
+expression: snapshot
+---
+## Input
+```src
+If !clalev([F:TBLA]) : Local File = FILEVAR [ALIAS4] : Endif
+
+```
+
+## CST
+
+```
+0: L4G_ROOT@0..61
+  0: (empty)
+  1: L4G_STATEMENT_LIST@0..61
+    0: L4G_IF_STATEMENT@0..60
+      0: IF_KW@0..3 "If" [] [Whitespace(" ")]
+      1: L4G_UNARY_EXPRESSION@3..21
+        0: BANG@3..4 "!" [] []
+        1: L4G_CALL_EXPRESSION@4..21
+          0: L4G_NAME_REFERENCE@4..10
+            0: IDENT@4..10 "clalev" [] []
+          1: L4G_ARGUMENTS@10..21
+            0: L_PAREN@10..11 "(" [] []
+            1: L4G_EXPRESSION_LIST@11..19
+              0: L4G_CLASS_REFERENCE@11..19
+                0: L_BRACK@11..12 "[" [] []
+                1: L4G_CLASS_PREFIX@12..14
+                  0: IDENT@12..13 "F" [] []
+                  1: COLON@13..14 ":" [] []
+                2: L4G_ALIAS_REFERENCE@14..18
+                  0: IDENT@14..18 "TBLA" [] []
+                3: R_BRACK@18..19 "]" [] []
+            2: R_PAREN@19..21 ")" [] [Whitespace(" ")]
+      2: (empty)
+      3: L4G_STATEMENT_LIST@21..55
+        0: L4G_STATEMENT_SEPARATOR@21..23
+          0: COLON@21..23 ":" [] [Whitespace(" ")]
+        1: L4G_FILE_DECLARATION_STATEMENT@23..53
+          0: LOCAL_KW@23..29 "Local" [] [Whitespace(" ")]
+          1: FILE_KW@29..34 "File" [] [Whitespace(" ")]
+          2: L4G_FILE_DECLARATOR_LIST@34..53
+            0: L4G_FILE_DECLARATOR@34..53
+              0: L4G_DYNAMIC_FILE_NAME@34..44
+                0: EQ@34..36 "=" [] [Whitespace(" ")]
+                1: L4G_NAME_REFERENCE@36..44
+                  0: IDENT@36..44 "FILEVAR" [] [Whitespace(" ")]
+              1: L4G_ALIAS_BINDING@44..53
+                0: L_BRACK@44..45 "[" [] []
+                1: (empty)
+                2: L4G_NAME_BINDING@45..51
+                  0: IDENT@45..51 "ALIAS4" [] []
+                3: R_BRACK@51..53 "]" [] [Whitespace(" ")]
+          3: L4G_CLAUSE_LIST@53..53
+        2: L4G_STATEMENT_SEPARATOR@53..55
+          0: COLON@53..55 ":" [] [Whitespace(" ")]
+      4: L4G_ELSIF_CLAUSE_LIST@55..55
+      5: (empty)
+      6: ENDIF_KW@55..60 "Endif" [] []
+    1: L4G_STATEMENT_SEPARATOR@60..61
+      0: EOL@60..61 "\n" [] []
+  2: EOF@61..61 "" [] []
+
+```

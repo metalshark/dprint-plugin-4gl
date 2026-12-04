@@ -1,0 +1,45 @@
+---
+source: crates/biome_l4g_parser/tests/spec_test/mod.rs
+expression: snapshot
+---
+## Input
+```src
+Saizo [M:MASKA]5 With [M:ALIAS1]
+
+```
+
+## CST
+
+```
+0: L4G_ROOT@0..33
+  0: (empty)
+  1: L4G_STATEMENT_LIST@0..33
+    0: L4G_COMMAND_STATEMENT@0..32
+      0: IDENT@0..6 "Saizo" [] [Whitespace(" ")]
+      1: L4G_COMMAND_ARGUMENT_LIST@6..32
+        0: L4G_CLASS_REFERENCE@6..15
+          0: L_BRACK@6..7 "[" [] []
+          1: L4G_CLASS_PREFIX@7..9
+            0: IDENT@7..8 "M" [] []
+            1: COLON@8..9 ":" [] []
+          2: L4G_ALIAS_REFERENCE@9..14
+            0: IDENT@9..14 "MASKA" [] []
+          3: R_BRACK@14..15 "]" [] []
+        1: L4G_NUMBER_LITERAL_EXPRESSION@15..17
+          0: L4G_NUMBER_LITERAL@15..17 "5" [] [Whitespace(" ")]
+        2: L4G_COMMAND_CLAUSE@17..32
+          0: WITH_KW@17..22 "With" [] [Whitespace(" ")]
+          1: L4G_EXPRESSION_LIST@22..32
+            0: L4G_CLASS_REFERENCE@22..32
+              0: L_BRACK@22..23 "[" [] []
+              1: L4G_CLASS_PREFIX@23..25
+                0: IDENT@23..24 "M" [] []
+                1: COLON@24..25 ":" [] []
+              2: L4G_ALIAS_REFERENCE@25..31
+                0: IDENT@25..31 "ALIAS1" [] []
+              3: R_BRACK@31..32 "]" [] []
+    1: L4G_STATEMENT_SEPARATOR@32..33
+      0: EOL@32..33 "\n" [] []
+  2: EOF@33..33 "" [] []
+
+```

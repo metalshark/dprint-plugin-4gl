@@ -1,0 +1,80 @@
+---
+source: crates/biome_l4g_parser/tests/spec_test/mod.rs
+expression: snapshot
+---
+## Input
+```src
+Trbegin [BPC]
+If A
+  Commit
+Else
+  Rollback
+Endif
+B = 1
+
+```
+
+## CST
+
+```
+0: L4G_ROOT@0..56
+  0: (empty)
+  1: L4G_STATEMENT_LIST@0..56
+    0: L4G_TRANSACTION_BLOCK@0..56
+      0: L4G_DATABASE_STATEMENT@0..13
+        0: TRBEGIN_KW@0..8 "Trbegin" [] [Whitespace(" ")]
+        1: L4G_EXPRESSION_LIST@8..13
+          0: L4G_CLASS_REFERENCE@8..13
+            0: L_BRACK@8..9 "[" [] []
+            1: (empty)
+            2: L4G_ALIAS_REFERENCE@9..12
+              0: IDENT@9..12 "BPC" [] []
+            3: R_BRACK@12..13 "]" [] []
+        2: (empty)
+        3: L4G_CLAUSE_LIST@13..13
+      1: L4G_STATEMENT_LIST@13..56
+        0: L4G_STATEMENT_SEPARATOR@13..14
+          0: EOL@13..14 "\n" [] []
+        1: L4G_IF_STATEMENT@14..49
+          0: IF_KW@14..17 "If" [] [Whitespace(" ")]
+          1: L4G_NAME_REFERENCE@17..18
+            0: IDENT@17..18 "A" [] []
+          2: (empty)
+          3: L4G_STATEMENT_LIST@18..28
+            0: L4G_STATEMENT_SEPARATOR@18..19
+              0: EOL@18..19 "\n" [] []
+            1: L4G_DATABASE_STATEMENT@19..27
+              0: COMMIT_KW@19..27 "Commit" [Whitespace("  ")] []
+              1: L4G_EXPRESSION_LIST@27..27
+              2: (empty)
+              3: L4G_CLAUSE_LIST@27..27
+            2: L4G_STATEMENT_SEPARATOR@27..28
+              0: EOL@27..28 "\n" [] []
+          4: L4G_ELSIF_CLAUSE_LIST@28..28
+          5: L4G_ELSE_CLAUSE@28..44
+            0: ELSE_KW@28..32 "Else" [] []
+            1: L4G_STATEMENT_LIST@32..44
+              0: L4G_STATEMENT_SEPARATOR@32..33
+                0: EOL@32..33 "\n" [] []
+              1: L4G_DATABASE_STATEMENT@33..43
+                0: ROLLBACK_KW@33..43 "Rollback" [Whitespace("  ")] []
+                1: L4G_EXPRESSION_LIST@43..43
+                2: (empty)
+                3: L4G_CLAUSE_LIST@43..43
+              2: L4G_STATEMENT_SEPARATOR@43..44
+                0: EOL@43..44 "\n" [] []
+          6: ENDIF_KW@44..49 "Endif" [] []
+        2: L4G_STATEMENT_SEPARATOR@49..50
+          0: EOL@49..50 "\n" [] []
+        3: L4G_ASSIGNMENT_STATEMENT@50..55
+          0: L4G_NAME_REFERENCE@50..52
+            0: IDENT@50..52 "B" [] [Whitespace(" ")]
+          1: EQ@52..54 "=" [] [Whitespace(" ")]
+          2: L4G_NUMBER_LITERAL_EXPRESSION@54..55
+            0: L4G_NUMBER_LITERAL@54..55 "1" [] []
+        4: L4G_STATEMENT_SEPARATOR@55..56
+          0: EOL@55..56 "\n" [] []
+      2: (empty)
+  2: EOF@56..56 "" [] []
+
+```

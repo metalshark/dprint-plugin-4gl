@@ -1,0 +1,30 @@
+---
+source: crates/biome_l4g_parser/tests/spec_test/mod.rs
+expression: snapshot
+---
+## Input
+```src
+Callmet INST.METHOD
+
+```
+
+## CST
+
+```
+0: L4G_ROOT@0..20
+  0: (empty)
+  1: L4G_STATEMENT_LIST@0..20
+    0: L4G_COMMAND_STATEMENT@0..19
+      0: IDENT@0..8 "Callmet" [] [Whitespace(" ")]
+      1: L4G_COMMAND_ARGUMENT_LIST@8..19
+        0: L4G_MEMBER_EXPRESSION@8..19
+          0: L4G_NAME_REFERENCE@8..12
+            0: IDENT@8..12 "INST" [] []
+          1: DOT@12..13 "." [] []
+          2: L4G_LITERAL_NAME@13..19
+            0: IDENT@13..19 "METHOD" [] []
+    1: L4G_STATEMENT_SEPARATOR@19..20
+      0: EOL@19..20 "\n" [] []
+  2: EOF@20..20 "" [] []
+
+```

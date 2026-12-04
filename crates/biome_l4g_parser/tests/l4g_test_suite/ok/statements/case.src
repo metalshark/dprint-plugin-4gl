@@ -1,0 +1,9 @@
+Case TYPE
+  When 1
+    A = 1
+  When 2, 3
+    A = 2
+  When "X", "Y" : A = 3
+  When Default
+    A = 4
+Endcase

@@ -1,0 +1,5 @@
+Local Inpbox "Title" From SCRIPT At A_POS With A_PREV Mask [MSK]
+&  Treebox [TRE] TABLEDEF
+&   [F:TRE]CODE-[F:TRE]DESC Using "" Titled HEAD(1) ,
+&   [F:TRE]KIND
+&   Titled ""

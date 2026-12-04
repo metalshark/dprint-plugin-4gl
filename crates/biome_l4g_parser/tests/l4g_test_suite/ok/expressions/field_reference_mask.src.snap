@@ -1,0 +1,36 @@
+---
+source: crates/biome_l4g_parser/tests/spec_test/mod.rs
+expression: snapshot
+---
+## Input
+```src
+A = [M:MASK]FIELD
+
+```
+
+## CST
+
+```
+0: L4G_ROOT@0..18
+  0: (empty)
+  1: L4G_STATEMENT_LIST@0..18
+    0: L4G_ASSIGNMENT_STATEMENT@0..17
+      0: L4G_NAME_REFERENCE@0..2
+        0: IDENT@0..2 "A" [] [Whitespace(" ")]
+      1: EQ@2..4 "=" [] [Whitespace(" ")]
+      2: L4G_FIELD_REFERENCE@4..17
+        0: L4G_CLASS_REFERENCE@4..12
+          0: L_BRACK@4..5 "[" [] []
+          1: L4G_CLASS_PREFIX@5..7
+            0: IDENT@5..6 "M" [] []
+            1: COLON@6..7 ":" [] []
+          2: L4G_ALIAS_REFERENCE@7..11
+            0: IDENT@7..11 "MASK" [] []
+          3: R_BRACK@11..12 "]" [] []
+        1: L4G_LITERAL_NAME@12..17
+          0: IDENT@12..17 "FIELD" [] []
+    1: L4G_STATEMENT_SEPARATOR@17..18
+      0: EOL@17..18 "\n" [] []
+  2: EOF@18..18 "" [] []
+
+```

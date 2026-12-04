@@ -1,0 +1,7 @@
+For I = 1 To 3
+  If mod(I, 2) = 0
+    While I < 3
+      I = I + 1
+    Wend
+  Endif
+Next

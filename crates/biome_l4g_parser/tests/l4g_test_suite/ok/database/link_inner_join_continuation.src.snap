@@ -1,0 +1,105 @@
+---
+source: crates/biome_l4g_parser/tests/spec_test/mod.rs
+expression: snapshot
+---
+## Input
+```src
+Link [SOH] With
+& [AFF]AFF0~=[F:SOH]SALFCY;GPROFIL;GUSRFCT,
+& [FGR]FGR0=GGRPFCY;[F:SOH]SALFCY
+& As [LNK]
+
+```
+
+## CST
+
+```
+0: L4G_ROOT@0..105
+  0: (empty)
+  1: L4G_STATEMENT_LIST@0..105
+    0: L4G_DATABASE_STATEMENT@0..104
+      0: LINK_KW@0..5 "Link" [] [Whitespace(" ")]
+      1: L4G_EXPRESSION_LIST@5..11
+        0: L4G_CLASS_REFERENCE@5..11
+          0: L_BRACK@5..6 "[" [] []
+          1: (empty)
+          2: L4G_ALIAS_REFERENCE@6..9
+            0: IDENT@6..9 "SOH" [] []
+          3: R_BRACK@9..11 "]" [] [Whitespace(" ")]
+      2: (empty)
+      3: L4G_CLAUSE_LIST@11..104
+        0: L4G_WITH_CLAUSE@11..93
+          0: WITH_KW@11..15 "With" [] []
+          1: L4G_WITH_OPERAND_LIST@15..93
+            0: L4G_WITH_ASSIGNMENT@15..58
+              0: L4G_FIELD_REFERENCE@15..27
+                0: L4G_CLASS_REFERENCE@15..23
+                  0: L_BRACK@15..19 "[" [Newline("\n"), Whitespace("&"), Whitespace(" ")] []
+                  1: (empty)
+                  2: L4G_ALIAS_REFERENCE@19..22
+                    0: IDENT@19..22 "AFF" [] []
+                  3: R_BRACK@22..23 "]" [] []
+                1: L4G_LITERAL_NAME@23..27
+                  0: IDENT@23..27 "AFF0" [] []
+              1: TILDEEQ@27..29 "~=" [] []
+              2: L4G_KEY_VALUE_EXPRESSION@29..58
+                0: L4G_KEY_VALUE_LIST@29..58
+                  0: L4G_FIELD_REFERENCE@29..42
+                    0: L4G_CLASS_REFERENCE@29..36
+                      0: L_BRACK@29..30 "[" [] []
+                      1: L4G_CLASS_PREFIX@30..32
+                        0: IDENT@30..31 "F" [] []
+                        1: COLON@31..32 ":" [] []
+                      2: L4G_ALIAS_REFERENCE@32..35
+                        0: IDENT@32..35 "SOH" [] []
+                      3: R_BRACK@35..36 "]" [] []
+                    1: L4G_LITERAL_NAME@36..42
+                      0: IDENT@36..42 "SALFCY" [] []
+                  1: SEMICOLON@42..43 ";" [] []
+                  2: L4G_NAME_REFERENCE@43..50
+                    0: IDENT@43..50 "GPROFIL" [] []
+                  3: SEMICOLON@50..51 ";" [] []
+                  4: L4G_NAME_REFERENCE@51..58
+                    0: IDENT@51..58 "GUSRFCT" [] []
+            1: COMMA@58..59 "," [] []
+            2: L4G_WITH_ASSIGNMENT@59..93
+              0: L4G_FIELD_REFERENCE@59..71
+                0: L4G_CLASS_REFERENCE@59..67
+                  0: L_BRACK@59..63 "[" [Newline("\n"), Whitespace("&"), Whitespace(" ")] []
+                  1: (empty)
+                  2: L4G_ALIAS_REFERENCE@63..66
+                    0: IDENT@63..66 "FGR" [] []
+                  3: R_BRACK@66..67 "]" [] []
+                1: L4G_LITERAL_NAME@67..71
+                  0: IDENT@67..71 "FGR0" [] []
+              1: EQ@71..72 "=" [] []
+              2: L4G_KEY_VALUE_EXPRESSION@72..93
+                0: L4G_KEY_VALUE_LIST@72..93
+                  0: L4G_NAME_REFERENCE@72..79
+                    0: IDENT@72..79 "GGRPFCY" [] []
+                  1: SEMICOLON@79..80 ";" [] []
+                  2: L4G_FIELD_REFERENCE@80..93
+                    0: L4G_CLASS_REFERENCE@80..87
+                      0: L_BRACK@80..81 "[" [] []
+                      1: L4G_CLASS_PREFIX@81..83
+                        0: IDENT@81..82 "F" [] []
+                        1: COLON@82..83 ":" [] []
+                      2: L4G_ALIAS_REFERENCE@83..86
+                        0: IDENT@83..86 "SOH" [] []
+                      3: R_BRACK@86..87 "]" [] []
+                    1: L4G_LITERAL_NAME@87..93
+                      0: IDENT@87..93 "SALFCY" [] []
+        1: L4G_AS_CLAUSE@93..104
+          0: AS_KW@93..99 "As" [Newline("\n"), Whitespace("&"), Whitespace(" ")] [Whitespace(" ")]
+          1: L4G_EXPRESSION_LIST@99..104
+            0: L4G_CLASS_REFERENCE@99..104
+              0: L_BRACK@99..100 "[" [] []
+              1: (empty)
+              2: L4G_ALIAS_REFERENCE@100..103
+                0: IDENT@100..103 "LNK" [] []
+              3: R_BRACK@103..104 "]" [] []
+    1: L4G_STATEMENT_SEPARATOR@104..105
+      0: EOL@104..105 "\n" [] []
+  2: EOF@105..105 "" [] []
+
+```

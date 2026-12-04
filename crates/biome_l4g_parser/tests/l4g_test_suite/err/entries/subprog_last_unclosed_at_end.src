@@ -1,0 +1,6 @@
+Subprog FIRST
+  N = 1
+End
+Subprog LAST
+  Local Integer N
+  N = 2

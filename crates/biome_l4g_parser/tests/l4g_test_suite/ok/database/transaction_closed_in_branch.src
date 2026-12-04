@@ -1,0 +1,7 @@
+Trbegin [BPC]
+If A
+  Commit
+Else
+  Rollback
+Endif
+B = 1

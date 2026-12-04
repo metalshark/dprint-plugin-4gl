@@ -1,0 +1,128 @@
+---
+source: crates/biome_l4g_parser/tests/spec_test/mod.rs
+expression: snapshot
+---
+## Input
+```src
+Local Inpbox "Title" From SCRIPT At A_POS With A_PREV Mask [MSK]
+&  Treebox [TRE] TABLEDEF
+&   [F:TRE]CODE-[F:TRE]DESC Using "" Titled HEAD(1) ,
+&   [F:TRE]KIND
+&   Titled ""
+
+```
+
+## CST
+
+```
+0: L4G_ROOT@0..175
+  0: (empty)
+  1: L4G_STATEMENT_LIST@0..175
+    0: L4G_CONTROL_DECLARATION_STATEMENT@0..174
+      0: (empty)
+      1: LOCAL_KW@0..6 "Local" [] [Whitespace(" ")]
+      2: L4G_LITERAL_NAME@6..13
+        0: IDENT@6..13 "Inpbox" [] [Whitespace(" ")]
+      3: L4G_STRING_LITERAL_EXPRESSION@13..21
+        0: L4G_STRING_LITERAL@13..21 "\"Title\"" [] [Whitespace(" ")]
+      4: L4G_CONTROL_CLAUSE_LIST@21..174
+        0: L4G_FROM_CLAUSE@21..33
+          0: FROM_KW@21..26 "From" [] [Whitespace(" ")]
+          1: (empty)
+          2: L4G_NAME_REFERENCE@26..33
+            0: IDENT@26..33 "SCRIPT" [] [Whitespace(" ")]
+        1: L4G_CONTROL_WORD_CLAUSE@33..42
+          0: L4G_LITERAL_NAME@33..36
+            0: IDENT@33..36 "At" [] [Whitespace(" ")]
+          1: L4G_NAME_REFERENCE@36..42
+            0: IDENT@36..42 "A_POS" [] [Whitespace(" ")]
+        2: L4G_CONTROL_WITH_CLAUSE@42..54
+          0: WITH_KW@42..47 "With" [] [Whitespace(" ")]
+          1: L4G_NAME_REFERENCE@47..54
+            0: IDENT@47..54 "A_PREV" [] [Whitespace(" ")]
+        3: L4G_CONTROL_MASK_CLAUSE@54..64
+          0: MASK_KW@54..59 "Mask" [] [Whitespace(" ")]
+          1: L4G_ALIAS_BINDING@59..64
+            0: L_BRACK@59..60 "[" [] []
+            1: (empty)
+            2: L4G_NAME_BINDING@60..63
+              0: IDENT@60..63 "MSK" [] []
+            3: R_BRACK@63..64 "]" [] []
+        4: L4G_CONTROL_BOX_CLAUSE@64..174
+          0: L4G_LITERAL_NAME@64..76
+            0: IDENT@64..76 "Treebox" [Newline("\n"), Whitespace("&"), Whitespace("  ")] [Whitespace(" ")]
+          1: L4G_ALIAS_BINDING@76..82
+            0: L_BRACK@76..77 "[" [] []
+            1: (empty)
+            2: L4G_NAME_BINDING@77..80
+              0: IDENT@77..80 "TRE" [] []
+            3: R_BRACK@80..82 "]" [] [Whitespace(" ")]
+          2: L4G_NAME_REFERENCE@82..90
+            0: IDENT@82..90 "TABLEDEF" [] []
+          3: L4G_CONTROL_COLUMN_LIST@90..174
+            0: L4G_CONTROL_COLUMN@90..144
+              0: L4G_BINARY_EXPRESSION@90..119
+                0: L4G_FIELD_REFERENCE@90..106
+                  0: L4G_CLASS_REFERENCE@90..102
+                    0: L_BRACK@90..96 "[" [Newline("\n"), Whitespace("&"), Whitespace("   ")] []
+                    1: L4G_CLASS_PREFIX@96..98
+                      0: IDENT@96..97 "F" [] []
+                      1: COLON@97..98 ":" [] []
+                    2: L4G_ALIAS_REFERENCE@98..101
+                      0: IDENT@98..101 "TRE" [] []
+                    3: R_BRACK@101..102 "]" [] []
+                  1: L4G_LITERAL_NAME@102..106
+                    0: IDENT@102..106 "CODE" [] []
+                1: MINUS@106..107 "-" [] []
+                2: L4G_FIELD_REFERENCE@107..119
+                  0: L4G_CLASS_REFERENCE@107..114
+                    0: L_BRACK@107..108 "[" [] []
+                    1: L4G_CLASS_PREFIX@108..110
+                      0: IDENT@108..109 "F" [] []
+                      1: COLON@109..110 ":" [] []
+                    2: L4G_ALIAS_REFERENCE@110..113
+                      0: IDENT@110..113 "TRE" [] []
+                    3: R_BRACK@113..114 "]" [] []
+                  1: L4G_LITERAL_NAME@114..119
+                    0: IDENT@114..119 "DESC" [] [Whitespace(" ")]
+              1: L4G_CONTROL_COLUMN_USING@119..128
+                0: USING_KW@119..125 "Using" [] [Whitespace(" ")]
+                1: L4G_STRING_LITERAL_EXPRESSION@125..128
+                  0: L4G_STRING_LITERAL@125..128 "\"\"" [] [Whitespace(" ")]
+              2: L4G_CONTROL_WORD_CLAUSE@128..143
+                0: L4G_LITERAL_NAME@128..135
+                  0: IDENT@128..135 "Titled" [] [Whitespace(" ")]
+                1: L4G_CALL_EXPRESSION@135..143
+                  0: L4G_NAME_REFERENCE@135..139
+                    0: IDENT@135..139 "HEAD" [] []
+                  1: L4G_ARGUMENTS@139..143
+                    0: L_PAREN@139..140 "(" [] []
+                    1: L4G_EXPRESSION_LIST@140..141
+                      0: L4G_NUMBER_LITERAL_EXPRESSION@140..141
+                        0: L4G_NUMBER_LITERAL@140..141 "1" [] []
+                    2: R_PAREN@141..143 ")" [] [Whitespace(" ")]
+              3: COMMA@143..144 "," [] []
+            1: L4G_CONTROL_COLUMN@144..174
+              0: L4G_FIELD_REFERENCE@144..160
+                0: L4G_CLASS_REFERENCE@144..156
+                  0: L_BRACK@144..150 "[" [Newline("\n"), Whitespace("&"), Whitespace("   ")] []
+                  1: L4G_CLASS_PREFIX@150..152
+                    0: IDENT@150..151 "F" [] []
+                    1: COLON@151..152 ":" [] []
+                  2: L4G_ALIAS_REFERENCE@152..155
+                    0: IDENT@152..155 "TRE" [] []
+                  3: R_BRACK@155..156 "]" [] []
+                1: L4G_LITERAL_NAME@156..160
+                  0: IDENT@156..160 "KIND" [] []
+              1: (empty)
+              2: L4G_CONTROL_WORD_CLAUSE@160..174
+                0: L4G_LITERAL_NAME@160..172
+                  0: IDENT@160..172 "Titled" [Newline("\n"), Whitespace("&"), Whitespace("   ")] [Whitespace(" ")]
+                1: L4G_STRING_LITERAL_EXPRESSION@172..174
+                  0: L4G_STRING_LITERAL@172..174 "\"\"" [] []
+              3: (empty)
+    1: L4G_STATEMENT_SEPARATOR@174..175
+      0: EOL@174..175 "\n" [] []
+  2: EOF@175..175 "" [] []
+
+```

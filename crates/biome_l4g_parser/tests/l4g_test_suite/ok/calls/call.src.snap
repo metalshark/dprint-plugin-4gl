@@ -1,0 +1,33 @@
+---
+source: crates/biome_l4g_parser/tests/spec_test/mod.rs
+expression: snapshot
+---
+## Input
+```src
+Call LOCALSUB(1)
+
+```
+
+## CST
+
+```
+0: L4G_ROOT@0..17
+  0: (empty)
+  1: L4G_STATEMENT_LIST@0..17
+    0: L4G_CALL_STATEMENT@0..16
+      0: CALL_KW@0..5 "Call" [] [Whitespace(" ")]
+      1: L4G_NAME_REFERENCE@5..13
+        0: IDENT@5..13 "LOCALSUB" [] []
+      2: L4G_ARGUMENTS@13..16
+        0: L_PAREN@13..14 "(" [] []
+        1: L4G_EXPRESSION_LIST@14..15
+          0: L4G_NUMBER_LITERAL_EXPRESSION@14..15
+            0: L4G_NUMBER_LITERAL@14..15 "1" [] []
+        2: R_PAREN@15..16 ")" [] []
+      3: (empty)
+      4: (empty)
+    1: L4G_STATEMENT_SEPARATOR@16..17
+      0: EOL@16..17 "\n" [] []
+  2: EOF@17..17 "" [] []
+
+```

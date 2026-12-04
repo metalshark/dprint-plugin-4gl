@@ -1,0 +1,39 @@
+---
+source: crates/biome_l4g_parser/tests/spec_test/mod.rs
+expression: snapshot
+---
+## Input
+```src
+A = B Xor C And D ? E
+
+```
+
+## CST
+
+```
+0: L4G_ROOT@0..22
+  0: (empty)
+  1: L4G_STATEMENT_LIST@0..22
+    0: L4G_ASSIGNMENT_STATEMENT@0..21
+      0: L4G_NAME_REFERENCE@0..2
+        0: IDENT@0..2 "A" [] [Whitespace(" ")]
+      1: EQ@2..4 "=" [] [Whitespace(" ")]
+      2: L4G_BINARY_EXPRESSION@4..21
+        0: L4G_BINARY_EXPRESSION@4..18
+          0: L4G_NAME_REFERENCE@4..6
+            0: IDENT@4..6 "B" [] [Whitespace(" ")]
+          1: XOR_KW@6..10 "Xor" [] [Whitespace(" ")]
+          2: L4G_BINARY_EXPRESSION@10..18
+            0: L4G_NAME_REFERENCE@10..12
+              0: IDENT@10..12 "C" [] [Whitespace(" ")]
+            1: AND_KW@12..16 "And" [] [Whitespace(" ")]
+            2: L4G_NAME_REFERENCE@16..18
+              0: IDENT@16..18 "D" [] [Whitespace(" ")]
+        1: QUESTION@18..20 "?" [] [Whitespace(" ")]
+        2: L4G_NAME_REFERENCE@20..21
+          0: IDENT@20..21 "E" [] []
+    1: L4G_STATEMENT_SEPARATOR@21..22
+      0: EOL@21..22 "\n" [] []
+  2: EOF@22..22 "" [] []
+
+```

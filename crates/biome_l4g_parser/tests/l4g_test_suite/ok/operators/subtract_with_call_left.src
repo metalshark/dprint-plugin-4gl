@@ -1,0 +1,1 @@
+A = left$(T, len(T) - 1 - len("x"))

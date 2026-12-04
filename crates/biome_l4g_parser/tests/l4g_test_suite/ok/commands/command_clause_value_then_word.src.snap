@@ -1,0 +1,43 @@
+---
+source: crates/biome_l4g_parser/tests/spec_test/mod.rs
+expression: snapshot
+---
+## Input
+```src
+Additm 179,2648 Titled "Title" To 318 At 68
+
+```
+
+## CST
+
+```
+0: L4G_ROOT@0..44
+  0: (empty)
+  1: L4G_STATEMENT_LIST@0..44
+    0: L4G_COMMAND_STATEMENT@0..43
+      0: IDENT@0..7 "Additm" [] [Whitespace(" ")]
+      1: L4G_COMMAND_ARGUMENT_LIST@7..43
+        0: L4G_NUMBER_LITERAL_EXPRESSION@7..10
+          0: L4G_NUMBER_LITERAL@7..10 "179" [] []
+        1: L4G_COMMAND_PUNCTUATION@10..11
+          0: COMMA@10..11 "," [] []
+        2: L4G_NUMBER_LITERAL_EXPRESSION@11..16
+          0: L4G_NUMBER_LITERAL@11..16 "2648" [] [Whitespace(" ")]
+        3: L4G_NAME_REFERENCE@16..23
+          0: IDENT@16..23 "Titled" [] [Whitespace(" ")]
+        4: L4G_STRING_LITERAL_EXPRESSION@23..31
+          0: L4G_STRING_LITERAL@23..31 "\"Title\"" [] [Whitespace(" ")]
+        5: L4G_COMMAND_CLAUSE@31..38
+          0: TO_KW@31..34 "To" [] [Whitespace(" ")]
+          1: L4G_EXPRESSION_LIST@34..38
+            0: L4G_NUMBER_LITERAL_EXPRESSION@34..38
+              0: L4G_NUMBER_LITERAL@34..38 "318" [] [Whitespace(" ")]
+        6: L4G_NAME_REFERENCE@38..41
+          0: IDENT@38..41 "At" [] [Whitespace(" ")]
+        7: L4G_NUMBER_LITERAL_EXPRESSION@41..43
+          0: L4G_NUMBER_LITERAL@41..43 "68" [] []
+    1: L4G_STATEMENT_SEPARATOR@43..44
+      0: EOL@43..44 "\n" [] []
+  2: EOF@44..44 "" [] []
+
+```

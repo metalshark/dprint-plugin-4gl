@@ -1,0 +1,36 @@
+---
+source: crates/biome_l4g_parser/tests/spec_test/mod.rs
+expression: snapshot
+---
+## Input
+```src
+ORIDAT = [0 / 0 / 0]
+D = [01/01/00]
+
+```
+
+## CST
+
+```
+0: L4G_ROOT@0..36
+  0: (empty)
+  1: L4G_STATEMENT_LIST@0..36
+    0: L4G_ASSIGNMENT_STATEMENT@0..20
+      0: L4G_NAME_REFERENCE@0..7
+        0: IDENT@0..7 "ORIDAT" [] [Whitespace(" ")]
+      1: EQ@7..9 "=" [] [Whitespace(" ")]
+      2: L4G_DATE_LITERAL_EXPRESSION@9..20
+        0: L4G_DATE_LITERAL@9..20 "[0 / 0 / 0]" [] []
+    1: L4G_STATEMENT_SEPARATOR@20..21
+      0: EOL@20..21 "\n" [] []
+    2: L4G_ASSIGNMENT_STATEMENT@21..35
+      0: L4G_NAME_REFERENCE@21..23
+        0: IDENT@21..23 "D" [] [Whitespace(" ")]
+      1: EQ@23..25 "=" [] [Whitespace(" ")]
+      2: L4G_DATE_LITERAL_EXPRESSION@25..35
+        0: L4G_DATE_LITERAL@25..35 "[01/01/00]" [] []
+    3: L4G_STATEMENT_SEPARATOR@35..36
+      0: EOL@35..36 "\n" [] []
+  2: EOF@36..36 "" [] []
+
+```

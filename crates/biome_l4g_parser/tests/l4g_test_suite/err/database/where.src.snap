@@ -1,0 +1,55 @@
+---
+source: crates/biome_l4g_parser/tests/spec_test/mod.rs
+expression: snapshot
+---
+## Input
+```src
+Read [ABC]F = 1 Where
+
+```
+
+## CST
+
+```
+0: L4G_ROOT@0..22
+  0: (empty)
+  1: L4G_STATEMENT_LIST@0..22
+    0: L4G_DATABASE_STATEMENT@0..21
+      0: READ_KW@0..5 "Read" [] [Whitespace(" ")]
+      1: L4G_EXPRESSION_LIST@5..16
+        0: L4G_BINARY_EXPRESSION@5..16
+          0: L4G_FIELD_REFERENCE@5..12
+            0: L4G_CLASS_REFERENCE@5..10
+              0: L_BRACK@5..6 "[" [] []
+              1: (empty)
+              2: L4G_ALIAS_REFERENCE@6..9
+                0: IDENT@6..9 "ABC" [] []
+              3: R_BRACK@9..10 "]" [] []
+            1: L4G_LITERAL_NAME@10..12
+              0: IDENT@10..12 "F" [] [Whitespace(" ")]
+          1: EQ@12..14 "=" [] [Whitespace(" ")]
+          2: L4G_NUMBER_LITERAL_EXPRESSION@14..16
+            0: L4G_NUMBER_LITERAL@14..16 "1" [] [Whitespace(" ")]
+      2: (empty)
+      3: L4G_CLAUSE_LIST@16..21
+        0: L4G_WHERE_CLAUSE@16..21
+          0: WHERE_KW@16..21 "Where" [] []
+          1: (empty)
+    1: L4G_STATEMENT_SEPARATOR@21..22
+      0: EOL@21..22 "\n" [] []
+  2: EOF@22..22 "" [] []
+
+```
+
+## Diagnostics
+
+```
+where.src:1:22 parse ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+  × Expected an expression, found the end of the line.
+  
+  > 1 │ Read [ABC]F = 1 Where
+      │                      
+    2 │ 
+  
+```

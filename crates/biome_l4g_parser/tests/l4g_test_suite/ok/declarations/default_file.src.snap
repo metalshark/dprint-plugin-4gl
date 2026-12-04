@@ -1,0 +1,35 @@
+---
+source: crates/biome_l4g_parser/tests/spec_test/mod.rs
+expression: snapshot
+---
+## Input
+```src
+Default File ITMSALES [ITS]
+
+```
+
+## CST
+
+```
+0: L4G_ROOT@0..28
+  0: (empty)
+  1: L4G_STATEMENT_LIST@0..28
+    0: L4G_FILE_DECLARATION_STATEMENT@0..27
+      0: DEFAULT_KW@0..8 "Default" [] [Whitespace(" ")]
+      1: FILE_KW@8..13 "File" [] [Whitespace(" ")]
+      2: L4G_FILE_DECLARATOR_LIST@13..27
+        0: L4G_FILE_DECLARATOR@13..27
+          0: L4G_LITERAL_NAME@13..22
+            0: IDENT@13..22 "ITMSALES" [] [Whitespace(" ")]
+          1: L4G_ALIAS_BINDING@22..27
+            0: L_BRACK@22..23 "[" [] []
+            1: (empty)
+            2: L4G_NAME_BINDING@23..26
+              0: IDENT@23..26 "ITS" [] []
+            3: R_BRACK@26..27 "]" [] []
+      3: L4G_CLAUSE_LIST@27..27
+    1: L4G_STATEMENT_SEPARATOR@27..28
+      0: EOL@27..28 "\n" [] []
+  2: EOF@28..28 "" [] []
+
+```

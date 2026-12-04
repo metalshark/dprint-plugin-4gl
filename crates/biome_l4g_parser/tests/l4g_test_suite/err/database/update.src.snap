@@ -1,0 +1,41 @@
+---
+source: crates/biome_l4g_parser/tests/spec_test/mod.rs
+expression: snapshot
+---
+## Input
+```src
+Update
+
+```
+
+## CST
+
+```
+0: L4G_ROOT@0..7
+  0: (empty)
+  1: L4G_STATEMENT_LIST@0..7
+    0: L4G_DATABASE_STATEMENT@0..6
+      0: UPDATE_KW@0..6 "Update" [] []
+      1: L4G_EXPRESSION_LIST@6..6
+      2: (empty)
+      3: L4G_CLAUSE_LIST@6..6
+    1: L4G_STATEMENT_SEPARATOR@6..7
+      0: EOL@6..7 "\n" [] []
+  2: EOF@7..7 "" [] []
+
+```
+
+## Diagnostics
+
+```
+update.src:1:7 parse ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+  × `Update` needs a `With` clause.
+  
+  > 1 │ Update
+      │       
+    2 │ 
+  
+  i Write the columns to change: `Update [ALIAS] With COLUMN = value`.
+  
+```

@@ -1,0 +1,39 @@
+---
+source: crates/biome_l4g_parser/tests/spec_test/mod.rs
+expression: snapshot
+---
+## Input
+```src
+Local Listbox "Title" From SCRIPT At A_POS
+
+```
+
+## CST
+
+```
+0: L4G_ROOT@0..43
+  0: (empty)
+  1: L4G_STATEMENT_LIST@0..43
+    0: L4G_CONTROL_DECLARATION_STATEMENT@0..42
+      0: (empty)
+      1: LOCAL_KW@0..6 "Local" [] [Whitespace(" ")]
+      2: L4G_LITERAL_NAME@6..14
+        0: IDENT@6..14 "Listbox" [] [Whitespace(" ")]
+      3: L4G_STRING_LITERAL_EXPRESSION@14..22
+        0: L4G_STRING_LITERAL@14..22 "\"Title\"" [] [Whitespace(" ")]
+      4: L4G_CONTROL_CLAUSE_LIST@22..42
+        0: L4G_FROM_CLAUSE@22..34
+          0: FROM_KW@22..27 "From" [] [Whitespace(" ")]
+          1: (empty)
+          2: L4G_NAME_REFERENCE@27..34
+            0: IDENT@27..34 "SCRIPT" [] [Whitespace(" ")]
+        1: L4G_CONTROL_WORD_CLAUSE@34..42
+          0: L4G_LITERAL_NAME@34..37
+            0: IDENT@34..37 "At" [] [Whitespace(" ")]
+          1: L4G_NAME_REFERENCE@37..42
+            0: IDENT@37..42 "A_POS" [] []
+    1: L4G_STATEMENT_SEPARATOR@42..43
+      0: EOL@42..43 "\n" [] []
+  2: EOF@43..43 "" [] []
+
+```

@@ -1,0 +1,6 @@
+Case A
+  When 1 Gosub LAB1
+  When 2, 3 Call SUB
+  When "x" : Gosub LAB2
+  When Default Gosub LAB3
+Endcase

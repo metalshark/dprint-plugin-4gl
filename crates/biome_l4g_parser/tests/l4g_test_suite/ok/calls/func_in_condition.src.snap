@@ -1,0 +1,57 @@
+---
+source: crates/biome_l4g_parser/tests/spec_test/mod.rs
+expression: snapshot
+---
+## Input
+```src
+If func LIBA.OK(A) = 1 : R = 2 : Endif
+
+```
+
+## CST
+
+```
+0: L4G_ROOT@0..39
+  0: (empty)
+  1: L4G_STATEMENT_LIST@0..39
+    0: L4G_IF_STATEMENT@0..38
+      0: IF_KW@0..3 "If" [] [Whitespace(" ")]
+      1: L4G_BINARY_EXPRESSION@3..23
+        0: L4G_FUNC_EXPRESSION@3..19
+          0: FUNC_KW@3..8 "func" [] [Whitespace(" ")]
+          1: L4G_QUALIFIED_NAME@8..15
+            0: L4G_NAME_PART_LIST@8..15
+              0: L4G_LITERAL_NAME@8..12
+                0: IDENT@8..12 "LIBA" [] []
+              1: DOT@12..13 "." [] []
+              2: L4G_LITERAL_NAME@13..15
+                0: IDENT@13..15 "OK" [] []
+          2: L4G_ARGUMENTS@15..19
+            0: L_PAREN@15..16 "(" [] []
+            1: L4G_EXPRESSION_LIST@16..17
+              0: L4G_NAME_REFERENCE@16..17
+                0: IDENT@16..17 "A" [] []
+            2: R_PAREN@17..19 ")" [] [Whitespace(" ")]
+        1: EQ@19..21 "=" [] [Whitespace(" ")]
+        2: L4G_NUMBER_LITERAL_EXPRESSION@21..23
+          0: L4G_NUMBER_LITERAL@21..23 "1" [] [Whitespace(" ")]
+      2: (empty)
+      3: L4G_STATEMENT_LIST@23..33
+        0: L4G_STATEMENT_SEPARATOR@23..25
+          0: COLON@23..25 ":" [] [Whitespace(" ")]
+        1: L4G_ASSIGNMENT_STATEMENT@25..31
+          0: L4G_NAME_REFERENCE@25..27
+            0: IDENT@25..27 "R" [] [Whitespace(" ")]
+          1: EQ@27..29 "=" [] [Whitespace(" ")]
+          2: L4G_NUMBER_LITERAL_EXPRESSION@29..31
+            0: L4G_NUMBER_LITERAL@29..31 "2" [] [Whitespace(" ")]
+        2: L4G_STATEMENT_SEPARATOR@31..33
+          0: COLON@31..33 ":" [] [Whitespace(" ")]
+      4: L4G_ELSIF_CLAUSE_LIST@33..33
+      5: (empty)
+      6: ENDIF_KW@33..38 "Endif" [] []
+    1: L4G_STATEMENT_SEPARATOR@38..39
+      0: EOL@38..39 "\n" [] []
+  2: EOF@39..39 "" [] []
+
+```

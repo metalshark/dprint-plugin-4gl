@@ -1,0 +1,32 @@
+---
+source: crates/biome_l4g_parser/tests/spec_test/mod.rs
+expression: snapshot
+---
+## Input
+```src
+A = 1 + &
+    2
+
+```
+
+## CST
+
+```
+0: L4G_ROOT@0..18
+  0: (empty)
+  1: L4G_STATEMENT_LIST@0..18
+    0: L4G_ASSIGNMENT_STATEMENT@0..16
+      0: L4G_NAME_REFERENCE@0..2
+        0: IDENT@0..2 "A" [] [Whitespace(" ")]
+      1: EQ@2..4 "=" [] [Whitespace(" ")]
+      2: L4G_BINARY_EXPRESSION@4..16
+        0: L4G_NUMBER_LITERAL_EXPRESSION@4..6
+          0: L4G_NUMBER_LITERAL@4..6 "1" [] [Whitespace(" ")]
+        1: PLUS@6..9 "+" [] [Whitespace(" "), Whitespace("&")]
+        2: L4G_NUMBER_LITERAL_EXPRESSION@9..16
+          0: L4G_NUMBER_LITERAL@9..16 "2" [Newline("\r\n"), Whitespace("    ")] []
+    1: L4G_STATEMENT_SEPARATOR@16..18
+      0: EOL@16..18 "\r\n" [] []
+  2: EOF@18..18 "" [] []
+
+```

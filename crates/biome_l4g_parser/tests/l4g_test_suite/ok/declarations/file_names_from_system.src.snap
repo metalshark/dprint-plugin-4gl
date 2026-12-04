@@ -1,0 +1,52 @@
+---
+source: crates/biome_l4g_parser/tests/spec_test/mod.rs
+expression: snapshot
+---
+## Input
+```src
+Local File (COLA, COLB, COLC) From System COMMAND As [SYS_]
+
+```
+
+## CST
+
+```
+0: L4G_ROOT@0..60
+  0: (empty)
+  1: L4G_STATEMENT_LIST@0..60
+    0: L4G_FILE_COLUMNS_DECLARATION_STATEMENT@0..59
+      0: LOCAL_KW@0..6 "Local" [] [Whitespace(" ")]
+      1: FILE_KW@6..11 "File" [] [Whitespace(" ")]
+      2: L_PAREN@11..12 "(" [] []
+      3: L4G_FILE_COLUMN_LIST@12..28
+        0: L4G_FILE_NAME_COLUMN@12..16
+          0: L4G_NAME_BINDING@12..16
+            0: IDENT@12..16 "COLA" [] []
+        1: COMMA@16..18 "," [] [Whitespace(" ")]
+        2: L4G_FILE_NAME_COLUMN@18..22
+          0: L4G_NAME_BINDING@18..22
+            0: IDENT@18..22 "COLB" [] []
+        3: COMMA@22..24 "," [] [Whitespace(" ")]
+        4: L4G_FILE_NAME_COLUMN@24..28
+          0: L4G_NAME_BINDING@24..28
+            0: IDENT@24..28 "COLC" [] []
+      4: R_PAREN@28..30 ")" [] [Whitespace(" ")]
+      5: L4G_FILE_SYSTEM_SOURCE_CLAUSE@30..50
+        0: FROM_KW@30..35 "From" [] [Whitespace(" ")]
+        1: L4G_LITERAL_NAME@35..42
+          0: IDENT@35..42 "System" [] [Whitespace(" ")]
+        2: L4G_NAME_REFERENCE@42..50
+          0: IDENT@42..50 "COMMAND" [] [Whitespace(" ")]
+      6: L4G_AS_ALIAS_CLAUSE@50..59
+        0: AS_KW@50..53 "As" [] [Whitespace(" ")]
+        1: L4G_ALIAS_BINDING@53..59
+          0: L_BRACK@53..54 "[" [] []
+          1: (empty)
+          2: L4G_NAME_BINDING@54..58
+            0: IDENT@54..58 "SYS_" [] []
+          3: R_BRACK@58..59 "]" [] []
+    1: L4G_STATEMENT_SEPARATOR@59..60
+      0: EOL@59..60 "\n" [] []
+  2: EOF@60..60 "" [] []
+
+```

@@ -1,0 +1,2 @@
+Delete [F:TBLA] Where FLDA = [F:TBLB]FLDA and FLDB = 1
+Delete [TBLA] Where FLDA = [M]VARA

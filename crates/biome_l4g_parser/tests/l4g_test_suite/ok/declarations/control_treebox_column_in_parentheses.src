@@ -1,0 +1,5 @@
+Local Inpbox "Title" From SCRIPT At A_POS
+&  Treebox [TRE] TABLEDEF
+&   (NUM$([F:TRE]FIELD1)-mess([F:TRE]FIELD1,1,1)) Using "" Titled HEAD(1) ,
+&   [F:TRE]FIELD2 Using "K:3c" Titled HEAD(2)
+& As [TRE]

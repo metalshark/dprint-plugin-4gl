@@ -1,0 +1,120 @@
+---
+source: crates/biome_l4g_parser/tests/spec_test/mod.rs
+expression: snapshot
+---
+## Input
+```src
+For [L]TYPE = [V]CST_A, [V]CST_B, [V]CST_C
+  N = 1
+Next
+For [M:ALIAS]TYPE = 1, 2
+  N = 1
+Next
+
+```
+
+## CST
+
+```
+0: L4G_ROOT@0..94
+  0: (empty)
+  1: L4G_STATEMENT_LIST@0..94
+    0: L4G_FOR_STATEMENT@0..55
+      0: FOR_KW@0..4 "For" [] [Whitespace(" ")]
+      1: L4G_FOR_LIST_HEADER@4..42
+        0: L4G_FIELD_REFERENCE@4..12
+          0: L4G_CLASS_REFERENCE@4..7
+            0: L_BRACK@4..5 "[" [] []
+            1: (empty)
+            2: L4G_ALIAS_REFERENCE@5..6
+              0: IDENT@5..6 "L" [] []
+            3: R_BRACK@6..7 "]" [] []
+          1: L4G_LITERAL_NAME@7..12
+            0: IDENT@7..12 "TYPE" [] [Whitespace(" ")]
+        1: EQ@12..14 "=" [] [Whitespace(" ")]
+        2: L4G_EXPRESSION_LIST@14..42
+          0: L4G_FIELD_REFERENCE@14..22
+            0: L4G_CLASS_REFERENCE@14..17
+              0: L_BRACK@14..15 "[" [] []
+              1: (empty)
+              2: L4G_ALIAS_REFERENCE@15..16
+                0: IDENT@15..16 "V" [] []
+              3: R_BRACK@16..17 "]" [] []
+            1: L4G_LITERAL_NAME@17..22
+              0: IDENT@17..22 "CST_A" [] []
+          1: COMMA@22..24 "," [] [Whitespace(" ")]
+          2: L4G_FIELD_REFERENCE@24..32
+            0: L4G_CLASS_REFERENCE@24..27
+              0: L_BRACK@24..25 "[" [] []
+              1: (empty)
+              2: L4G_ALIAS_REFERENCE@25..26
+                0: IDENT@25..26 "V" [] []
+              3: R_BRACK@26..27 "]" [] []
+            1: L4G_LITERAL_NAME@27..32
+              0: IDENT@27..32 "CST_B" [] []
+          3: COMMA@32..34 "," [] [Whitespace(" ")]
+          4: L4G_FIELD_REFERENCE@34..42
+            0: L4G_CLASS_REFERENCE@34..37
+              0: L_BRACK@34..35 "[" [] []
+              1: (empty)
+              2: L4G_ALIAS_REFERENCE@35..36
+                0: IDENT@35..36 "V" [] []
+              3: R_BRACK@36..37 "]" [] []
+            1: L4G_LITERAL_NAME@37..42
+              0: IDENT@37..42 "CST_C" [] []
+      2: L4G_STATEMENT_LIST@42..51
+        0: L4G_STATEMENT_SEPARATOR@42..43
+          0: EOL@42..43 "\n" [] []
+        1: L4G_ASSIGNMENT_STATEMENT@43..50
+          0: L4G_NAME_REFERENCE@43..47
+            0: IDENT@43..47 "N" [Whitespace("  ")] [Whitespace(" ")]
+          1: EQ@47..49 "=" [] [Whitespace(" ")]
+          2: L4G_NUMBER_LITERAL_EXPRESSION@49..50
+            0: L4G_NUMBER_LITERAL@49..50 "1" [] []
+        2: L4G_STATEMENT_SEPARATOR@50..51
+          0: EOL@50..51 "\n" [] []
+      3: L4G_NEXT_CLAUSE@51..55
+        0: NEXT_KW@51..55 "Next" [] []
+        1: (empty)
+    1: L4G_STATEMENT_SEPARATOR@55..56
+      0: EOL@55..56 "\n" [] []
+    2: L4G_FOR_STATEMENT@56..93
+      0: FOR_KW@56..60 "For" [] [Whitespace(" ")]
+      1: L4G_FOR_LIST_HEADER@60..80
+        0: L4G_FIELD_REFERENCE@60..74
+          0: L4G_CLASS_REFERENCE@60..69
+            0: L_BRACK@60..61 "[" [] []
+            1: L4G_CLASS_PREFIX@61..63
+              0: IDENT@61..62 "M" [] []
+              1: COLON@62..63 ":" [] []
+            2: L4G_ALIAS_REFERENCE@63..68
+              0: IDENT@63..68 "ALIAS" [] []
+            3: R_BRACK@68..69 "]" [] []
+          1: L4G_LITERAL_NAME@69..74
+            0: IDENT@69..74 "TYPE" [] [Whitespace(" ")]
+        1: EQ@74..76 "=" [] [Whitespace(" ")]
+        2: L4G_EXPRESSION_LIST@76..80
+          0: L4G_NUMBER_LITERAL_EXPRESSION@76..77
+            0: L4G_NUMBER_LITERAL@76..77 "1" [] []
+          1: COMMA@77..79 "," [] [Whitespace(" ")]
+          2: L4G_NUMBER_LITERAL_EXPRESSION@79..80
+            0: L4G_NUMBER_LITERAL@79..80 "2" [] []
+      2: L4G_STATEMENT_LIST@80..89
+        0: L4G_STATEMENT_SEPARATOR@80..81
+          0: EOL@80..81 "\n" [] []
+        1: L4G_ASSIGNMENT_STATEMENT@81..88
+          0: L4G_NAME_REFERENCE@81..85
+            0: IDENT@81..85 "N" [Whitespace("  ")] [Whitespace(" ")]
+          1: EQ@85..87 "=" [] [Whitespace(" ")]
+          2: L4G_NUMBER_LITERAL_EXPRESSION@87..88
+            0: L4G_NUMBER_LITERAL@87..88 "1" [] []
+        2: L4G_STATEMENT_SEPARATOR@88..89
+          0: EOL@88..89 "\n" [] []
+      3: L4G_NEXT_CLAUSE@89..93
+        0: NEXT_KW@89..93 "Next" [] []
+        1: (empty)
+    3: L4G_STATEMENT_SEPARATOR@93..94
+      0: EOL@93..94 "\n" [] []
+  2: EOF@94..94 "" [] []
+
+```

@@ -1,0 +1,3 @@
+For [F:ITM]ITMREF Where [F:ITM]ITMSTA = 1
+  N = N + 1
+Next

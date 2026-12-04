@@ -1,0 +1,42 @@
+---
+source: crates/biome_l4g_parser/tests/spec_test/mod.rs
+expression: snapshot
+---
+## Input
+```src
+Columns [SOH](BPCORD, SOHNUM) Extended
+
+```
+
+## CST
+
+```
+0: L4G_ROOT@0..39
+  0: (empty)
+  1: L4G_STATEMENT_LIST@0..39
+    0: L4G_COMMAND_STATEMENT@0..38
+      0: IDENT@0..8 "Columns" [] [Whitespace(" ")]
+      1: L4G_COMMAND_ARGUMENT_LIST@8..38
+        0: L4G_CALL_EXPRESSION@8..30
+          0: L4G_CLASS_REFERENCE@8..13
+            0: L_BRACK@8..9 "[" [] []
+            1: (empty)
+            2: L4G_ALIAS_REFERENCE@9..12
+              0: IDENT@9..12 "SOH" [] []
+            3: R_BRACK@12..13 "]" [] []
+          1: L4G_ARGUMENTS@13..30
+            0: L_PAREN@13..14 "(" [] []
+            1: L4G_EXPRESSION_LIST@14..28
+              0: L4G_NAME_REFERENCE@14..20
+                0: IDENT@14..20 "BPCORD" [] []
+              1: COMMA@20..22 "," [] [Whitespace(" ")]
+              2: L4G_NAME_REFERENCE@22..28
+                0: IDENT@22..28 "SOHNUM" [] []
+            2: R_PAREN@28..30 ")" [] [Whitespace(" ")]
+        1: L4G_NAME_REFERENCE@30..38
+          0: IDENT@30..38 "Extended" [] []
+    1: L4G_STATEMENT_SEPARATOR@38..39
+      0: EOL@38..39 "\n" [] []
+  2: EOF@39..39 "" [] []
+
+```

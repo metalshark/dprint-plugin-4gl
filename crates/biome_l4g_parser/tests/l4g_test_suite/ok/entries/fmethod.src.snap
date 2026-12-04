@@ -1,0 +1,39 @@
+---
+source: crates/biome_l4g_parser/tests/spec_test/mod.rs
+expression: snapshot
+---
+## Input
+```src
+Fmethod CALC(A)
+End A
+
+```
+
+## CST
+
+```
+0: L4G_ROOT@0..22
+  0: (empty)
+  1: L4G_STATEMENT_LIST@0..22
+    0: L4G_SUBPROG_STATEMENT@0..21
+      0: FMETHOD_KW@0..8 "Fmethod" [] [Whitespace(" ")]
+      1: L4G_NAME_BINDING@8..12
+        0: IDENT@8..12 "CALC" [] []
+      2: L4G_PARAMETERS@12..15
+        0: L_PAREN@12..13 "(" [] []
+        1: L4G_PARAMETER_LIST@13..14
+          0: L4G_NAME_BINDING@13..14
+            0: IDENT@13..14 "A" [] []
+        2: R_PAREN@14..15 ")" [] []
+      3: L4G_STATEMENT_LIST@15..16
+        0: L4G_STATEMENT_SEPARATOR@15..16
+          0: EOL@15..16 "\n" [] []
+      4: L4G_END_STATEMENT@16..21
+        0: END_KW@16..20 "End" [] [Whitespace(" ")]
+        1: L4G_NAME_REFERENCE@20..21
+          0: IDENT@20..21 "A" [] []
+    1: L4G_STATEMENT_SEPARATOR@21..22
+      0: EOL@21..22 "\n" [] []
+  2: EOF@22..22 "" [] []
+
+```

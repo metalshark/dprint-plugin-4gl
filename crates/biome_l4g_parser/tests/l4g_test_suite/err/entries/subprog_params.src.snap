@@ -1,0 +1,65 @@
+---
+source: crates/biome_l4g_parser/tests/spec_test/mod.rs
+expression: snapshot
+---
+## Input
+```src
+Subprog A(B C)
+
+```
+
+## CST
+
+```
+0: L4G_ROOT@0..15
+  0: (empty)
+  1: L4G_STATEMENT_LIST@0..15
+    0: L4G_SUBPROG_STATEMENT@0..15
+      0: SUBPROG_KW@0..8 "Subprog" [] [Whitespace(" ")]
+      1: L4G_NAME_BINDING@8..9
+        0: IDENT@8..9 "A" [] []
+      2: L4G_PARAMETERS@9..14
+        0: L_PAREN@9..10 "(" [] []
+        1: L4G_PARAMETER_LIST@10..13
+          0: L4G_NAME_BINDING@10..12
+            0: IDENT@10..12 "B" [] [Whitespace(" ")]
+          1: (empty)
+          2: L4G_NAME_BINDING@12..13
+            0: IDENT@12..13 "C" [] []
+        2: R_PAREN@13..14 ")" [] []
+      3: L4G_STATEMENT_LIST@14..15
+        0: L4G_STATEMENT_SEPARATOR@14..15
+          0: EOL@14..15 "\n" [] []
+      4: (empty)
+  2: EOF@15..15 "" [] []
+
+```
+
+## Diagnostics
+
+```
+subprog_params.src:1:13 parse ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+  × expected `,` but instead found `C`
+  
+  > 1 │ Subprog A(B C)
+      │             ^
+    2 │ 
+  
+  i Remove C
+  
+subprog_params.src:2:1 parse ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+  × `Subprog` is never closed: expected `End`.
+  
+    1 │ Subprog A(B C)
+  > 2 │ 
+      │ 
+  
+  i `Subprog` starts here.
+  
+  > 1 │ Subprog A(B C)
+      │ ^^^^^^^
+    2 │ 
+  
+```

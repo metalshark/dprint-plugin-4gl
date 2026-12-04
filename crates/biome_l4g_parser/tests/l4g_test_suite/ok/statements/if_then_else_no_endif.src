@@ -1,0 +1,4 @@
+If A Then B
+Else
+  C = 1
+Endif

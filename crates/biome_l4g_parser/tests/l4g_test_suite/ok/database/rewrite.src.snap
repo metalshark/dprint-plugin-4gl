@@ -1,0 +1,32 @@
+---
+source: crates/biome_l4g_parser/tests/spec_test/mod.rs
+expression: snapshot
+---
+## Input
+```src
+Rewrite [ITM]
+
+```
+
+## CST
+
+```
+0: L4G_ROOT@0..14
+  0: (empty)
+  1: L4G_STATEMENT_LIST@0..14
+    0: L4G_DATABASE_STATEMENT@0..13
+      0: REWRITE_KW@0..8 "Rewrite" [] [Whitespace(" ")]
+      1: L4G_EXPRESSION_LIST@8..13
+        0: L4G_CLASS_REFERENCE@8..13
+          0: L_BRACK@8..9 "[" [] []
+          1: (empty)
+          2: L4G_ALIAS_REFERENCE@9..12
+            0: IDENT@9..12 "ITM" [] []
+          3: R_BRACK@12..13 "]" [] []
+      2: (empty)
+      3: L4G_CLAUSE_LIST@13..13
+    1: L4G_STATEMENT_SEPARATOR@13..14
+      0: EOL@13..14 "\n" [] []
+  2: EOF@14..14 "" [] []
+
+```

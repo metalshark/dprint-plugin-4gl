@@ -1,0 +1,46 @@
+---
+source: crates/biome_l4g_parser/tests/spec_test/mod.rs
+expression: snapshot
+---
+## Input
+```src
+For V = 'A'
+  N = 1
+Next
+
+```
+
+## CST
+
+```
+0: L4G_ROOT@0..25
+  0: (empty)
+  1: L4G_STATEMENT_LIST@0..25
+    0: L4G_FOR_STATEMENT@0..24
+      0: FOR_KW@0..4 "For" [] [Whitespace(" ")]
+      1: L4G_FOR_LIST_HEADER@4..11
+        0: L4G_NAME_REFERENCE@4..6
+          0: IDENT@4..6 "V" [] [Whitespace(" ")]
+        1: EQ@6..8 "=" [] [Whitespace(" ")]
+        2: L4G_EXPRESSION_LIST@8..11
+          0: L4G_STRING_LITERAL_EXPRESSION@8..11
+            0: L4G_STRING_LITERAL@8..11 "'A'" [] []
+      2: L4G_STATEMENT_LIST@11..20
+        0: L4G_STATEMENT_SEPARATOR@11..12
+          0: EOL@11..12 "\n" [] []
+        1: L4G_ASSIGNMENT_STATEMENT@12..19
+          0: L4G_NAME_REFERENCE@12..16
+            0: IDENT@12..16 "N" [Whitespace("  ")] [Whitespace(" ")]
+          1: EQ@16..18 "=" [] [Whitespace(" ")]
+          2: L4G_NUMBER_LITERAL_EXPRESSION@18..19
+            0: L4G_NUMBER_LITERAL@18..19 "1" [] []
+        2: L4G_STATEMENT_SEPARATOR@19..20
+          0: EOL@19..20 "\n" [] []
+      3: L4G_NEXT_CLAUSE@20..24
+        0: NEXT_KW@20..24 "Next" [] []
+        1: (empty)
+    1: L4G_STATEMENT_SEPARATOR@24..25
+      0: EOL@24..25 "\n" [] []
+  2: EOF@25..25 "" [] []
+
+```

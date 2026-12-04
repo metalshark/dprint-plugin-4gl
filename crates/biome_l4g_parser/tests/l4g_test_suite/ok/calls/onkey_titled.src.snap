@@ -1,0 +1,81 @@
+---
+source: crates/biome_l4g_parser/tests/spec_test/mod.rs
+expression: snapshot
+---
+## Input
+```src
+Onkey 178 Titled BUTTON Call HANDLER(ZC) From SCRIPT
+Onkey 2 Titled BUTTON Gosub LABEL From SCRIPT
+Onkey 3 Titled "Text" Call HANDLER
+
+```
+
+## CST
+
+```
+0: L4G_ROOT@0..134
+  0: (empty)
+  1: L4G_STATEMENT_LIST@0..134
+    0: L4G_ON_EVENT_CALL_STATEMENT@0..52
+      0: (empty)
+      1: IDENT@0..6 "Onkey" [] [Whitespace(" ")]
+      2: L4G_NUMBER_LITERAL_EXPRESSION@6..10
+        0: L4G_NUMBER_LITERAL@6..10 "178" [] [Whitespace(" ")]
+      3: L4G_HANDLER_TITLE@10..24
+        0: TITLED_KW@10..17 "Titled" [] [Whitespace(" ")]
+        1: L4G_NAME_REFERENCE@17..24
+          0: IDENT@17..24 "BUTTON" [] [Whitespace(" ")]
+      4: CALL_KW@24..29 "Call" [] [Whitespace(" ")]
+      5: L4G_NAME_REFERENCE@29..36
+        0: IDENT@29..36 "HANDLER" [] []
+      6: L4G_ARGUMENTS@36..41
+        0: L_PAREN@36..37 "(" [] []
+        1: L4G_EXPRESSION_LIST@37..39
+          0: L4G_NAME_REFERENCE@37..39
+            0: IDENT@37..39 "ZC" [] []
+        2: R_PAREN@39..41 ")" [] [Whitespace(" ")]
+      7: L4G_FROM_CLAUSE@41..52
+        0: FROM_KW@41..46 "From" [] [Whitespace(" ")]
+        1: (empty)
+        2: L4G_NAME_REFERENCE@46..52
+          0: IDENT@46..52 "SCRIPT" [] []
+    1: L4G_STATEMENT_SEPARATOR@52..53
+      0: EOL@52..53 "\n" [] []
+    2: L4G_ON_EVENT_GOSUB_STATEMENT@53..98
+      0: (empty)
+      1: IDENT@53..59 "Onkey" [] [Whitespace(" ")]
+      2: L4G_NUMBER_LITERAL_EXPRESSION@59..61
+        0: L4G_NUMBER_LITERAL@59..61 "2" [] [Whitespace(" ")]
+      3: L4G_HANDLER_TITLE@61..75
+        0: TITLED_KW@61..68 "Titled" [] [Whitespace(" ")]
+        1: L4G_NAME_REFERENCE@68..75
+          0: IDENT@68..75 "BUTTON" [] [Whitespace(" ")]
+      4: GOSUB_KW@75..81 "Gosub" [] [Whitespace(" ")]
+      5: L4G_LABEL_REFERENCE@81..87
+        0: IDENT@81..87 "LABEL" [] [Whitespace(" ")]
+      6: L4G_FROM_CLAUSE@87..98
+        0: FROM_KW@87..92 "From" [] [Whitespace(" ")]
+        1: (empty)
+        2: L4G_NAME_REFERENCE@92..98
+          0: IDENT@92..98 "SCRIPT" [] []
+    3: L4G_STATEMENT_SEPARATOR@98..99
+      0: EOL@98..99 "\n" [] []
+    4: L4G_ON_EVENT_CALL_STATEMENT@99..133
+      0: (empty)
+      1: IDENT@99..105 "Onkey" [] [Whitespace(" ")]
+      2: L4G_NUMBER_LITERAL_EXPRESSION@105..107
+        0: L4G_NUMBER_LITERAL@105..107 "3" [] [Whitespace(" ")]
+      3: L4G_HANDLER_TITLE@107..121
+        0: TITLED_KW@107..114 "Titled" [] [Whitespace(" ")]
+        1: L4G_STRING_LITERAL_EXPRESSION@114..121
+          0: L4G_STRING_LITERAL@114..121 "\"Text\"" [] [Whitespace(" ")]
+      4: CALL_KW@121..126 "Call" [] [Whitespace(" ")]
+      5: L4G_NAME_REFERENCE@126..133
+        0: IDENT@126..133 "HANDLER" [] []
+      6: (empty)
+      7: (empty)
+    5: L4G_STATEMENT_SEPARATOR@133..134
+      0: EOL@133..134 "\n" [] []
+  2: EOF@134..134 "" [] []
+
+```

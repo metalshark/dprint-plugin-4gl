@@ -1,0 +1,49 @@
+---
+source: crates/biome_l4g_parser/tests/spec_test/mod.rs
+expression: snapshot
+---
+## Input
+```src
+X = 1..2..3
+
+```
+
+## CST
+
+```
+0: L4G_ROOT@0..12
+  0: (empty)
+  1: L4G_STATEMENT_LIST@0..12
+    0: L4G_ASSIGNMENT_STATEMENT@0..8
+      0: L4G_NAME_REFERENCE@0..2
+        0: IDENT@0..2 "X" [] [Whitespace(" ")]
+      1: EQ@2..4 "=" [] [Whitespace(" ")]
+      2: L4G_RANGE_EXPRESSION@4..8
+        0: L4G_NUMBER_LITERAL_EXPRESSION@4..5
+          0: L4G_NUMBER_LITERAL@4..5 "1" [] []
+        1: DOT2@5..7 ".." [] []
+        2: L4G_NUMBER_LITERAL_EXPRESSION@7..8
+          0: L4G_NUMBER_LITERAL@7..8 "2" [] []
+    1: L4G_BOGUS_STATEMENT@8..11
+      0: DOT2@8..10 ".." [] []
+      1: L4G_NUMBER_LITERAL@10..11 "3" [] []
+    2: L4G_STATEMENT_SEPARATOR@11..12
+      0: EOL@11..12 "\n" [] []
+  2: EOF@12..12 "" [] []
+
+```
+
+## Diagnostics
+
+```
+range_chain.src:1:9 parse ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+  × Unexpected `..` after a complete statement.
+  
+  > 1 │ X = 1..2..3
+      │         ^^
+    2 │ 
+  
+  i Separate statements with a line end or a `:`.
+  
+```

@@ -1,0 +1,43 @@
+---
+source: crates/biome_l4g_parser/tests/spec_test/mod.rs
+expression: snapshot
+---
+## Input
+```src
+Callmet INST.METHOD(A, 1, "x")
+
+```
+
+## CST
+
+```
+0: L4G_ROOT@0..31
+  0: (empty)
+  1: L4G_STATEMENT_LIST@0..31
+    0: L4G_COMMAND_STATEMENT@0..30
+      0: IDENT@0..8 "Callmet" [] [Whitespace(" ")]
+      1: L4G_COMMAND_ARGUMENT_LIST@8..30
+        0: L4G_CALL_EXPRESSION@8..30
+          0: L4G_MEMBER_EXPRESSION@8..19
+            0: L4G_NAME_REFERENCE@8..12
+              0: IDENT@8..12 "INST" [] []
+            1: DOT@12..13 "." [] []
+            2: L4G_LITERAL_NAME@13..19
+              0: IDENT@13..19 "METHOD" [] []
+          1: L4G_ARGUMENTS@19..30
+            0: L_PAREN@19..20 "(" [] []
+            1: L4G_EXPRESSION_LIST@20..29
+              0: L4G_NAME_REFERENCE@20..21
+                0: IDENT@20..21 "A" [] []
+              1: COMMA@21..23 "," [] [Whitespace(" ")]
+              2: L4G_NUMBER_LITERAL_EXPRESSION@23..24
+                0: L4G_NUMBER_LITERAL@23..24 "1" [] []
+              3: COMMA@24..26 "," [] [Whitespace(" ")]
+              4: L4G_STRING_LITERAL_EXPRESSION@26..29
+                0: L4G_STRING_LITERAL@26..29 "\"x\"" [] []
+            2: R_PAREN@29..30 ")" [] []
+    1: L4G_STATEMENT_SEPARATOR@30..31
+      0: EOL@30..31 "\n" [] []
+  2: EOF@31..31 "" [] []
+
+```

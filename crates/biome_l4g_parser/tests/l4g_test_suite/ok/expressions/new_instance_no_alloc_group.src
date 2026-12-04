@@ -1,0 +1,1 @@
+ARR(N) = NewInstance C_CLASS(CTX, NullUuid, [L]N, this, "N")

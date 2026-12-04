@@ -1,0 +1,2 @@
+Gosub _AFF
+Call _ASTATUSPARENT(this) From ASYRSUB

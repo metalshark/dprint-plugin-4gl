@@ -1,0 +1,41 @@
+---
+source: crates/biome_l4g_parser/tests/spec_test/mod.rs
+expression: snapshot
+---
+## Input
+```src
+Variable Decimal M(,)
+
+```
+
+## CST
+
+```
+0: L4G_ROOT@0..22
+  0: (empty)
+  1: L4G_STATEMENT_LIST@0..22
+    0: L4G_DECLARATION_STATEMENT@0..21
+      0: (empty)
+      1: VARIABLE_KW@0..9 "Variable" [] [Whitespace(" ")]
+      2: L4G_TYPE@9..17
+        0: DECIMAL_KW@9..17 "Decimal" [] [Whitespace(" ")]
+      3: L4G_DECLARATOR_LIST@17..21
+        0: L4G_DECLARATOR@17..21
+          0: L4G_NAME_BINDING@17..18
+            0: IDENT@17..18 "M" [] []
+          1: (empty)
+          2: L4G_DIMENSION_LIST@18..21
+            0: L4G_DIMENSION@18..21
+              0: L_PAREN@18..19 "(" [] []
+              1: L4G_DIMENSION_BOUND_LIST@19..20
+                0: L4G_OMITTED_BOUND@19..19
+                1: COMMA@19..20 "," [] []
+                2: L4G_OMITTED_BOUND@20..20
+              2: R_PAREN@20..21 ")" [] []
+          3: (empty)
+          4: (empty)
+    1: L4G_STATEMENT_SEPARATOR@21..22
+      0: EOL@21..22 "\n" [] []
+  2: EOF@22..22 "" [] []
+
+```

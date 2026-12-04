@@ -1,0 +1,1 @@
+WFILTER + = " and I.ITMREF_0 = 'A'"

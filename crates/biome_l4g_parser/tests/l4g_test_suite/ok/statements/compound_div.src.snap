@@ -1,0 +1,27 @@
+---
+source: crates/biome_l4g_parser/tests/spec_test/mod.rs
+expression: snapshot
+---
+## Input
+```src
+HALF /= 2
+
+```
+
+## CST
+
+```
+0: L4G_ROOT@0..10
+  0: (empty)
+  1: L4G_STATEMENT_LIST@0..10
+    0: L4G_ASSIGNMENT_STATEMENT@0..9
+      0: L4G_NAME_REFERENCE@0..5
+        0: IDENT@0..5 "HALF" [] [Whitespace(" ")]
+      1: SLASHEQ@5..8 "/=" [] [Whitespace(" ")]
+      2: L4G_NUMBER_LITERAL_EXPRESSION@8..9
+        0: L4G_NUMBER_LITERAL@8..9 "2" [] []
+    1: L4G_STATEMENT_SEPARATOR@9..10
+      0: EOL@9..10 "\n" [] []
+  2: EOF@10..10 "" [] []
+
+```

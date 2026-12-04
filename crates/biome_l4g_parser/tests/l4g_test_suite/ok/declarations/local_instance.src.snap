@@ -1,0 +1,38 @@
+---
+source: crates/biome_l4g_parser/tests/spec_test/mod.rs
+expression: snapshot
+---
+## Input
+```src
+Local Instance OBJ Using CLS
+
+```
+
+## CST
+
+```
+0: L4G_ROOT@0..29
+  0: (empty)
+  1: L4G_STATEMENT_LIST@0..29
+    0: L4G_DECLARATION_STATEMENT@0..28
+      0: (empty)
+      1: LOCAL_KW@0..6 "Local" [] [Whitespace(" ")]
+      2: L4G_TYPE@6..15
+        0: INSTANCE_KW@6..15 "Instance" [] [Whitespace(" ")]
+      3: L4G_DECLARATOR_LIST@15..28
+        0: L4G_DECLARATOR@15..28
+          0: L4G_NAME_BINDING@15..19
+            0: IDENT@15..19 "OBJ" [] [Whitespace(" ")]
+          1: (empty)
+          2: L4G_DIMENSION_LIST@19..19
+          3: (empty)
+          4: L4G_USING_CLAUSE@19..28
+            0: USING_KW@19..25 "Using" [] [Whitespace(" ")]
+            1: L4G_EXPRESSION_LIST@25..28
+              0: L4G_NAME_REFERENCE@25..28
+                0: IDENT@25..28 "CLS" [] []
+    1: L4G_STATEMENT_SEPARATOR@28..29
+      0: EOL@28..29 "\n" [] []
+  2: EOF@29..29 "" [] []
+
+```

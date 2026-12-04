@@ -1,0 +1,53 @@
+---
+source: crates/biome_l4g_parser/tests/spec_test/mod.rs
+expression: snapshot
+---
+## Input
+```src
+Local Inpbox "Title" Mask MSK
+
+```
+
+## CST
+
+```
+0: L4G_ROOT@0..30
+  0: (empty)
+  1: L4G_STATEMENT_LIST@0..30
+    0: L4G_CONTROL_DECLARATION_STATEMENT@0..26
+      0: (empty)
+      1: LOCAL_KW@0..6 "Local" [] [Whitespace(" ")]
+      2: L4G_LITERAL_NAME@6..13
+        0: IDENT@6..13 "Inpbox" [] [Whitespace(" ")]
+      3: L4G_STRING_LITERAL_EXPRESSION@13..21
+        0: L4G_STRING_LITERAL@13..21 "\"Title\"" [] [Whitespace(" ")]
+      4: L4G_CONTROL_CLAUSE_LIST@21..26
+        0: L4G_CONTROL_MASK_CLAUSE@21..26
+          0: MASK_KW@21..26 "Mask" [] [Whitespace(" ")]
+          1: (empty)
+    1: L4G_BOGUS_STATEMENT@26..29
+      0: IDENT@26..29 "MSK" [] []
+    2: L4G_STATEMENT_SEPARATOR@29..30
+      0: EOL@29..30 "\n" [] []
+  2: EOF@30..30 "" [] []
+
+```
+
+## Diagnostics
+
+```
+control_mask_needs_brackets.src:1:27 parse ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+  × Expected an alias in brackets but instead found 'MSK'.
+  
+  > 1 │ Local Inpbox "Title" Mask MSK
+      │                           ^^^
+    2 │ 
+  
+  i Expected an alias in brackets here.
+  
+  > 1 │ Local Inpbox "Title" Mask MSK
+      │                           ^^^
+    2 │ 
+  
+```

@@ -1,0 +1,47 @@
+---
+source: crates/biome_l4g_parser/tests/spec_test/mod.rs
+expression: snapshot
+---
+## Input
+```src
+A = 1 + 2 * 3 - 4 / 5 % 6
+
+```
+
+## CST
+
+```
+0: L4G_ROOT@0..26
+  0: (empty)
+  1: L4G_STATEMENT_LIST@0..26
+    0: L4G_ASSIGNMENT_STATEMENT@0..25
+      0: L4G_NAME_REFERENCE@0..2
+        0: IDENT@0..2 "A" [] [Whitespace(" ")]
+      1: EQ@2..4 "=" [] [Whitespace(" ")]
+      2: L4G_BINARY_EXPRESSION@4..25
+        0: L4G_BINARY_EXPRESSION@4..14
+          0: L4G_NUMBER_LITERAL_EXPRESSION@4..6
+            0: L4G_NUMBER_LITERAL@4..6 "1" [] [Whitespace(" ")]
+          1: PLUS@6..8 "+" [] [Whitespace(" ")]
+          2: L4G_BINARY_EXPRESSION@8..14
+            0: L4G_NUMBER_LITERAL_EXPRESSION@8..10
+              0: L4G_NUMBER_LITERAL@8..10 "2" [] [Whitespace(" ")]
+            1: STAR@10..12 "*" [] [Whitespace(" ")]
+            2: L4G_NUMBER_LITERAL_EXPRESSION@12..14
+              0: L4G_NUMBER_LITERAL@12..14 "3" [] [Whitespace(" ")]
+        1: MINUS@14..16 "-" [] [Whitespace(" ")]
+        2: L4G_BINARY_EXPRESSION@16..25
+          0: L4G_BINARY_EXPRESSION@16..22
+            0: L4G_NUMBER_LITERAL_EXPRESSION@16..18
+              0: L4G_NUMBER_LITERAL@16..18 "4" [] [Whitespace(" ")]
+            1: SLASH@18..20 "/" [] [Whitespace(" ")]
+            2: L4G_NUMBER_LITERAL_EXPRESSION@20..22
+              0: L4G_NUMBER_LITERAL@20..22 "5" [] [Whitespace(" ")]
+          1: PERCENT@22..24 "%" [] [Whitespace(" ")]
+          2: L4G_NUMBER_LITERAL_EXPRESSION@24..25
+            0: L4G_NUMBER_LITERAL@24..25 "6" [] []
+    1: L4G_STATEMENT_SEPARATOR@25..26
+      0: EOL@25..26 "\n" [] []
+  2: EOF@26..26 "" [] []
+
+```

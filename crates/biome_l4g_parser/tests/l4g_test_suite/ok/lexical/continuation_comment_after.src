@@ -1,0 +1,2 @@
+TXT = "first " & # comment after the continuation
+      + "second"

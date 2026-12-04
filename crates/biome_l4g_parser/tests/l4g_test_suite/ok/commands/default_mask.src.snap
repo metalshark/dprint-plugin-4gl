@@ -1,0 +1,36 @@
+---
+source: crates/biome_l4g_parser/tests/spec_test/mod.rs
+expression: snapshot
+---
+## Input
+```src
+Default Mask [M:X]
+
+```
+
+## CST
+
+```
+0: L4G_ROOT@0..19
+  0: (empty)
+  1: L4G_STATEMENT_LIST@0..19
+    0: L4G_MASK_DECLARATION_STATEMENT@0..18
+      0: DEFAULT_KW@0..8 "Default" [] [Whitespace(" ")]
+      1: MASK_KW@8..13 "Mask" [] [Whitespace(" ")]
+      2: L4G_MASK_DECLARATOR_LIST@13..18
+        0: L4G_MASK_DECLARATOR@13..18
+          0: (empty)
+          1: (empty)
+          2: L4G_ALIAS_BINDING@13..18
+            0: L_BRACK@13..14 "[" [] []
+            1: L4G_CLASS_PREFIX@14..16
+              0: IDENT@14..15 "M" [] []
+              1: COLON@15..16 ":" [] []
+            2: L4G_NAME_BINDING@16..17
+              0: IDENT@16..17 "X" [] []
+            3: R_BRACK@17..18 "]" [] []
+    1: L4G_STATEMENT_SEPARATOR@18..19
+      0: EOL@18..19 "\n" [] []
+  2: EOF@19..19 "" [] []
+
+```

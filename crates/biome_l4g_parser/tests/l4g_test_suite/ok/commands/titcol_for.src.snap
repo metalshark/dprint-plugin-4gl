@@ -1,0 +1,78 @@
+---
+source: crates/biome_l4g_parser/tests/spec_test/mod.rs
+expression: snapshot
+---
+## Input
+```src
+Titcol [M]NBLIG TITCL(2) For C02
+Titcol [M:ALIAS]NBLIG TITCL(1) For C01
+
+```
+
+## CST
+
+```
+0: L4G_ROOT@0..72
+  0: (empty)
+  1: L4G_STATEMENT_LIST@0..72
+    0: L4G_COMMAND_STATEMENT@0..32
+      0: IDENT@0..7 "Titcol" [] [Whitespace(" ")]
+      1: L4G_COMMAND_ARGUMENT_LIST@7..32
+        0: L4G_FIELD_REFERENCE@7..16
+          0: L4G_CLASS_REFERENCE@7..10
+            0: L_BRACK@7..8 "[" [] []
+            1: (empty)
+            2: L4G_ALIAS_REFERENCE@8..9
+              0: IDENT@8..9 "M" [] []
+            3: R_BRACK@9..10 "]" [] []
+          1: L4G_LITERAL_NAME@10..16
+            0: IDENT@10..16 "NBLIG" [] [Whitespace(" ")]
+        1: L4G_CALL_EXPRESSION@16..25
+          0: L4G_NAME_REFERENCE@16..21
+            0: IDENT@16..21 "TITCL" [] []
+          1: L4G_ARGUMENTS@21..25
+            0: L_PAREN@21..22 "(" [] []
+            1: L4G_EXPRESSION_LIST@22..23
+              0: L4G_NUMBER_LITERAL_EXPRESSION@22..23
+                0: L4G_NUMBER_LITERAL@22..23 "2" [] []
+            2: R_PAREN@23..25 ")" [] [Whitespace(" ")]
+        2: L4G_COMMAND_CLAUSE@25..32
+          0: FOR_KW@25..29 "For" [] [Whitespace(" ")]
+          1: L4G_EXPRESSION_LIST@29..32
+            0: L4G_NAME_REFERENCE@29..32
+              0: IDENT@29..32 "C02" [] []
+    1: L4G_STATEMENT_SEPARATOR@32..33
+      0: EOL@32..33 "\n" [] []
+    2: L4G_COMMAND_STATEMENT@33..71
+      0: IDENT@33..40 "Titcol" [] [Whitespace(" ")]
+      1: L4G_COMMAND_ARGUMENT_LIST@40..71
+        0: L4G_FIELD_REFERENCE@40..55
+          0: L4G_CLASS_REFERENCE@40..49
+            0: L_BRACK@40..41 "[" [] []
+            1: L4G_CLASS_PREFIX@41..43
+              0: IDENT@41..42 "M" [] []
+              1: COLON@42..43 ":" [] []
+            2: L4G_ALIAS_REFERENCE@43..48
+              0: IDENT@43..48 "ALIAS" [] []
+            3: R_BRACK@48..49 "]" [] []
+          1: L4G_LITERAL_NAME@49..55
+            0: IDENT@49..55 "NBLIG" [] [Whitespace(" ")]
+        1: L4G_CALL_EXPRESSION@55..64
+          0: L4G_NAME_REFERENCE@55..60
+            0: IDENT@55..60 "TITCL" [] []
+          1: L4G_ARGUMENTS@60..64
+            0: L_PAREN@60..61 "(" [] []
+            1: L4G_EXPRESSION_LIST@61..62
+              0: L4G_NUMBER_LITERAL_EXPRESSION@61..62
+                0: L4G_NUMBER_LITERAL@61..62 "1" [] []
+            2: R_PAREN@62..64 ")" [] [Whitespace(" ")]
+        2: L4G_COMMAND_CLAUSE@64..71
+          0: FOR_KW@64..68 "For" [] [Whitespace(" ")]
+          1: L4G_EXPRESSION_LIST@68..71
+            0: L4G_NAME_REFERENCE@68..71
+              0: IDENT@68..71 "C01" [] []
+    3: L4G_STATEMENT_SEPARATOR@71..72
+      0: EOL@71..72 "\n" [] []
+  2: EOF@72..72 "" [] []
+
+```

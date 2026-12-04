@@ -1,0 +1,3 @@
+Funprog COMPUTE(X)
+  Value Decimal X
+End X * 2

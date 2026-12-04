@@ -1,0 +1,7 @@
+Local Inpbox "Title" From SCRIPT At A_POS With A_PREV Mask [MSK]
+&  Listbox [LST] TABLEDEF
+&   [L]ROWS(1) = [F:LST]FIELD1 Using "K:6X" Titled HEAD(1) ,
+&   [L]ROWS(2) = [F:LST]FIELD2 Using "" Titled HEAD(2)
+&  Leftbox [LFT] TABLEDEF2
+&   [L]ROWS(1) = [F:LST]FIELD1 Using "K:20X" Titled HEAD2(1)
+& As [LST]

@@ -1,0 +1,58 @@
+---
+source: crates/biome_l4g_parser/tests/spec_test/mod.rs
+expression: snapshot
+---
+## Input
+```src
+Subprog A
+  Default Local Integer I
+  I = 1
+End
+
+```
+
+## CST
+
+```
+0: L4G_ROOT@0..48
+  0: (empty)
+  1: L4G_STATEMENT_LIST@0..48
+    0: L4G_SUBPROG_STATEMENT@0..47
+      0: SUBPROG_KW@0..8 "Subprog" [] [Whitespace(" ")]
+      1: L4G_NAME_BINDING@8..9
+        0: IDENT@8..9 "A" [] []
+      2: (empty)
+      3: L4G_STATEMENT_LIST@9..44
+        0: L4G_STATEMENT_SEPARATOR@9..10
+          0: EOL@9..10 "\n" [] []
+        1: L4G_DECLARATION_STATEMENT@10..35
+          0: DEFAULT_KW@10..20 "Default" [Whitespace("  ")] [Whitespace(" ")]
+          1: LOCAL_KW@20..26 "Local" [] [Whitespace(" ")]
+          2: L4G_TYPE@26..34
+            0: INTEGER_KW@26..34 "Integer" [] [Whitespace(" ")]
+          3: L4G_DECLARATOR_LIST@34..35
+            0: L4G_DECLARATOR@34..35
+              0: L4G_NAME_BINDING@34..35
+                0: IDENT@34..35 "I" [] []
+              1: (empty)
+              2: L4G_DIMENSION_LIST@35..35
+              3: (empty)
+              4: (empty)
+        2: L4G_STATEMENT_SEPARATOR@35..36
+          0: EOL@35..36 "\n" [] []
+        3: L4G_ASSIGNMENT_STATEMENT@36..43
+          0: L4G_NAME_REFERENCE@36..40
+            0: IDENT@36..40 "I" [Whitespace("  ")] [Whitespace(" ")]
+          1: EQ@40..42 "=" [] [Whitespace(" ")]
+          2: L4G_NUMBER_LITERAL_EXPRESSION@42..43
+            0: L4G_NUMBER_LITERAL@42..43 "1" [] []
+        4: L4G_STATEMENT_SEPARATOR@43..44
+          0: EOL@43..44 "\n" [] []
+      4: L4G_END_STATEMENT@44..47
+        0: END_KW@44..47 "End" [] []
+        1: (empty)
+    1: L4G_STATEMENT_SEPARATOR@47..48
+      0: EOL@47..48 "\n" [] []
+  2: EOF@48..48 "" [] []
+
+```

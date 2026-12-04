@@ -1,0 +1,63 @@
+---
+source: crates/biome_l4g_parser/tests/spec_test/mod.rs
+expression: snapshot
+---
+## Input
+```src
+ARR(N) = NewInstance C_CLASS(CTX, NullUuid, [L]N, this, "N")
+
+```
+
+## CST
+
+```
+0: L4G_ROOT@0..61
+  0: (empty)
+  1: L4G_STATEMENT_LIST@0..61
+    0: L4G_ASSIGNMENT_STATEMENT@0..60
+      0: L4G_CALL_EXPRESSION@0..7
+        0: L4G_NAME_REFERENCE@0..3
+          0: IDENT@0..3 "ARR" [] []
+        1: L4G_ARGUMENTS@3..7
+          0: L_PAREN@3..4 "(" [] []
+          1: L4G_EXPRESSION_LIST@4..5
+            0: L4G_NAME_REFERENCE@4..5
+              0: IDENT@4..5 "N" [] []
+          2: R_PAREN@5..7 ")" [] [Whitespace(" ")]
+      1: EQ@7..9 "=" [] [Whitespace(" ")]
+      2: L4G_NEW_INSTANCE_EXPRESSION@9..60
+        0: NEWINSTANCE_KW@9..21 "NewInstance" [] [Whitespace(" ")]
+        1: (empty)
+        2: L4G_NAME_REFERENCE@21..28
+          0: IDENT@21..28 "C_CLASS" [] []
+        3: L4G_ARGUMENTS@28..60
+          0: L_PAREN@28..29 "(" [] []
+          1: L4G_EXPRESSION_LIST@29..59
+            0: L4G_NAME_REFERENCE@29..32
+              0: IDENT@29..32 "CTX" [] []
+            1: COMMA@32..34 "," [] [Whitespace(" ")]
+            2: L4G_NAME_REFERENCE@34..42
+              0: IDENT@34..42 "NullUuid" [] []
+            3: COMMA@42..44 "," [] [Whitespace(" ")]
+            4: L4G_FIELD_REFERENCE@44..48
+              0: L4G_CLASS_REFERENCE@44..47
+                0: L_BRACK@44..45 "[" [] []
+                1: (empty)
+                2: L4G_ALIAS_REFERENCE@45..46
+                  0: IDENT@45..46 "L" [] []
+                3: R_BRACK@46..47 "]" [] []
+              1: L4G_LITERAL_NAME@47..48
+                0: IDENT@47..48 "N" [] []
+            5: COMMA@48..50 "," [] [Whitespace(" ")]
+            6: L4G_NAME_REFERENCE@50..54
+              0: IDENT@50..54 "this" [] []
+            7: COMMA@54..56 "," [] [Whitespace(" ")]
+            8: L4G_STRING_LITERAL_EXPRESSION@56..59
+              0: L4G_STRING_LITERAL@56..59 "\"N\"" [] []
+          2: R_PAREN@59..60 ")" [] []
+        4: (empty)
+    1: L4G_STATEMENT_SEPARATOR@60..61
+      0: EOL@60..61 "\n" [] []
+  2: EOF@61..61 "" [] []
+
+```

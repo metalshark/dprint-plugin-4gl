@@ -1,0 +1,6 @@
+For [L]TYPE = [V]CST_A, [V]CST_B, [V]CST_C
+  N = 1
+Next
+For [M:ALIAS]TYPE = 1, 2
+  N = 1
+Next

@@ -1,0 +1,44 @@
+---
+source: crates/biome_l4g_parser/tests/spec_test/mod.rs
+expression: snapshot
+---
+## Input
+```src
+Call SUB1 From
+
+```
+
+## CST
+
+```
+0: L4G_ROOT@0..15
+  0: (empty)
+  1: L4G_STATEMENT_LIST@0..15
+    0: L4G_CALL_STATEMENT@0..14
+      0: CALL_KW@0..5 "Call" [] [Whitespace(" ")]
+      1: L4G_NAME_REFERENCE@5..10
+        0: IDENT@5..10 "SUB1" [] [Whitespace(" ")]
+      2: (empty)
+      3: (empty)
+      4: L4G_FROM_CLAUSE@10..14
+        0: FROM_KW@10..14 "From" [] []
+        1: (empty)
+        2: (empty)
+    1: L4G_STATEMENT_SEPARATOR@14..15
+      0: EOL@14..15 "\n" [] []
+  2: EOF@15..15 "" [] []
+
+```
+
+## Diagnostics
+
+```
+call_from.src:1:15 parse ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+  × Expected an expression, found the end of the line.
+  
+  > 1 │ Call SUB1 From
+      │               
+    2 │ 
+  
+```

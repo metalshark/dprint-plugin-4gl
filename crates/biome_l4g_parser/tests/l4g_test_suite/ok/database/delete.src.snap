@@ -1,0 +1,32 @@
+---
+source: crates/biome_l4g_parser/tests/spec_test/mod.rs
+expression: snapshot
+---
+## Input
+```src
+Delete [ITM]
+
+```
+
+## CST
+
+```
+0: L4G_ROOT@0..13
+  0: (empty)
+  1: L4G_STATEMENT_LIST@0..13
+    0: L4G_DATABASE_STATEMENT@0..12
+      0: DELETE_KW@0..7 "Delete" [] [Whitespace(" ")]
+      1: L4G_EXPRESSION_LIST@7..12
+        0: L4G_CLASS_REFERENCE@7..12
+          0: L_BRACK@7..8 "[" [] []
+          1: (empty)
+          2: L4G_ALIAS_REFERENCE@8..11
+            0: IDENT@8..11 "ITM" [] []
+          3: R_BRACK@11..12 "]" [] []
+      2: (empty)
+      3: L4G_CLAUSE_LIST@12..12
+    1: L4G_STATEMENT_SEPARATOR@12..13
+      0: EOL@12..13 "\n" [] []
+  2: EOF@13..13 "" [] []
+
+```

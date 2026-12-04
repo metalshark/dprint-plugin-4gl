@@ -1,0 +1,45 @@
+---
+source: crates/biome_l4g_parser/tests/spec_test/mod.rs
+expression: snapshot
+---
+## Input
+```src
+Gosub _AFF
+Call _ASTATUSPARENT(this) From ASYRSUB
+
+```
+
+## CST
+
+```
+0: L4G_ROOT@0..50
+  0: (empty)
+  1: L4G_STATEMENT_LIST@0..50
+    0: L4G_GOSUB_STATEMENT@0..10
+      0: GOSUB_KW@0..6 "Gosub" [] [Whitespace(" ")]
+      1: L4G_LABEL_REFERENCE@6..10
+        0: IDENT@6..10 "_AFF" [] []
+      2: (empty)
+    1: L4G_STATEMENT_SEPARATOR@10..11
+      0: EOL@10..11 "\n" [] []
+    2: L4G_CALL_STATEMENT@11..49
+      0: CALL_KW@11..16 "Call" [] [Whitespace(" ")]
+      1: L4G_NAME_REFERENCE@16..30
+        0: IDENT@16..30 "_ASTATUSPARENT" [] []
+      2: L4G_ARGUMENTS@30..37
+        0: L_PAREN@30..31 "(" [] []
+        1: L4G_EXPRESSION_LIST@31..35
+          0: L4G_NAME_REFERENCE@31..35
+            0: IDENT@31..35 "this" [] []
+        2: R_PAREN@35..37 ")" [] [Whitespace(" ")]
+      3: (empty)
+      4: L4G_FROM_CLAUSE@37..49
+        0: FROM_KW@37..42 "From" [] [Whitespace(" ")]
+        1: (empty)
+        2: L4G_NAME_REFERENCE@42..49
+          0: IDENT@42..49 "ASYRSUB" [] []
+    3: L4G_STATEMENT_SEPARATOR@49..50
+      0: EOL@49..50 "\n" [] []
+  2: EOF@50..50 "" [] []
+
+```

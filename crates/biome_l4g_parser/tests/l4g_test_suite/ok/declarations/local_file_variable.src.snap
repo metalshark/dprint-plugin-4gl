@@ -1,0 +1,37 @@
+---
+source: crates/biome_l4g_parser/tests/spec_test/mod.rs
+expression: snapshot
+---
+## Input
+```src
+Local File =FILEVAR [ALIAS3]
+
+```
+
+## CST
+
+```
+0: L4G_ROOT@0..29
+  0: (empty)
+  1: L4G_STATEMENT_LIST@0..29
+    0: L4G_FILE_DECLARATION_STATEMENT@0..28
+      0: LOCAL_KW@0..6 "Local" [] [Whitespace(" ")]
+      1: FILE_KW@6..11 "File" [] [Whitespace(" ")]
+      2: L4G_FILE_DECLARATOR_LIST@11..28
+        0: L4G_FILE_DECLARATOR@11..28
+          0: L4G_DYNAMIC_FILE_NAME@11..20
+            0: EQ@11..12 "=" [] []
+            1: L4G_NAME_REFERENCE@12..20
+              0: IDENT@12..20 "FILEVAR" [] [Whitespace(" ")]
+          1: L4G_ALIAS_BINDING@20..28
+            0: L_BRACK@20..21 "[" [] []
+            1: (empty)
+            2: L4G_NAME_BINDING@21..27
+              0: IDENT@21..27 "ALIAS3" [] []
+            3: R_BRACK@27..28 "]" [] []
+      3: L4G_CLAUSE_LIST@28..28
+    1: L4G_STATEMENT_SEPARATOR@28..29
+      0: EOL@28..29 "\n" [] []
+  2: EOF@29..29 "" [] []
+
+```

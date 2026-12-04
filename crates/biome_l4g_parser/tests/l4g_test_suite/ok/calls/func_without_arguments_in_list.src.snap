@@ -1,0 +1,52 @@
+---
+source: crates/biome_l4g_parser/tests/spec_test/mod.rs
+expression: snapshot
+---
+## Input
+```src
+Call SUBPROGRAM(func SCRIPT.GET_A,func SCRIPT.GET_B)
+
+```
+
+## CST
+
+```
+0: L4G_ROOT@0..53
+  0: (empty)
+  1: L4G_STATEMENT_LIST@0..53
+    0: L4G_CALL_STATEMENT@0..52
+      0: CALL_KW@0..5 "Call" [] [Whitespace(" ")]
+      1: L4G_NAME_REFERENCE@5..15
+        0: IDENT@5..15 "SUBPROGRAM" [] []
+      2: L4G_ARGUMENTS@15..52
+        0: L_PAREN@15..16 "(" [] []
+        1: L4G_EXPRESSION_LIST@16..51
+          0: L4G_FUNC_EXPRESSION@16..33
+            0: FUNC_KW@16..21 "func" [] [Whitespace(" ")]
+            1: L4G_QUALIFIED_NAME@21..33
+              0: L4G_NAME_PART_LIST@21..33
+                0: L4G_LITERAL_NAME@21..27
+                  0: IDENT@21..27 "SCRIPT" [] []
+                1: DOT@27..28 "." [] []
+                2: L4G_LITERAL_NAME@28..33
+                  0: IDENT@28..33 "GET_A" [] []
+            2: (empty)
+          1: COMMA@33..34 "," [] []
+          2: L4G_FUNC_EXPRESSION@34..51
+            0: FUNC_KW@34..39 "func" [] [Whitespace(" ")]
+            1: L4G_QUALIFIED_NAME@39..51
+              0: L4G_NAME_PART_LIST@39..51
+                0: L4G_LITERAL_NAME@39..45
+                  0: IDENT@39..45 "SCRIPT" [] []
+                1: DOT@45..46 "." [] []
+                2: L4G_LITERAL_NAME@46..51
+                  0: IDENT@46..51 "GET_B" [] []
+            2: (empty)
+        2: R_PAREN@51..52 ")" [] []
+      3: (empty)
+      4: (empty)
+    1: L4G_STATEMENT_SEPARATOR@52..53
+      0: EOL@52..53 "\n" [] []
+  2: EOF@53..53 "" [] []
+
+```

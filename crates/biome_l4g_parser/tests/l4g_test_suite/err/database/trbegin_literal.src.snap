@@ -1,0 +1,46 @@
+---
+source: crates/biome_l4g_parser/tests/spec_test/mod.rs
+expression: snapshot
+---
+## Input
+```src
+Trbegin 5
+
+```
+
+## CST
+
+```
+0: L4G_ROOT@0..10
+  0: (empty)
+  1: L4G_STATEMENT_LIST@0..10
+    0: L4G_TRANSACTION_BLOCK@0..10
+      0: L4G_DATABASE_STATEMENT@0..9
+        0: TRBEGIN_KW@0..8 "Trbegin" [] [Whitespace(" ")]
+        1: L4G_EXPRESSION_LIST@8..9
+          0: L4G_NUMBER_LITERAL_EXPRESSION@8..9
+            0: L4G_NUMBER_LITERAL@8..9 "5" [] []
+        2: (empty)
+        3: L4G_CLAUSE_LIST@9..9
+      1: L4G_STATEMENT_LIST@9..10
+        0: L4G_STATEMENT_SEPARATOR@9..10
+          0: EOL@9..10 "\n" [] []
+      2: (empty)
+  2: EOF@10..10 "" [] []
+
+```
+
+## Diagnostics
+
+```
+trbegin_literal.src:1:9 parse ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+  × `Trbegin` takes tables, not a literal.
+  
+  > 1 │ Trbegin 5
+      │         ^
+    2 │ 
+  
+  i Write a table name or the class of an opened table, for example `Trbegin [ALIAS]`.
+  
+```

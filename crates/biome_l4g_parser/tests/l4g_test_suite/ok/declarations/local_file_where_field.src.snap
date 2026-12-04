@@ -1,0 +1,59 @@
+---
+source: crates/biome_l4g_parser/tests/spec_test/mod.rs
+expression: snapshot
+---
+## Input
+```src
+Local File SORDER [SOH] Where [F:SOH]SOHNUM = [L]NUM
+
+```
+
+## CST
+
+```
+0: L4G_ROOT@0..53
+  0: (empty)
+  1: L4G_STATEMENT_LIST@0..53
+    0: L4G_FILE_DECLARATION_STATEMENT@0..52
+      0: LOCAL_KW@0..6 "Local" [] [Whitespace(" ")]
+      1: FILE_KW@6..11 "File" [] [Whitespace(" ")]
+      2: L4G_FILE_DECLARATOR_LIST@11..24
+        0: L4G_FILE_DECLARATOR@11..24
+          0: L4G_LITERAL_NAME@11..18
+            0: IDENT@11..18 "SORDER" [] [Whitespace(" ")]
+          1: L4G_ALIAS_BINDING@18..24
+            0: L_BRACK@18..19 "[" [] []
+            1: (empty)
+            2: L4G_NAME_BINDING@19..22
+              0: IDENT@19..22 "SOH" [] []
+            3: R_BRACK@22..24 "]" [] [Whitespace(" ")]
+      3: L4G_CLAUSE_LIST@24..52
+        0: L4G_WHERE_CLAUSE@24..52
+          0: WHERE_KW@24..30 "Where" [] [Whitespace(" ")]
+          1: L4G_BINARY_EXPRESSION@30..52
+            0: L4G_FIELD_REFERENCE@30..44
+              0: L4G_CLASS_REFERENCE@30..37
+                0: L_BRACK@30..31 "[" [] []
+                1: L4G_CLASS_PREFIX@31..33
+                  0: IDENT@31..32 "F" [] []
+                  1: COLON@32..33 ":" [] []
+                2: L4G_ALIAS_REFERENCE@33..36
+                  0: IDENT@33..36 "SOH" [] []
+                3: R_BRACK@36..37 "]" [] []
+              1: L4G_LITERAL_NAME@37..44
+                0: IDENT@37..44 "SOHNUM" [] [Whitespace(" ")]
+            1: EQ@44..46 "=" [] [Whitespace(" ")]
+            2: L4G_FIELD_REFERENCE@46..52
+              0: L4G_CLASS_REFERENCE@46..49
+                0: L_BRACK@46..47 "[" [] []
+                1: (empty)
+                2: L4G_ALIAS_REFERENCE@47..48
+                  0: IDENT@47..48 "L" [] []
+                3: R_BRACK@48..49 "]" [] []
+              1: L4G_LITERAL_NAME@49..52
+                0: IDENT@49..52 "NUM" [] []
+    1: L4G_STATEMENT_SEPARATOR@52..53
+      0: EOL@52..53 "\n" [] []
+  2: EOF@53..53 "" [] []
+
+```

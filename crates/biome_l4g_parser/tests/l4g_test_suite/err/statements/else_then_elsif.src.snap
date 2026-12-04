@@ -1,0 +1,89 @@
+---
+source: crates/biome_l4g_parser/tests/spec_test/mod.rs
+expression: snapshot
+---
+## Input
+```src
+If A
+  B = 1
+Else
+  B = 2
+Elsif C
+  B = 3
+Endif
+
+```
+
+## CST
+
+```
+0: L4G_ROOT@0..48
+  0: (empty)
+  1: L4G_STATEMENT_LIST@0..48
+    0: L4G_IF_STATEMENT@0..47
+      0: IF_KW@0..3 "If" [] [Whitespace(" ")]
+      1: L4G_NAME_REFERENCE@3..4
+        0: IDENT@3..4 "A" [] []
+      2: (empty)
+      3: L4G_STATEMENT_LIST@4..13
+        0: L4G_STATEMENT_SEPARATOR@4..5
+          0: EOL@4..5 "\n" [] []
+        1: L4G_ASSIGNMENT_STATEMENT@5..12
+          0: L4G_NAME_REFERENCE@5..9
+            0: IDENT@5..9 "B" [Whitespace("  ")] [Whitespace(" ")]
+          1: EQ@9..11 "=" [] [Whitespace(" ")]
+          2: L4G_NUMBER_LITERAL_EXPRESSION@11..12
+            0: L4G_NUMBER_LITERAL@11..12 "1" [] []
+        2: L4G_STATEMENT_SEPARATOR@12..13
+          0: EOL@12..13 "\n" [] []
+      4: L4G_ELSIF_CLAUSE_LIST@13..13
+      5: L4G_ELSE_CLAUSE@13..42
+        0: ELSE_KW@13..17 "Else" [] []
+        1: L4G_STATEMENT_LIST@17..42
+          0: L4G_STATEMENT_SEPARATOR@17..18
+            0: EOL@17..18 "\n" [] []
+          1: L4G_ASSIGNMENT_STATEMENT@18..25
+            0: L4G_NAME_REFERENCE@18..22
+              0: IDENT@18..22 "B" [Whitespace("  ")] [Whitespace(" ")]
+            1: EQ@22..24 "=" [] [Whitespace(" ")]
+            2: L4G_NUMBER_LITERAL_EXPRESSION@24..25
+              0: L4G_NUMBER_LITERAL@24..25 "2" [] []
+          2: L4G_STATEMENT_SEPARATOR@25..26
+            0: EOL@25..26 "\n" [] []
+          3: L4G_BOGUS_STATEMENT@26..33
+            0: ELSIF_KW@26..32 "Elsif" [] [Whitespace(" ")]
+            1: IDENT@32..33 "C" [] []
+          4: L4G_STATEMENT_SEPARATOR@33..34
+            0: EOL@33..34 "\n" [] []
+          5: L4G_ASSIGNMENT_STATEMENT@34..41
+            0: L4G_NAME_REFERENCE@34..38
+              0: IDENT@34..38 "B" [Whitespace("  ")] [Whitespace(" ")]
+            1: EQ@38..40 "=" [] [Whitespace(" ")]
+            2: L4G_NUMBER_LITERAL_EXPRESSION@40..41
+              0: L4G_NUMBER_LITERAL@40..41 "3" [] []
+          6: L4G_STATEMENT_SEPARATOR@41..42
+            0: EOL@41..42 "\n" [] []
+      6: ENDIF_KW@42..47 "Endif" [] []
+    1: L4G_STATEMENT_SEPARATOR@47..48
+      0: EOL@47..48 "\n" [] []
+  2: EOF@48..48 "" [] []
+
+```
+
+## Diagnostics
+
+```
+else_then_elsif.src:5:1 parse ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+  × `Elsif` cannot follow an `Else`.
+  
+    3 │ Else
+    4 │   B = 2
+  > 5 │ Elsif C
+      │ ^^^^^
+    6 │   B = 3
+    7 │ Endif
+  
+  i An `If` has one `Else`, and it comes last.
+  
+```

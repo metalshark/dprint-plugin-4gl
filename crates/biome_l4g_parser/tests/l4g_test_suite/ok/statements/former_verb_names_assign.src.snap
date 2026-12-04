@@ -1,0 +1,54 @@
+---
+source: crates/biome_l4g_parser/tests/spec_test/mod.rs
+expression: snapshot
+---
+## Input
+```src
+LOOP = 1
+Exit = 2
+Continue = 3
+Readseq = 4
+
+```
+
+## CST
+
+```
+0: L4G_ROOT@0..43
+  0: (empty)
+  1: L4G_STATEMENT_LIST@0..43
+    0: L4G_ASSIGNMENT_STATEMENT@0..8
+      0: L4G_NAME_REFERENCE@0..5
+        0: IDENT@0..5 "LOOP" [] [Whitespace(" ")]
+      1: EQ@5..7 "=" [] [Whitespace(" ")]
+      2: L4G_NUMBER_LITERAL_EXPRESSION@7..8
+        0: L4G_NUMBER_LITERAL@7..8 "1" [] []
+    1: L4G_STATEMENT_SEPARATOR@8..9
+      0: EOL@8..9 "\n" [] []
+    2: L4G_ASSIGNMENT_STATEMENT@9..17
+      0: L4G_NAME_REFERENCE@9..14
+        0: IDENT@9..14 "Exit" [] [Whitespace(" ")]
+      1: EQ@14..16 "=" [] [Whitespace(" ")]
+      2: L4G_NUMBER_LITERAL_EXPRESSION@16..17
+        0: L4G_NUMBER_LITERAL@16..17 "2" [] []
+    3: L4G_STATEMENT_SEPARATOR@17..18
+      0: EOL@17..18 "\n" [] []
+    4: L4G_ASSIGNMENT_STATEMENT@18..30
+      0: L4G_NAME_REFERENCE@18..27
+        0: IDENT@18..27 "Continue" [] [Whitespace(" ")]
+      1: EQ@27..29 "=" [] [Whitespace(" ")]
+      2: L4G_NUMBER_LITERAL_EXPRESSION@29..30
+        0: L4G_NUMBER_LITERAL@29..30 "3" [] []
+    5: L4G_STATEMENT_SEPARATOR@30..31
+      0: EOL@30..31 "\n" [] []
+    6: L4G_ASSIGNMENT_STATEMENT@31..42
+      0: L4G_NAME_REFERENCE@31..39
+        0: IDENT@31..39 "Readseq" [] [Whitespace(" ")]
+      1: EQ@39..41 "=" [] [Whitespace(" ")]
+      2: L4G_NUMBER_LITERAL_EXPRESSION@41..42
+        0: L4G_NUMBER_LITERAL@41..42 "4" [] []
+    7: L4G_STATEMENT_SEPARATOR@42..43
+      0: EOL@42..43 "\n" [] []
+  2: EOF@43..43 "" [] []
+
+```

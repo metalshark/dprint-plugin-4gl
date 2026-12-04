@@ -1,0 +1,5 @@
+Subprog A
+  B = 1
+Subprog C
+  D = 2
+End

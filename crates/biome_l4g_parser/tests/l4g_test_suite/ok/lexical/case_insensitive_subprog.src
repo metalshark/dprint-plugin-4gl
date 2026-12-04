@@ -1,0 +1,3 @@
+subprog fooBar(a)
+  value integer a
+END

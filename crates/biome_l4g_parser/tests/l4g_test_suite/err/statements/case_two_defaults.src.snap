@@ -1,0 +1,61 @@
+---
+source: crates/biome_l4g_parser/tests/spec_test/mod.rs
+expression: snapshot
+---
+## Input
+```src
+Case A
+When Default
+When Default
+Endcase
+
+```
+
+## CST
+
+```
+0: L4G_ROOT@0..41
+  0: (empty)
+  1: L4G_STATEMENT_LIST@0..41
+    0: L4G_CASE_STATEMENT@0..40
+      0: CASE_KW@0..5 "Case" [] [Whitespace(" ")]
+      1: L4G_NAME_REFERENCE@5..6
+        0: IDENT@5..6 "A" [] []
+      2: L4G_STATEMENT_LIST@6..7
+        0: L4G_STATEMENT_SEPARATOR@6..7
+          0: EOL@6..7 "\n" [] []
+      3: L4G_CASE_CLAUSE_LIST@7..33
+        0: L4G_WHEN_DEFAULT_CLAUSE@7..20
+          0: WHEN_KW@7..12 "When" [] [Whitespace(" ")]
+          1: DEFAULT_KW@12..19 "Default" [] []
+          2: L4G_STATEMENT_LIST@19..20
+            0: L4G_STATEMENT_SEPARATOR@19..20
+              0: EOL@19..20 "\n" [] []
+        1: L4G_WHEN_DEFAULT_CLAUSE@20..33
+          0: WHEN_KW@20..25 "When" [] [Whitespace(" ")]
+          1: DEFAULT_KW@25..32 "Default" [] []
+          2: L4G_STATEMENT_LIST@32..33
+            0: L4G_STATEMENT_SEPARATOR@32..33
+              0: EOL@32..33 "\n" [] []
+      4: ENDCASE_KW@33..40 "Endcase" [] []
+    1: L4G_STATEMENT_SEPARATOR@40..41
+      0: EOL@40..41 "\n" [] []
+  2: EOF@41..41 "" [] []
+
+```
+
+## Diagnostics
+
+```
+case_two_defaults.src:3:1 parse ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+  × A `Case` has two `Default` clauses.
+  
+    1 │ Case A
+    2 │ When Default
+  > 3 │ When Default
+      │ ^^^^
+    4 │ Endcase
+    5 │ 
+  
+```

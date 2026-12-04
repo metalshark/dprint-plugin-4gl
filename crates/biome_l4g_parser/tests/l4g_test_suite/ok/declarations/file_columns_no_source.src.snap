@@ -1,0 +1,54 @@
+---
+source: crates/biome_l4g_parser/tests/spec_test/mod.rs
+expression: snapshot
+---
+## Input
+```src
+Global File (Integer A, Char B(5))
+
+```
+
+## CST
+
+```
+0: L4G_ROOT@0..35
+  0: (empty)
+  1: L4G_STATEMENT_LIST@0..35
+    0: L4G_FILE_COLUMNS_DECLARATION_STATEMENT@0..34
+      0: GLOBAL_KW@0..7 "Global" [] [Whitespace(" ")]
+      1: FILE_KW@7..12 "File" [] [Whitespace(" ")]
+      2: L_PAREN@12..13 "(" [] []
+      3: L4G_FILE_COLUMN_LIST@13..33
+        0: L4G_FILE_COLUMN@13..22
+          0: L4G_TYPE@13..21
+            0: INTEGER_KW@13..21 "Integer" [] [Whitespace(" ")]
+          1: L4G_DECLARATOR@21..22
+            0: L4G_NAME_BINDING@21..22
+              0: IDENT@21..22 "A" [] []
+            1: (empty)
+            2: L4G_DIMENSION_LIST@22..22
+            3: (empty)
+            4: (empty)
+        1: COMMA@22..24 "," [] [Whitespace(" ")]
+        2: L4G_FILE_COLUMN@24..33
+          0: L4G_TYPE@24..29
+            0: CHAR_KW@24..29 "Char" [] [Whitespace(" ")]
+          1: L4G_DECLARATOR@29..33
+            0: L4G_NAME_BINDING@29..30
+              0: IDENT@29..30 "B" [] []
+            1: L4G_SIZE_CLAUSE@30..33
+              0: L_PAREN@30..31 "(" [] []
+              1: L4G_NUMBER_LITERAL_EXPRESSION@31..32
+                0: L4G_NUMBER_LITERAL@31..32 "5" [] []
+              2: R_PAREN@32..33 ")" [] []
+            2: L4G_DIMENSION_LIST@33..33
+            3: (empty)
+            4: (empty)
+      4: R_PAREN@33..34 ")" [] []
+      5: (empty)
+      6: (empty)
+    1: L4G_STATEMENT_SEPARATOR@34..35
+      0: EOL@34..35 "\n" [] []
+  2: EOF@35..35 "" [] []
+
+```

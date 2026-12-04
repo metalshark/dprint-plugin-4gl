@@ -1,0 +1,43 @@
+---
+source: crates/biome_l4g_parser/tests/spec_test/mod.rs
+expression: snapshot
+---
+## Input
+```src
+If A Mask [F] Endif
+
+```
+
+## CST
+
+```
+0: L4G_ROOT@0..20
+  0: (empty)
+  1: L4G_STATEMENT_LIST@0..20
+    0: L4G_IF_STATEMENT@0..19
+      0: IF_KW@0..3 "If" [] [Whitespace(" ")]
+      1: L4G_NAME_REFERENCE@3..5
+        0: IDENT@3..5 "A" [] [Whitespace(" ")]
+      2: (empty)
+      3: L4G_STATEMENT_LIST@5..14
+        0: L4G_MASK_DECLARATION_STATEMENT@5..14
+          0: (empty)
+          1: MASK_KW@5..10 "Mask" [] [Whitespace(" ")]
+          2: L4G_MASK_DECLARATOR_LIST@10..14
+            0: L4G_MASK_DECLARATOR@10..14
+              0: (empty)
+              1: (empty)
+              2: L4G_ALIAS_BINDING@10..14
+                0: L_BRACK@10..11 "[" [] []
+                1: (empty)
+                2: L4G_NAME_BINDING@11..12
+                  0: IDENT@11..12 "F" [] []
+                3: R_BRACK@12..14 "]" [] [Whitespace(" ")]
+      4: L4G_ELSIF_CLAUSE_LIST@14..14
+      5: (empty)
+      6: ENDIF_KW@14..19 "Endif" [] []
+    1: L4G_STATEMENT_SEPARATOR@19..20
+      0: EOL@19..20 "\n" [] []
+  2: EOF@20..20 "" [] []
+
+```

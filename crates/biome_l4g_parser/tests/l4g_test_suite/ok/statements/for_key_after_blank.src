@@ -1,0 +1,3 @@
+For [ALIAS] KEY1 Where [F:ALIAS]FIELD = 1
+  Infbox "x"
+Next

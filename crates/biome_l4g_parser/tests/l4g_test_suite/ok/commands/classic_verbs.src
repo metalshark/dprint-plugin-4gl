@@ -1,0 +1,6 @@
+Boxact [BOX]
+Boxinp [BOX] Using REPLY
+Setmode A, B, C
+Selbox [L]LIST
+Mesbox
+Inpbox

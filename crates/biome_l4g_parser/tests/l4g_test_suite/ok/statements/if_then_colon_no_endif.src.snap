@@ -1,0 +1,40 @@
+---
+source: crates/biome_l4g_parser/tests/spec_test/mod.rs
+expression: snapshot
+---
+## Input
+```src
+If A Then B : C
+
+```
+
+## CST
+
+```
+0: L4G_ROOT@0..16
+  0: (empty)
+  1: L4G_STATEMENT_LIST@0..16
+    0: L4G_IF_STATEMENT@0..12
+      0: IF_KW@0..3 "If" [] [Whitespace(" ")]
+      1: L4G_NAME_REFERENCE@3..5
+        0: IDENT@3..5 "A" [] [Whitespace(" ")]
+      2: THEN_KW@5..10 "Then" [] [Whitespace(" ")]
+      3: L4G_STATEMENT_LIST@10..12
+        0: L4G_LABEL_STATEMENT@10..12
+          0: L4G_LABEL_BINDING@10..12
+            0: IDENT@10..12 "B" [] [Whitespace(" ")]
+      4: L4G_ELSIF_CLAUSE_LIST@12..12
+      5: (empty)
+      6: (empty)
+    1: L4G_STATEMENT_SEPARATOR@12..14
+      0: COLON@12..14 ":" [] [Whitespace(" ")]
+    2: L4G_LABEL_BLOCK@14..16
+      0: L4G_LABEL_STATEMENT@14..15
+        0: L4G_LABEL_BINDING@14..15
+          0: IDENT@14..15 "C" [] []
+      1: L4G_STATEMENT_LIST@15..16
+        0: L4G_STATEMENT_SEPARATOR@15..16
+          0: EOL@15..16 "\n" [] []
+  2: EOF@16..16 "" [] []
+
+```

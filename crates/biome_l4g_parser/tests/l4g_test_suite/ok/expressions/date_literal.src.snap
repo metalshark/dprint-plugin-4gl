@@ -1,0 +1,27 @@
+---
+source: crates/biome_l4g_parser/tests/spec_test/mod.rs
+expression: snapshot
+---
+## Input
+```src
+A = [17/05/2019]
+
+```
+
+## CST
+
+```
+0: L4G_ROOT@0..17
+  0: (empty)
+  1: L4G_STATEMENT_LIST@0..17
+    0: L4G_ASSIGNMENT_STATEMENT@0..16
+      0: L4G_NAME_REFERENCE@0..2
+        0: IDENT@0..2 "A" [] [Whitespace(" ")]
+      1: EQ@2..4 "=" [] [Whitespace(" ")]
+      2: L4G_DATE_LITERAL_EXPRESSION@4..16
+        0: L4G_DATE_LITERAL@4..16 "[17/05/2019]" [] []
+    1: L4G_STATEMENT_SEPARATOR@16..17
+      0: EOL@16..17 "\n" [] []
+  2: EOF@17..17 "" [] []
+
+```

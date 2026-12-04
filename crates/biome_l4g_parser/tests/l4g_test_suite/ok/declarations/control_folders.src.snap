@@ -1,0 +1,99 @@
+---
+source: crates/biome_l4g_parser/tests/spec_test/mod.rs
+expression: snapshot
+---
+## Input
+```src
+Local Inpbox "Title" From SCRIPT At A_POS With A_PREV Mask [MSK]
+&   Folder Mask [F1]
+& , Folder Mask [F2]
+& , Invfol Mask [F2H]
+& As [F1]
+
+```
+
+## CST
+
+```
+0: L4G_ROOT@0..139
+  0: (empty)
+  1: L4G_STATEMENT_LIST@0..139
+    0: L4G_CONTROL_DECLARATION_STATEMENT@0..138
+      0: (empty)
+      1: LOCAL_KW@0..6 "Local" [] [Whitespace(" ")]
+      2: L4G_LITERAL_NAME@6..13
+        0: IDENT@6..13 "Inpbox" [] [Whitespace(" ")]
+      3: L4G_STRING_LITERAL_EXPRESSION@13..21
+        0: L4G_STRING_LITERAL@13..21 "\"Title\"" [] [Whitespace(" ")]
+      4: L4G_CONTROL_CLAUSE_LIST@21..138
+        0: L4G_FROM_CLAUSE@21..33
+          0: FROM_KW@21..26 "From" [] [Whitespace(" ")]
+          1: (empty)
+          2: L4G_NAME_REFERENCE@26..33
+            0: IDENT@26..33 "SCRIPT" [] [Whitespace(" ")]
+        1: L4G_CONTROL_WORD_CLAUSE@33..42
+          0: L4G_LITERAL_NAME@33..36
+            0: IDENT@33..36 "At" [] [Whitespace(" ")]
+          1: L4G_NAME_REFERENCE@36..42
+            0: IDENT@36..42 "A_POS" [] [Whitespace(" ")]
+        2: L4G_CONTROL_WITH_CLAUSE@42..54
+          0: WITH_KW@42..47 "With" [] [Whitespace(" ")]
+          1: L4G_NAME_REFERENCE@47..54
+            0: IDENT@47..54 "A_PREV" [] [Whitespace(" ")]
+        3: L4G_CONTROL_MASK_CLAUSE@54..64
+          0: MASK_KW@54..59 "Mask" [] [Whitespace(" ")]
+          1: L4G_ALIAS_BINDING@59..64
+            0: L_BRACK@59..60 "[" [] []
+            1: (empty)
+            2: L4G_NAME_BINDING@60..63
+              0: IDENT@60..63 "MSK" [] []
+            3: R_BRACK@63..64 "]" [] []
+        4: L4G_CONTROL_FOLDER_CLAUSE@64..85
+          0: (empty)
+          1: L4G_LITERAL_NAME@64..76
+            0: IDENT@64..76 "Folder" [Newline("\n"), Whitespace("&"), Whitespace("   ")] [Whitespace(" ")]
+          2: L4G_CONTROL_MASK_CLAUSE@76..85
+            0: MASK_KW@76..81 "Mask" [] [Whitespace(" ")]
+            1: L4G_ALIAS_BINDING@81..85
+              0: L_BRACK@81..82 "[" [] []
+              1: (empty)
+              2: L4G_NAME_BINDING@82..84
+                0: IDENT@82..84 "F1" [] []
+              3: R_BRACK@84..85 "]" [] []
+        5: L4G_CONTROL_FOLDER_CLAUSE@85..106
+          0: COMMA@85..90 "," [Newline("\n"), Whitespace("&"), Whitespace(" ")] [Whitespace(" ")]
+          1: L4G_LITERAL_NAME@90..97
+            0: IDENT@90..97 "Folder" [] [Whitespace(" ")]
+          2: L4G_CONTROL_MASK_CLAUSE@97..106
+            0: MASK_KW@97..102 "Mask" [] [Whitespace(" ")]
+            1: L4G_ALIAS_BINDING@102..106
+              0: L_BRACK@102..103 "[" [] []
+              1: (empty)
+              2: L4G_NAME_BINDING@103..105
+                0: IDENT@103..105 "F2" [] []
+              3: R_BRACK@105..106 "]" [] []
+        6: L4G_CONTROL_FOLDER_CLAUSE@106..128
+          0: COMMA@106..111 "," [Newline("\n"), Whitespace("&"), Whitespace(" ")] [Whitespace(" ")]
+          1: L4G_LITERAL_NAME@111..118
+            0: IDENT@111..118 "Invfol" [] [Whitespace(" ")]
+          2: L4G_CONTROL_MASK_CLAUSE@118..128
+            0: MASK_KW@118..123 "Mask" [] [Whitespace(" ")]
+            1: L4G_ALIAS_BINDING@123..128
+              0: L_BRACK@123..124 "[" [] []
+              1: (empty)
+              2: L4G_NAME_BINDING@124..127
+                0: IDENT@124..127 "F2H" [] []
+              3: R_BRACK@127..128 "]" [] []
+        7: L4G_AS_ALIAS_CLAUSE@128..138
+          0: AS_KW@128..134 "As" [Newline("\n"), Whitespace("&"), Whitespace(" ")] [Whitespace(" ")]
+          1: L4G_ALIAS_BINDING@134..138
+            0: L_BRACK@134..135 "[" [] []
+            1: (empty)
+            2: L4G_NAME_BINDING@135..137
+              0: IDENT@135..137 "F1" [] []
+            3: R_BRACK@137..138 "]" [] []
+    1: L4G_STATEMENT_SEPARATOR@138..139
+      0: EOL@138..139 "\n" [] []
+  2: EOF@139..139 "" [] []
+
+```

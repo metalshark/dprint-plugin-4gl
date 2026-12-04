@@ -1,0 +1,54 @@
+---
+source: crates/biome_l4g_parser/tests/spec_test/mod.rs
+expression: snapshot
+---
+## Input
+```src
+subprog fooBar(a)
+  value integer a
+END
+
+```
+
+## CST
+
+```
+0: L4G_ROOT@0..40
+  0: (empty)
+  1: L4G_STATEMENT_LIST@0..40
+    0: L4G_SUBPROG_STATEMENT@0..39
+      0: SUBPROG_KW@0..8 "subprog" [] [Whitespace(" ")]
+      1: L4G_NAME_BINDING@8..14
+        0: IDENT@8..14 "fooBar" [] []
+      2: L4G_PARAMETERS@14..17
+        0: L_PAREN@14..15 "(" [] []
+        1: L4G_PARAMETER_LIST@15..16
+          0: L4G_NAME_BINDING@15..16
+            0: IDENT@15..16 "a" [] []
+        2: R_PAREN@16..17 ")" [] []
+      3: L4G_STATEMENT_LIST@17..36
+        0: L4G_STATEMENT_SEPARATOR@17..18
+          0: EOL@17..18 "\n" [] []
+        1: L4G_DECLARATION_STATEMENT@18..35
+          0: (empty)
+          1: VALUE_KW@18..26 "value" [Whitespace("  ")] [Whitespace(" ")]
+          2: L4G_TYPE@26..34
+            0: INTEGER_KW@26..34 "integer" [] [Whitespace(" ")]
+          3: L4G_DECLARATOR_LIST@34..35
+            0: L4G_DECLARATOR@34..35
+              0: L4G_NAME_BINDING@34..35
+                0: IDENT@34..35 "a" [] []
+              1: (empty)
+              2: L4G_DIMENSION_LIST@35..35
+              3: (empty)
+              4: (empty)
+        2: L4G_STATEMENT_SEPARATOR@35..36
+          0: EOL@35..36 "\n" [] []
+      4: L4G_END_STATEMENT@36..39
+        0: END_KW@36..39 "END" [] []
+        1: (empty)
+    1: L4G_STATEMENT_SEPARATOR@39..40
+      0: EOL@39..40 "\n" [] []
+  2: EOF@40..40 "" [] []
+
+```

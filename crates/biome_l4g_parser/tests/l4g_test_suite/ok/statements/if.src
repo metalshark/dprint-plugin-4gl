@@ -1,0 +1,7 @@
+If A = 1
+  B = 2
+Elsif A = 2
+  B = 3
+Else
+  B = 4
+Endif

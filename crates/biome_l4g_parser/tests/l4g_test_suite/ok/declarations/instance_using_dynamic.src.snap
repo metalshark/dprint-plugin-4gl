@@ -1,0 +1,45 @@
+---
+source: crates/biome_l4g_parser/tests/spec_test/mod.rs
+expression: snapshot
+---
+## Input
+```src
+Variable Instance OBJ Using =[V]CLASSNAME
+
+```
+
+## CST
+
+```
+0: L4G_ROOT@0..42
+  0: (empty)
+  1: L4G_STATEMENT_LIST@0..42
+    0: L4G_DECLARATION_STATEMENT@0..41
+      0: (empty)
+      1: VARIABLE_KW@0..9 "Variable" [] [Whitespace(" ")]
+      2: L4G_TYPE@9..18
+        0: INSTANCE_KW@9..18 "Instance" [] [Whitespace(" ")]
+      3: L4G_DECLARATOR_LIST@18..41
+        0: L4G_DECLARATOR@18..41
+          0: L4G_NAME_BINDING@18..22
+            0: IDENT@18..22 "OBJ" [] [Whitespace(" ")]
+          1: (empty)
+          2: L4G_DIMENSION_LIST@22..22
+          3: (empty)
+          4: L4G_DYNAMIC_USING_CLAUSE@22..41
+            0: USING_KW@22..28 "Using" [] [Whitespace(" ")]
+            1: EQ@28..29 "=" [] []
+            2: L4G_FIELD_REFERENCE@29..41
+              0: L4G_CLASS_REFERENCE@29..32
+                0: L_BRACK@29..30 "[" [] []
+                1: (empty)
+                2: L4G_ALIAS_REFERENCE@30..31
+                  0: IDENT@30..31 "V" [] []
+                3: R_BRACK@31..32 "]" [] []
+              1: L4G_LITERAL_NAME@32..41
+                0: IDENT@32..41 "CLASSNAME" [] []
+    1: L4G_STATEMENT_SEPARATOR@41..42
+      0: EOL@41..42 "\n" [] []
+  2: EOF@42..42 "" [] []
+
+```

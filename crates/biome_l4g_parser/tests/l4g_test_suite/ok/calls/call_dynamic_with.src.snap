@@ -1,0 +1,105 @@
+---
+source: crates/biome_l4g_parser/tests/spec_test/mod.rs
+expression: snapshot
+---
+## Input
+```src
+Call =[L]SUBNAME With (VALUE) From LIB
+Call =NAME With A, B From =OTHER
+Call SUB With From LIB
+Call SUB With A From LIB
+
+```
+
+## CST
+
+```
+0: L4G_ROOT@0..120
+  0: (empty)
+  1: L4G_STATEMENT_LIST@0..120
+    0: L4G_CALL_STATEMENT@0..38
+      0: CALL_KW@0..5 "Call" [] [Whitespace(" ")]
+      1: L4G_DYNAMIC_CALL_TARGET@5..17
+        0: EQ@5..6 "=" [] []
+        1: L4G_FIELD_REFERENCE@6..17
+          0: L4G_CLASS_REFERENCE@6..9
+            0: L_BRACK@6..7 "[" [] []
+            1: (empty)
+            2: L4G_ALIAS_REFERENCE@7..8
+              0: IDENT@7..8 "L" [] []
+            3: R_BRACK@8..9 "]" [] []
+          1: L4G_LITERAL_NAME@9..17
+            0: IDENT@9..17 "SUBNAME" [] [Whitespace(" ")]
+      2: (empty)
+      3: L4G_CALL_WITH_CLAUSE@17..30
+        0: WITH_KW@17..22 "With" [] [Whitespace(" ")]
+        1: L4G_EXPRESSION_LIST@22..30
+          0: L4G_PARENTHESIZED_EXPRESSION@22..30
+            0: L_PAREN@22..23 "(" [] []
+            1: L4G_NAME_REFERENCE@23..28
+              0: IDENT@23..28 "VALUE" [] []
+            2: R_PAREN@28..30 ")" [] [Whitespace(" ")]
+      4: L4G_FROM_CLAUSE@30..38
+        0: FROM_KW@30..35 "From" [] [Whitespace(" ")]
+        1: (empty)
+        2: L4G_NAME_REFERENCE@35..38
+          0: IDENT@35..38 "LIB" [] []
+    1: L4G_STATEMENT_SEPARATOR@38..39
+      0: EOL@38..39 "\n" [] []
+    2: L4G_CALL_STATEMENT@39..71
+      0: CALL_KW@39..44 "Call" [] [Whitespace(" ")]
+      1: L4G_DYNAMIC_CALL_TARGET@44..50
+        0: EQ@44..45 "=" [] []
+        1: L4G_NAME_REFERENCE@45..50
+          0: IDENT@45..50 "NAME" [] [Whitespace(" ")]
+      2: (empty)
+      3: L4G_CALL_WITH_CLAUSE@50..60
+        0: WITH_KW@50..55 "With" [] [Whitespace(" ")]
+        1: L4G_EXPRESSION_LIST@55..60
+          0: L4G_NAME_REFERENCE@55..56
+            0: IDENT@55..56 "A" [] []
+          1: COMMA@56..58 "," [] [Whitespace(" ")]
+          2: L4G_NAME_REFERENCE@58..60
+            0: IDENT@58..60 "B" [] [Whitespace(" ")]
+      4: L4G_FROM_CLAUSE@60..71
+        0: FROM_KW@60..65 "From" [] [Whitespace(" ")]
+        1: EQ@65..66 "=" [] []
+        2: L4G_NAME_REFERENCE@66..71
+          0: IDENT@66..71 "OTHER" [] []
+    3: L4G_STATEMENT_SEPARATOR@71..72
+      0: EOL@71..72 "\n" [] []
+    4: L4G_CALL_STATEMENT@72..94
+      0: CALL_KW@72..77 "Call" [] [Whitespace(" ")]
+      1: L4G_NAME_REFERENCE@77..81
+        0: IDENT@77..81 "SUB" [] [Whitespace(" ")]
+      2: (empty)
+      3: L4G_CALL_WITH_CLAUSE@81..86
+        0: WITH_KW@81..86 "With" [] [Whitespace(" ")]
+        1: L4G_EXPRESSION_LIST@86..86
+      4: L4G_FROM_CLAUSE@86..94
+        0: FROM_KW@86..91 "From" [] [Whitespace(" ")]
+        1: (empty)
+        2: L4G_NAME_REFERENCE@91..94
+          0: IDENT@91..94 "LIB" [] []
+    5: L4G_STATEMENT_SEPARATOR@94..95
+      0: EOL@94..95 "\n" [] []
+    6: L4G_CALL_STATEMENT@95..119
+      0: CALL_KW@95..100 "Call" [] [Whitespace(" ")]
+      1: L4G_NAME_REFERENCE@100..104
+        0: IDENT@100..104 "SUB" [] [Whitespace(" ")]
+      2: (empty)
+      3: L4G_CALL_WITH_CLAUSE@104..111
+        0: WITH_KW@104..109 "With" [] [Whitespace(" ")]
+        1: L4G_EXPRESSION_LIST@109..111
+          0: L4G_NAME_REFERENCE@109..111
+            0: IDENT@109..111 "A" [] [Whitespace(" ")]
+      4: L4G_FROM_CLAUSE@111..119
+        0: FROM_KW@111..116 "From" [] [Whitespace(" ")]
+        1: (empty)
+        2: L4G_NAME_REFERENCE@116..119
+          0: IDENT@116..119 "LIB" [] []
+    7: L4G_STATEMENT_SEPARATOR@119..120
+      0: EOL@119..120 "\n" [] []
+  2: EOF@120..120 "" [] []
+
+```

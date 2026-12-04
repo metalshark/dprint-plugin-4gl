@@ -1,0 +1,98 @@
+---
+source: crates/biome_l4g_parser/tests/spec_test/mod.rs
+expression: snapshot
+---
+## Input
+```src
+Local Inpbox "Title" From SCRIPT At A_POS With A_PREV Mask [MSK]
+& As [MSK]
+Titled [MSK] TIT
+Titled [F:MSK] "Fixed" + TIT
+Return
+
+```
+
+## CST
+
+```
+0: L4G_ROOT@0..129
+  0: (empty)
+  1: L4G_STATEMENT_LIST@0..129
+    0: L4G_CONTROL_DECLARATION_STATEMENT@0..75
+      0: (empty)
+      1: LOCAL_KW@0..6 "Local" [] [Whitespace(" ")]
+      2: L4G_LITERAL_NAME@6..13
+        0: IDENT@6..13 "Inpbox" [] [Whitespace(" ")]
+      3: L4G_STRING_LITERAL_EXPRESSION@13..21
+        0: L4G_STRING_LITERAL@13..21 "\"Title\"" [] [Whitespace(" ")]
+      4: L4G_CONTROL_CLAUSE_LIST@21..75
+        0: L4G_FROM_CLAUSE@21..33
+          0: FROM_KW@21..26 "From" [] [Whitespace(" ")]
+          1: (empty)
+          2: L4G_NAME_REFERENCE@26..33
+            0: IDENT@26..33 "SCRIPT" [] [Whitespace(" ")]
+        1: L4G_CONTROL_WORD_CLAUSE@33..42
+          0: L4G_LITERAL_NAME@33..36
+            0: IDENT@33..36 "At" [] [Whitespace(" ")]
+          1: L4G_NAME_REFERENCE@36..42
+            0: IDENT@36..42 "A_POS" [] [Whitespace(" ")]
+        2: L4G_CONTROL_WITH_CLAUSE@42..54
+          0: WITH_KW@42..47 "With" [] [Whitespace(" ")]
+          1: L4G_NAME_REFERENCE@47..54
+            0: IDENT@47..54 "A_PREV" [] [Whitespace(" ")]
+        3: L4G_CONTROL_MASK_CLAUSE@54..64
+          0: MASK_KW@54..59 "Mask" [] [Whitespace(" ")]
+          1: L4G_ALIAS_BINDING@59..64
+            0: L_BRACK@59..60 "[" [] []
+            1: (empty)
+            2: L4G_NAME_BINDING@60..63
+              0: IDENT@60..63 "MSK" [] []
+            3: R_BRACK@63..64 "]" [] []
+        4: L4G_AS_ALIAS_CLAUSE@64..75
+          0: AS_KW@64..70 "As" [Newline("\n"), Whitespace("&"), Whitespace(" ")] [Whitespace(" ")]
+          1: L4G_ALIAS_BINDING@70..75
+            0: L_BRACK@70..71 "[" [] []
+            1: (empty)
+            2: L4G_NAME_BINDING@71..74
+              0: IDENT@71..74 "MSK" [] []
+            3: R_BRACK@74..75 "]" [] []
+    1: L4G_STATEMENT_SEPARATOR@75..76
+      0: EOL@75..76 "\n" [] []
+    2: L4G_TITLED_STATEMENT@76..92
+      0: TITLED_KW@76..83 "Titled" [] [Whitespace(" ")]
+      1: L4G_ALIAS_BINDING@83..89
+        0: L_BRACK@83..84 "[" [] []
+        1: (empty)
+        2: L4G_NAME_BINDING@84..87
+          0: IDENT@84..87 "MSK" [] []
+        3: R_BRACK@87..89 "]" [] [Whitespace(" ")]
+      2: L4G_NAME_REFERENCE@89..92
+        0: IDENT@89..92 "TIT" [] []
+    3: L4G_STATEMENT_SEPARATOR@92..93
+      0: EOL@92..93 "\n" [] []
+    4: L4G_TITLED_STATEMENT@93..121
+      0: TITLED_KW@93..100 "Titled" [] [Whitespace(" ")]
+      1: L4G_ALIAS_BINDING@100..108
+        0: L_BRACK@100..101 "[" [] []
+        1: L4G_CLASS_PREFIX@101..103
+          0: IDENT@101..102 "F" [] []
+          1: COLON@102..103 ":" [] []
+        2: L4G_NAME_BINDING@103..106
+          0: IDENT@103..106 "MSK" [] []
+        3: R_BRACK@106..108 "]" [] [Whitespace(" ")]
+      2: L4G_BINARY_EXPRESSION@108..121
+        0: L4G_STRING_LITERAL_EXPRESSION@108..116
+          0: L4G_STRING_LITERAL@108..116 "\"Fixed\"" [] [Whitespace(" ")]
+        1: PLUS@116..118 "+" [] [Whitespace(" ")]
+        2: L4G_NAME_REFERENCE@118..121
+          0: IDENT@118..121 "TIT" [] []
+    5: L4G_STATEMENT_SEPARATOR@121..122
+      0: EOL@121..122 "\n" [] []
+    6: L4G_RETURN_STATEMENT@122..128
+      0: RETURN_KW@122..128 "Return" [] []
+      1: (empty)
+    7: L4G_STATEMENT_SEPARATOR@128..129
+      0: EOL@128..129 "\n" [] []
+  2: EOF@129..129 "" [] []
+
+```

@@ -1,0 +1,82 @@
+---
+source: crates/biome_l4g_parser/tests/spec_test/mod.rs
+expression: snapshot
+---
+## Input
+```src
+IF a = 1
+  a = 2
+ELSIF a = 2
+  a = 3
+else
+  a = 4
+ENDIF
+
+```
+
+## CST
+
+```
+0: L4G_ROOT@0..56
+  0: (empty)
+  1: L4G_STATEMENT_LIST@0..56
+    0: L4G_IF_STATEMENT@0..55
+      0: IF_KW@0..3 "IF" [] [Whitespace(" ")]
+      1: L4G_BINARY_EXPRESSION@3..8
+        0: L4G_NAME_REFERENCE@3..5
+          0: IDENT@3..5 "a" [] [Whitespace(" ")]
+        1: EQ@5..7 "=" [] [Whitespace(" ")]
+        2: L4G_NUMBER_LITERAL_EXPRESSION@7..8
+          0: L4G_NUMBER_LITERAL@7..8 "1" [] []
+      2: (empty)
+      3: L4G_STATEMENT_LIST@8..17
+        0: L4G_STATEMENT_SEPARATOR@8..9
+          0: EOL@8..9 "\n" [] []
+        1: L4G_ASSIGNMENT_STATEMENT@9..16
+          0: L4G_NAME_REFERENCE@9..13
+            0: IDENT@9..13 "a" [Whitespace("  ")] [Whitespace(" ")]
+          1: EQ@13..15 "=" [] [Whitespace(" ")]
+          2: L4G_NUMBER_LITERAL_EXPRESSION@15..16
+            0: L4G_NUMBER_LITERAL@15..16 "2" [] []
+        2: L4G_STATEMENT_SEPARATOR@16..17
+          0: EOL@16..17 "\n" [] []
+      4: L4G_ELSIF_CLAUSE_LIST@17..37
+        0: L4G_ELSIF_CLAUSE@17..37
+          0: ELSIF_KW@17..23 "ELSIF" [] [Whitespace(" ")]
+          1: L4G_BINARY_EXPRESSION@23..28
+            0: L4G_NAME_REFERENCE@23..25
+              0: IDENT@23..25 "a" [] [Whitespace(" ")]
+            1: EQ@25..27 "=" [] [Whitespace(" ")]
+            2: L4G_NUMBER_LITERAL_EXPRESSION@27..28
+              0: L4G_NUMBER_LITERAL@27..28 "2" [] []
+          2: (empty)
+          3: L4G_STATEMENT_LIST@28..37
+            0: L4G_STATEMENT_SEPARATOR@28..29
+              0: EOL@28..29 "\n" [] []
+            1: L4G_ASSIGNMENT_STATEMENT@29..36
+              0: L4G_NAME_REFERENCE@29..33
+                0: IDENT@29..33 "a" [Whitespace("  ")] [Whitespace(" ")]
+              1: EQ@33..35 "=" [] [Whitespace(" ")]
+              2: L4G_NUMBER_LITERAL_EXPRESSION@35..36
+                0: L4G_NUMBER_LITERAL@35..36 "3" [] []
+            2: L4G_STATEMENT_SEPARATOR@36..37
+              0: EOL@36..37 "\n" [] []
+      5: L4G_ELSE_CLAUSE@37..50
+        0: ELSE_KW@37..41 "else" [] []
+        1: L4G_STATEMENT_LIST@41..50
+          0: L4G_STATEMENT_SEPARATOR@41..42
+            0: EOL@41..42 "\n" [] []
+          1: L4G_ASSIGNMENT_STATEMENT@42..49
+            0: L4G_NAME_REFERENCE@42..46
+              0: IDENT@42..46 "a" [Whitespace("  ")] [Whitespace(" ")]
+            1: EQ@46..48 "=" [] [Whitespace(" ")]
+            2: L4G_NUMBER_LITERAL_EXPRESSION@48..49
+              0: L4G_NUMBER_LITERAL@48..49 "4" [] []
+          2: L4G_STATEMENT_SEPARATOR@49..50
+            0: EOL@49..50 "\n" [] []
+      6: ENDIF_KW@50..55 "ENDIF" [] []
+    1: L4G_STATEMENT_SEPARATOR@55..56
+      0: EOL@55..56 "\n" [] []
+  2: EOF@56..56 "" [] []
+
+```

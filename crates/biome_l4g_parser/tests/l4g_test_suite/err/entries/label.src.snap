@@ -1,0 +1,36 @@
+---
+source: crates/biome_l4g_parser/tests/spec_test/mod.rs
+expression: snapshot
+---
+## Input
+```src
+$
+
+```
+
+## CST
+
+```
+0: L4G_ROOT@0..2
+  0: (empty)
+  1: L4G_STATEMENT_LIST@0..2
+    0: L4G_BOGUS_STATEMENT@0..1
+      0: ERROR_TOKEN@0..1 "$" [] []
+    1: L4G_STATEMENT_SEPARATOR@1..2
+      0: EOL@1..2 "\n" [] []
+  2: EOF@2..2 "" [] []
+
+```
+
+## Diagnostics
+
+```
+label.src:1:1 parse ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+  × A label is `$` followed by a name.
+  
+  > 1 │ $
+      │ ^
+    2 │ 
+  
+```

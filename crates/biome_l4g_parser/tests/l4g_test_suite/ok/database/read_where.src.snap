@@ -1,0 +1,56 @@
+---
+source: crates/biome_l4g_parser/tests/spec_test/mod.rs
+expression: snapshot
+---
+## Input
+```src
+Read [BPC]BPC0 = A Where [F:BPC]BPCSTA = 1
+
+```
+
+## CST
+
+```
+0: L4G_ROOT@0..43
+  0: (empty)
+  1: L4G_STATEMENT_LIST@0..43
+    0: L4G_DATABASE_STATEMENT@0..42
+      0: READ_KW@0..5 "Read" [] [Whitespace(" ")]
+      1: L4G_EXPRESSION_LIST@5..19
+        0: L4G_BINARY_EXPRESSION@5..19
+          0: L4G_FIELD_REFERENCE@5..15
+            0: L4G_CLASS_REFERENCE@5..10
+              0: L_BRACK@5..6 "[" [] []
+              1: (empty)
+              2: L4G_ALIAS_REFERENCE@6..9
+                0: IDENT@6..9 "BPC" [] []
+              3: R_BRACK@9..10 "]" [] []
+            1: L4G_LITERAL_NAME@10..15
+              0: IDENT@10..15 "BPC0" [] [Whitespace(" ")]
+          1: EQ@15..17 "=" [] [Whitespace(" ")]
+          2: L4G_NAME_REFERENCE@17..19
+            0: IDENT@17..19 "A" [] [Whitespace(" ")]
+      2: (empty)
+      3: L4G_CLAUSE_LIST@19..42
+        0: L4G_WHERE_CLAUSE@19..42
+          0: WHERE_KW@19..25 "Where" [] [Whitespace(" ")]
+          1: L4G_BINARY_EXPRESSION@25..42
+            0: L4G_FIELD_REFERENCE@25..39
+              0: L4G_CLASS_REFERENCE@25..32
+                0: L_BRACK@25..26 "[" [] []
+                1: L4G_CLASS_PREFIX@26..28
+                  0: IDENT@26..27 "F" [] []
+                  1: COLON@27..28 ":" [] []
+                2: L4G_ALIAS_REFERENCE@28..31
+                  0: IDENT@28..31 "BPC" [] []
+                3: R_BRACK@31..32 "]" [] []
+              1: L4G_LITERAL_NAME@32..39
+                0: IDENT@32..39 "BPCSTA" [] [Whitespace(" ")]
+            1: EQ@39..41 "=" [] [Whitespace(" ")]
+            2: L4G_NUMBER_LITERAL_EXPRESSION@41..42
+              0: L4G_NUMBER_LITERAL@41..42 "1" [] []
+    1: L4G_STATEMENT_SEPARATOR@42..43
+      0: EOL@42..43 "\n" [] []
+  2: EOF@43..43 "" [] []
+
+```

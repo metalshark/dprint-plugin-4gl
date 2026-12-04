@@ -1,0 +1,33 @@
+---
+source: crates/biome_l4g_parser/tests/spec_test/mod.rs
+expression: snapshot
+---
+## Input
+```src
+Read [ABC] First
+
+```
+
+## CST
+
+```
+0: L4G_ROOT@0..17
+  0: (empty)
+  1: L4G_STATEMENT_LIST@0..17
+    0: L4G_DATABASE_STATEMENT@0..16
+      0: READ_KW@0..5 "Read" [] [Whitespace(" ")]
+      1: L4G_EXPRESSION_LIST@5..11
+        0: L4G_CLASS_REFERENCE@5..11
+          0: L_BRACK@5..6 "[" [] []
+          1: (empty)
+          2: L4G_ALIAS_REFERENCE@6..9
+            0: IDENT@6..9 "ABC" [] []
+          3: R_BRACK@9..11 "]" [] [Whitespace(" ")]
+      2: L4G_READ_MODE@11..16
+        0: FIRST_KW@11..16 "First" [] []
+      3: L4G_CLAUSE_LIST@16..16
+    1: L4G_STATEMENT_SEPARATOR@16..17
+      0: EOL@16..17 "\n" [] []
+  2: EOF@17..17 "" [] []
+
+```

@@ -1,0 +1,31 @@
+---
+source: crates/biome_l4g_parser/tests/spec_test/mod.rs
+expression: snapshot
+---
+## Input
+```src
+Rdseq A Using 1
+
+```
+
+## CST
+
+```
+0: L4G_ROOT@0..16
+  0: (empty)
+  1: L4G_STATEMENT_LIST@0..16
+    0: L4G_COMMAND_STATEMENT@0..15
+      0: IDENT@0..6 "Rdseq" [] [Whitespace(" ")]
+      1: L4G_COMMAND_ARGUMENT_LIST@6..15
+        0: L4G_NAME_REFERENCE@6..8
+          0: IDENT@6..8 "A" [] [Whitespace(" ")]
+        1: L4G_COMMAND_CLAUSE@8..15
+          0: USING_KW@8..14 "Using" [] [Whitespace(" ")]
+          1: L4G_EXPRESSION_LIST@14..15
+            0: L4G_NUMBER_LITERAL_EXPRESSION@14..15
+              0: L4G_NUMBER_LITERAL@14..15 "1" [] []
+    1: L4G_STATEMENT_SEPARATOR@15..16
+      0: EOL@15..16 "\n" [] []
+  2: EOF@16..16 "" [] []
+
+```

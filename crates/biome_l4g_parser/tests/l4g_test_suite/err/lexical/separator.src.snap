@@ -1,0 +1,48 @@
+---
+source: crates/biome_l4g_parser/tests/spec_test/mod.rs
+expression: snapshot
+---
+## Input
+```src
+Foo Bar : A = 2
+
+```
+
+## CST
+
+```
+0: L4G_ROOT@0..16
+  0: (empty)
+  1: L4G_STATEMENT_LIST@0..16
+    0: L4G_BOGUS_STATEMENT@0..8
+      0: L4G_NAME_REFERENCE@0..4
+        0: IDENT@0..4 "Foo" [] [Whitespace(" ")]
+      1: IDENT@4..8 "Bar" [] [Whitespace(" ")]
+    1: L4G_STATEMENT_SEPARATOR@8..10
+      0: COLON@8..10 ":" [] [Whitespace(" ")]
+    2: L4G_ASSIGNMENT_STATEMENT@10..15
+      0: L4G_NAME_REFERENCE@10..12
+        0: IDENT@10..12 "A" [] [Whitespace(" ")]
+      1: EQ@12..14 "=" [] [Whitespace(" ")]
+      2: L4G_NUMBER_LITERAL_EXPRESSION@14..15
+        0: L4G_NUMBER_LITERAL@14..15 "2" [] []
+    3: L4G_STATEMENT_SEPARATOR@15..16
+      0: EOL@15..16 "\n" [] []
+  2: EOF@16..16 "" [] []
+
+```
+
+## Diagnostics
+
+```
+separator.src:1:5 parse ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+  × Unknown statement.
+  
+  > 1 │ Foo Bar : A = 2
+      │     ^^^
+    2 │ 
+  
+  i A statement is an assignment, a label, a block, a database statement or a known instruction.
+  
+```

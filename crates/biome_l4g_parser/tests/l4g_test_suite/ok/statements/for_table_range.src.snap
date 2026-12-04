@@ -1,0 +1,70 @@
+---
+source: crates/biome_l4g_parser/tests/spec_test/mod.rs
+expression: snapshot
+---
+## Input
+```src
+For [ITM]ITMREF = "A" To "Z" Order By ITMREF
+  N = N + 1
+Next
+
+```
+
+## CST
+
+```
+0: L4G_ROOT@0..62
+  0: (empty)
+  1: L4G_STATEMENT_LIST@0..62
+    0: L4G_FOR_STATEMENT@0..61
+      0: FOR_KW@0..4 "For" [] [Whitespace(" ")]
+      1: L4G_FOR_KEY_HEADER@4..44
+        0: L4G_BINARY_EXPRESSION@4..22
+          0: L4G_FIELD_REFERENCE@4..16
+            0: L4G_CLASS_REFERENCE@4..9
+              0: L_BRACK@4..5 "[" [] []
+              1: (empty)
+              2: L4G_ALIAS_REFERENCE@5..8
+                0: IDENT@5..8 "ITM" [] []
+              3: R_BRACK@8..9 "]" [] []
+            1: L4G_LITERAL_NAME@9..16
+              0: IDENT@9..16 "ITMREF" [] [Whitespace(" ")]
+          1: EQ@16..18 "=" [] [Whitespace(" ")]
+          2: L4G_STRING_LITERAL_EXPRESSION@18..22
+            0: L4G_STRING_LITERAL@18..22 "\"A\"" [] [Whitespace(" ")]
+        1: (empty)
+        2: L4G_CLAUSE_LIST@22..44
+          0: L4G_TO_CLAUSE@22..29
+            0: TO_KW@22..25 "To" [] [Whitespace(" ")]
+            1: L4G_STRING_LITERAL_EXPRESSION@25..29
+              0: L4G_STRING_LITERAL@25..29 "\"Z\"" [] [Whitespace(" ")]
+          1: L4G_ORDER_BY_CLAUSE@29..44
+            0: ORDER_KW@29..35 "Order" [] [Whitespace(" ")]
+            1: BY_KW@35..38 "By" [] [Whitespace(" ")]
+            2: L4G_EXPRESSION_LIST@38..44
+              0: L4G_NAME_REFERENCE@38..44
+                0: IDENT@38..44 "ITMREF" [] []
+            3: (empty)
+      2: L4G_STATEMENT_LIST@44..57
+        0: L4G_STATEMENT_SEPARATOR@44..45
+          0: EOL@44..45 "\n" [] []
+        1: L4G_ASSIGNMENT_STATEMENT@45..56
+          0: L4G_NAME_REFERENCE@45..49
+            0: IDENT@45..49 "N" [Whitespace("  ")] [Whitespace(" ")]
+          1: EQ@49..51 "=" [] [Whitespace(" ")]
+          2: L4G_BINARY_EXPRESSION@51..56
+            0: L4G_NAME_REFERENCE@51..53
+              0: IDENT@51..53 "N" [] [Whitespace(" ")]
+            1: PLUS@53..55 "+" [] [Whitespace(" ")]
+            2: L4G_NUMBER_LITERAL_EXPRESSION@55..56
+              0: L4G_NUMBER_LITERAL@55..56 "1" [] []
+        2: L4G_STATEMENT_SEPARATOR@56..57
+          0: EOL@56..57 "\n" [] []
+      3: L4G_NEXT_CLAUSE@57..61
+        0: NEXT_KW@57..61 "Next" [] []
+        1: (empty)
+    1: L4G_STATEMENT_SEPARATOR@61..62
+      0: EOL@61..62 "\n" [] []
+  2: EOF@62..62 "" [] []
+
+```

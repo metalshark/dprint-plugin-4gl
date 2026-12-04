@@ -1,0 +1,2 @@
+RES = mess([F:ABC] FIELD, 1, 1)
+If ( [F:ABC] FIELD = 0 ) : Endif

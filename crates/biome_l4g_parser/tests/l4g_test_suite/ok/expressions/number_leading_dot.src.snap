@@ -1,0 +1,70 @@
+---
+source: crates/biome_l4g_parser/tests/spec_test/mod.rs
+expression: snapshot
+---
+## Input
+```src
+X = Y*.25
+Z = (.5 + A) - .75
+W = fmt(A, .5)
+
+```
+
+## CST
+
+```
+0: L4G_ROOT@0..44
+  0: (empty)
+  1: L4G_STATEMENT_LIST@0..44
+    0: L4G_ASSIGNMENT_STATEMENT@0..9
+      0: L4G_NAME_REFERENCE@0..2
+        0: IDENT@0..2 "X" [] [Whitespace(" ")]
+      1: EQ@2..4 "=" [] [Whitespace(" ")]
+      2: L4G_BINARY_EXPRESSION@4..9
+        0: L4G_NAME_REFERENCE@4..5
+          0: IDENT@4..5 "Y" [] []
+        1: STAR@5..6 "*" [] []
+        2: L4G_NUMBER_LITERAL_EXPRESSION@6..9
+          0: L4G_NUMBER_LITERAL@6..9 ".25" [] []
+    1: L4G_STATEMENT_SEPARATOR@9..10
+      0: EOL@9..10 "\n" [] []
+    2: L4G_ASSIGNMENT_STATEMENT@10..28
+      0: L4G_NAME_REFERENCE@10..12
+        0: IDENT@10..12 "Z" [] [Whitespace(" ")]
+      1: EQ@12..14 "=" [] [Whitespace(" ")]
+      2: L4G_BINARY_EXPRESSION@14..28
+        0: L4G_PARENTHESIZED_EXPRESSION@14..23
+          0: L_PAREN@14..15 "(" [] []
+          1: L4G_BINARY_EXPRESSION@15..21
+            0: L4G_NUMBER_LITERAL_EXPRESSION@15..18
+              0: L4G_NUMBER_LITERAL@15..18 ".5" [] [Whitespace(" ")]
+            1: PLUS@18..20 "+" [] [Whitespace(" ")]
+            2: L4G_NAME_REFERENCE@20..21
+              0: IDENT@20..21 "A" [] []
+          2: R_PAREN@21..23 ")" [] [Whitespace(" ")]
+        1: MINUS@23..25 "-" [] [Whitespace(" ")]
+        2: L4G_NUMBER_LITERAL_EXPRESSION@25..28
+          0: L4G_NUMBER_LITERAL@25..28 ".75" [] []
+    3: L4G_STATEMENT_SEPARATOR@28..29
+      0: EOL@28..29 "\n" [] []
+    4: L4G_ASSIGNMENT_STATEMENT@29..43
+      0: L4G_NAME_REFERENCE@29..31
+        0: IDENT@29..31 "W" [] [Whitespace(" ")]
+      1: EQ@31..33 "=" [] [Whitespace(" ")]
+      2: L4G_CALL_EXPRESSION@33..43
+        0: L4G_NAME_REFERENCE@33..36
+          0: IDENT@33..36 "fmt" [] []
+        1: L4G_ARGUMENTS@36..43
+          0: L_PAREN@36..37 "(" [] []
+          1: L4G_EXPRESSION_LIST@37..42
+            0: L4G_NAME_REFERENCE@37..38
+              0: IDENT@37..38 "A" [] []
+            1: COMMA@38..40 "," [] [Whitespace(" ")]
+            2: L4G_NUMBER_LITERAL_EXPRESSION@40..42
+              0: L4G_NUMBER_LITERAL@40..42 ".5" [] []
+          2: R_PAREN@42..43 ")" [] []
+    5: L4G_STATEMENT_SEPARATOR@43..44
+      0: EOL@43..44 "\n" [] []
+  2: EOF@44..44 "" [] []
+
+```

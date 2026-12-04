@@ -1,0 +1,53 @@
+---
+source: crates/biome_l4g_parser/tests/spec_test/mod.rs
+expression: snapshot
+---
+## Input
+```src
+Case A
+Default
+Endcase
+
+```
+
+## CST
+
+```
+0: L4G_ROOT@0..23
+  0: (empty)
+  1: L4G_STATEMENT_LIST@0..23
+    0: L4G_CASE_STATEMENT@0..22
+      0: CASE_KW@0..5 "Case" [] [Whitespace(" ")]
+      1: L4G_NAME_REFERENCE@5..6
+        0: IDENT@5..6 "A" [] []
+      2: L4G_STATEMENT_LIST@6..7
+        0: L4G_STATEMENT_SEPARATOR@6..7
+          0: EOL@6..7 "\n" [] []
+      3: L4G_CASE_CLAUSE_LIST@7..15
+        0: L4G_WHEN_DEFAULT_CLAUSE@7..15
+          0: (empty)
+          1: DEFAULT_KW@7..14 "Default" [] []
+          2: L4G_STATEMENT_LIST@14..15
+            0: L4G_STATEMENT_SEPARATOR@14..15
+              0: EOL@14..15 "\n" [] []
+      4: ENDCASE_KW@15..22 "Endcase" [] []
+    1: L4G_STATEMENT_SEPARATOR@22..23
+      0: EOL@22..23 "\n" [] []
+  2: EOF@23..23 "" [] []
+
+```
+
+## Diagnostics
+
+```
+case_bare_default.src:2:1 parse ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+  × A default clause is `When Default`.
+  
+    1 │ Case A
+  > 2 │ Default
+      │ ^^^^^^^
+    3 │ Endcase
+    4 │ 
+  
+```

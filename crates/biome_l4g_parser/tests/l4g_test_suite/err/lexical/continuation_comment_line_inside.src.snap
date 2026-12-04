@@ -1,0 +1,61 @@
+---
+source: crates/biome_l4g_parser/tests/spec_test/mod.rs
+expression: snapshot
+---
+## Input
+```src
+A = 1 + &
+# note
+    2
+
+```
+
+## CST
+
+```
+0: L4G_ROOT@0..23
+  0: (empty)
+  1: L4G_STATEMENT_LIST@0..23
+    0: L4G_ASSIGNMENT_STATEMENT@0..9
+      0: L4G_NAME_REFERENCE@0..2
+        0: IDENT@0..2 "A" [] [Whitespace(" ")]
+      1: EQ@2..4 "=" [] [Whitespace(" ")]
+      2: L4G_BINARY_EXPRESSION@4..9
+        0: L4G_NUMBER_LITERAL_EXPRESSION@4..6
+          0: L4G_NUMBER_LITERAL@4..6 "1" [] [Whitespace(" ")]
+        1: PLUS@6..9 "+" [] [Whitespace(" "), Whitespace("&")]
+        2: (empty)
+    1: L4G_STATEMENT_SEPARATOR@9..17
+      0: EOL@9..17 "\n" [Newline("\n"), Comments("# note")] []
+    2: L4G_BOGUS_STATEMENT@17..22
+      0: L4G_NUMBER_LITERAL@17..22 "2" [Whitespace("    ")] []
+    3: L4G_STATEMENT_SEPARATOR@22..23
+      0: EOL@22..23 "\n" [] []
+  2: EOF@23..23 "" [] []
+
+```
+
+## Diagnostics
+
+```
+continuation_comment_line_inside.src:2:7 parse ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+  × Expected an expression, found the end of the line.
+  
+    1 │ A = 1 + &
+  > 2 │ # note
+      │       
+    3 │     2
+    4 │ 
+  
+continuation_comment_line_inside.src:3:5 parse ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+  × Expected a statement, found `2`.
+  
+    1 │ A = 1 + &
+    2 │ # note
+  > 3 │     2
+      │     ^
+    4 │ 
+  
+```

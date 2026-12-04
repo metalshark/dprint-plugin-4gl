@@ -1,0 +1,60 @@
+---
+source: crates/biome_l4g_parser/tests/spec_test/mod.rs
+expression: snapshot
+---
+## Input
+```src
+Global Onkey 179 Titled "TITLE" Gosub LABEL
+Local Onkey 180 Titled "TITLE" Call SUB(1) From SCRIPT
+
+```
+
+## CST
+
+```
+0: L4G_ROOT@0..99
+  0: (empty)
+  1: L4G_STATEMENT_LIST@0..99
+    0: L4G_ON_EVENT_GOSUB_STATEMENT@0..43
+      0: GLOBAL_KW@0..7 "Global" [] [Whitespace(" ")]
+      1: IDENT@7..13 "Onkey" [] [Whitespace(" ")]
+      2: L4G_NUMBER_LITERAL_EXPRESSION@13..17
+        0: L4G_NUMBER_LITERAL@13..17 "179" [] [Whitespace(" ")]
+      3: L4G_HANDLER_TITLE@17..32
+        0: TITLED_KW@17..24 "Titled" [] [Whitespace(" ")]
+        1: L4G_STRING_LITERAL_EXPRESSION@24..32
+          0: L4G_STRING_LITERAL@24..32 "\"TITLE\"" [] [Whitespace(" ")]
+      4: GOSUB_KW@32..38 "Gosub" [] [Whitespace(" ")]
+      5: L4G_LABEL_REFERENCE@38..43
+        0: IDENT@38..43 "LABEL" [] []
+      6: (empty)
+    1: L4G_STATEMENT_SEPARATOR@43..44
+      0: EOL@43..44 "\n" [] []
+    2: L4G_ON_EVENT_CALL_STATEMENT@44..98
+      0: LOCAL_KW@44..50 "Local" [] [Whitespace(" ")]
+      1: IDENT@50..56 "Onkey" [] [Whitespace(" ")]
+      2: L4G_NUMBER_LITERAL_EXPRESSION@56..60
+        0: L4G_NUMBER_LITERAL@56..60 "180" [] [Whitespace(" ")]
+      3: L4G_HANDLER_TITLE@60..75
+        0: TITLED_KW@60..67 "Titled" [] [Whitespace(" ")]
+        1: L4G_STRING_LITERAL_EXPRESSION@67..75
+          0: L4G_STRING_LITERAL@67..75 "\"TITLE\"" [] [Whitespace(" ")]
+      4: CALL_KW@75..80 "Call" [] [Whitespace(" ")]
+      5: L4G_NAME_REFERENCE@80..83
+        0: IDENT@80..83 "SUB" [] []
+      6: L4G_ARGUMENTS@83..87
+        0: L_PAREN@83..84 "(" [] []
+        1: L4G_EXPRESSION_LIST@84..85
+          0: L4G_NUMBER_LITERAL_EXPRESSION@84..85
+            0: L4G_NUMBER_LITERAL@84..85 "1" [] []
+        2: R_PAREN@85..87 ")" [] [Whitespace(" ")]
+      7: L4G_FROM_CLAUSE@87..98
+        0: FROM_KW@87..92 "From" [] [Whitespace(" ")]
+        1: (empty)
+        2: L4G_NAME_REFERENCE@92..98
+          0: IDENT@92..98 "SCRIPT" [] []
+    3: L4G_STATEMENT_SEPARATOR@98..99
+      0: EOL@98..99 "\n" [] []
+  2: EOF@99..99 "" [] []
+
+```

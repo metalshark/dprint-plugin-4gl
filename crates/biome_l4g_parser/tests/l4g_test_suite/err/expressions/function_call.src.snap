@@ -1,0 +1,50 @@
+---
+source: crates/biome_l4g_parser/tests/spec_test/mod.rs
+expression: snapshot
+---
+## Input
+```src
+D = Left$(A, 1
+
+```
+
+## CST
+
+```
+0: L4G_ROOT@0..15
+  0: (empty)
+  1: L4G_STATEMENT_LIST@0..15
+    0: L4G_ASSIGNMENT_STATEMENT@0..14
+      0: L4G_NAME_REFERENCE@0..2
+        0: IDENT@0..2 "D" [] [Whitespace(" ")]
+      1: EQ@2..4 "=" [] [Whitespace(" ")]
+      2: L4G_CALL_EXPRESSION@4..14
+        0: L4G_NAME_REFERENCE@4..9
+          0: IDENT@4..9 "Left$" [] []
+        1: L4G_ARGUMENTS@9..14
+          0: L_PAREN@9..10 "(" [] []
+          1: L4G_EXPRESSION_LIST@10..14
+            0: L4G_NAME_REFERENCE@10..11
+              0: IDENT@10..11 "A" [] []
+            1: COMMA@11..13 "," [] [Whitespace(" ")]
+            2: L4G_NUMBER_LITERAL_EXPRESSION@13..14
+              0: L4G_NUMBER_LITERAL@13..14 "1" [] []
+          2: (empty)
+    1: L4G_STATEMENT_SEPARATOR@14..15
+      0: EOL@14..15 "\n" [] []
+  2: EOF@15..15 "" [] []
+
+```
+
+## Diagnostics
+
+```
+function_call.src:1:15 parse ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+  × Expected `)`, found the end of the line.
+  
+  > 1 │ D = Left$(A, 1
+      │               
+    2 │ 
+  
+```

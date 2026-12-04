@@ -1,0 +1,1 @@
+OBJ = NewInstance C_CLASS(CTX, NullUuid, 1, this, "N") AllocGroup this

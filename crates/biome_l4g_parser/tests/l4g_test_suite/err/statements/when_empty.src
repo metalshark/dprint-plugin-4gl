@@ -1,0 +1,4 @@
+Case TYPE
+  When
+    A = 1
+Endcase

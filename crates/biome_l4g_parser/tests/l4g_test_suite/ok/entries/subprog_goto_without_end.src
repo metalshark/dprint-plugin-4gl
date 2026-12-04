@@ -1,0 +1,5 @@
+Subprog FIRST
+  Goto DONE
+Subprog SECOND
+  N = 1
+End

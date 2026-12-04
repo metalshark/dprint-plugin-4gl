@@ -1,0 +1,30 @@
+---
+source: crates/biome_l4g_parser/tests/spec_test/mod.rs
+expression: snapshot
+---
+## Input
+```src
+Goto LABEL From SCRIPT
+
+```
+
+## CST
+
+```
+0: L4G_ROOT@0..23
+  0: (empty)
+  1: L4G_STATEMENT_LIST@0..23
+    0: L4G_GOTO_STATEMENT@0..22
+      0: GOTO_KW@0..5 "Goto" [] [Whitespace(" ")]
+      1: L4G_LABEL_REFERENCE@5..11
+        0: IDENT@5..11 "LABEL" [] [Whitespace(" ")]
+      2: L4G_FROM_CLAUSE@11..22
+        0: FROM_KW@11..16 "From" [] [Whitespace(" ")]
+        1: (empty)
+        2: L4G_NAME_REFERENCE@16..22
+          0: IDENT@16..22 "SCRIPT" [] []
+    1: L4G_STATEMENT_SEPARATOR@22..23
+      0: EOL@22..23 "\n" [] []
+  2: EOF@23..23 "" [] []
+
+```

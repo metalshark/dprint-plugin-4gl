@@ -1,0 +1,104 @@
+---
+source: crates/biome_l4g_parser/tests/spec_test/mod.rs
+expression: snapshot
+---
+## Input
+```src
+For (Char A(10), Char B(10)) From "5" Sql WSQL(1..4) As [
+& ALIAS]
+  X = 1
+Next
+
+```
+
+## CST
+
+```
+0: L4G_ROOT@0..80
+  0: (empty)
+  1: L4G_STATEMENT_LIST@0..80
+    0: L4G_FOR_STATEMENT@0..79
+      0: FOR_KW@0..4 "For" [] [Whitespace(" ")]
+      1: L4G_FOR_SQL_HEADER@4..66
+        0: L4G_FOR_COLUMNS@4..29
+          0: L_PAREN@4..5 "(" [] []
+          1: L4G_FOR_COLUMN_LIST@5..27
+            0: L4G_FOR_COLUMN@5..15
+              0: L4G_TYPE@5..10
+                0: CHAR_KW@5..10 "Char" [] [Whitespace(" ")]
+              1: L4G_DECLARATOR@10..15
+                0: L4G_NAME_BINDING@10..11
+                  0: IDENT@10..11 "A" [] []
+                1: L4G_SIZE_CLAUSE@11..15
+                  0: L_PAREN@11..12 "(" [] []
+                  1: L4G_NUMBER_LITERAL_EXPRESSION@12..14
+                    0: L4G_NUMBER_LITERAL@12..14 "10" [] []
+                  2: R_PAREN@14..15 ")" [] []
+                2: L4G_DIMENSION_LIST@15..15
+                3: (empty)
+                4: (empty)
+            1: COMMA@15..17 "," [] [Whitespace(" ")]
+            2: L4G_FOR_COLUMN@17..27
+              0: L4G_TYPE@17..22
+                0: CHAR_KW@17..22 "Char" [] [Whitespace(" ")]
+              1: L4G_DECLARATOR@22..27
+                0: L4G_NAME_BINDING@22..23
+                  0: IDENT@22..23 "B" [] []
+                1: L4G_SIZE_CLAUSE@23..27
+                  0: L_PAREN@23..24 "(" [] []
+                  1: L4G_NUMBER_LITERAL_EXPRESSION@24..26
+                    0: L4G_NUMBER_LITERAL@24..26 "10" [] []
+                  2: R_PAREN@26..27 ")" [] []
+                2: L4G_DIMENSION_LIST@27..27
+                3: (empty)
+                4: (empty)
+          2: R_PAREN@27..29 ")" [] [Whitespace(" ")]
+        1: L4G_CLAUSE_LIST@29..66
+          0: L4G_FROM_CLAUSE@29..38
+            0: FROM_KW@29..34 "From" [] [Whitespace(" ")]
+            1: (empty)
+            2: L4G_STRING_LITERAL_EXPRESSION@34..38
+              0: L4G_STRING_LITERAL@34..38 "\"5\"" [] [Whitespace(" ")]
+          1: L4G_SQL_CLAUSE@38..53
+            0: SQL_KW@38..42 "Sql" [] [Whitespace(" ")]
+            1: L4G_CALL_EXPRESSION@42..53
+              0: L4G_NAME_REFERENCE@42..46
+                0: IDENT@42..46 "WSQL" [] []
+              1: L4G_ARGUMENTS@46..53
+                0: L_PAREN@46..47 "(" [] []
+                1: L4G_EXPRESSION_LIST@47..51
+                  0: L4G_RANGE_EXPRESSION@47..51
+                    0: L4G_NUMBER_LITERAL_EXPRESSION@47..48
+                      0: L4G_NUMBER_LITERAL@47..48 "1" [] []
+                    1: DOT2@48..50 ".." [] []
+                    2: L4G_NUMBER_LITERAL_EXPRESSION@50..51
+                      0: L4G_NUMBER_LITERAL@50..51 "4" [] []
+                2: R_PAREN@51..53 ")" [] [Whitespace(" ")]
+          2: L4G_AS_CLAUSE@53..66
+            0: AS_KW@53..56 "As" [] [Whitespace(" ")]
+            1: L4G_EXPRESSION_LIST@56..66
+              0: L4G_CLASS_REFERENCE@56..66
+                0: L_BRACK@56..57 "[" [] []
+                1: (empty)
+                2: L4G_ALIAS_REFERENCE@57..65
+                  0: IDENT@57..65 "ALIAS" [Newline("\n"), Whitespace("&"), Whitespace(" ")] []
+                3: R_BRACK@65..66 "]" [] []
+      2: L4G_STATEMENT_LIST@66..75
+        0: L4G_STATEMENT_SEPARATOR@66..67
+          0: EOL@66..67 "\n" [] []
+        1: L4G_ASSIGNMENT_STATEMENT@67..74
+          0: L4G_NAME_REFERENCE@67..71
+            0: IDENT@67..71 "X" [Whitespace("  ")] [Whitespace(" ")]
+          1: EQ@71..73 "=" [] [Whitespace(" ")]
+          2: L4G_NUMBER_LITERAL_EXPRESSION@73..74
+            0: L4G_NUMBER_LITERAL@73..74 "1" [] []
+        2: L4G_STATEMENT_SEPARATOR@74..75
+          0: EOL@74..75 "\n" [] []
+      3: L4G_NEXT_CLAUSE@75..79
+        0: NEXT_KW@75..79 "Next" [] []
+        1: (empty)
+    1: L4G_STATEMENT_SEPARATOR@79..80
+      0: EOL@79..80 "\n" [] []
+  2: EOF@80..80 "" [] []
+
+```

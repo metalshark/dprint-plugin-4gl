@@ -1,0 +1,97 @@
+---
+source: crates/biome_l4g_parser/tests/spec_test/mod.rs
+expression: snapshot
+---
+## Input
+```src
+Filter [F:TBLA] Order By Key IDXA = 
+Filter [F:TBLA] Order By Key IDXA = FLDA Asc;
+
+```
+
+## CST
+
+```
+0: L4G_ROOT@0..83
+  0: (empty)
+  1: L4G_STATEMENT_LIST@0..83
+    0: L4G_DATABASE_STATEMENT@0..36
+      0: FILTER_KW@0..7 "Filter" [] [Whitespace(" ")]
+      1: L4G_EXPRESSION_LIST@7..16
+        0: L4G_CLASS_REFERENCE@7..16
+          0: L_BRACK@7..8 "[" [] []
+          1: L4G_CLASS_PREFIX@8..10
+            0: IDENT@8..9 "F" [] []
+            1: COLON@9..10 ":" [] []
+          2: L4G_ALIAS_REFERENCE@10..14
+            0: IDENT@10..14 "TBLA" [] []
+          3: R_BRACK@14..16 "]" [] [Whitespace(" ")]
+      2: (empty)
+      3: L4G_CLAUSE_LIST@16..36
+        0: L4G_ORDER_BY_KEY_CLAUSE@16..36
+          0: ORDER_KW@16..22 "Order" [] [Whitespace(" ")]
+          1: BY_KW@22..25 "By" [] [Whitespace(" ")]
+          2: IDENT@25..29 "Key" [] [Whitespace(" ")]
+          3: IDENT@29..34 "IDXA" [] [Whitespace(" ")]
+          4: (empty)
+          5: EQ@34..36 "=" [] [Whitespace(" ")]
+          6: L4G_ORDER_KEY_PART_LIST@36..36
+          7: (empty)
+    1: L4G_STATEMENT_SEPARATOR@36..37
+      0: EOL@36..37 "\n" [] []
+    2: L4G_DATABASE_STATEMENT@37..82
+      0: FILTER_KW@37..44 "Filter" [] [Whitespace(" ")]
+      1: L4G_EXPRESSION_LIST@44..53
+        0: L4G_CLASS_REFERENCE@44..53
+          0: L_BRACK@44..45 "[" [] []
+          1: L4G_CLASS_PREFIX@45..47
+            0: IDENT@45..46 "F" [] []
+            1: COLON@46..47 ":" [] []
+          2: L4G_ALIAS_REFERENCE@47..51
+            0: IDENT@47..51 "TBLA" [] []
+          3: R_BRACK@51..53 "]" [] [Whitespace(" ")]
+      2: (empty)
+      3: L4G_CLAUSE_LIST@53..82
+        0: L4G_ORDER_BY_KEY_CLAUSE@53..82
+          0: ORDER_KW@53..59 "Order" [] [Whitespace(" ")]
+          1: BY_KW@59..62 "By" [] [Whitespace(" ")]
+          2: IDENT@62..66 "Key" [] [Whitespace(" ")]
+          3: IDENT@66..71 "IDXA" [] [Whitespace(" ")]
+          4: (empty)
+          5: EQ@71..73 "=" [] [Whitespace(" ")]
+          6: L4G_ORDER_KEY_PART_LIST@73..82
+            0: L4G_ORDER_KEY_PART@73..81
+              0: L4G_NAME_REFERENCE@73..78
+                0: IDENT@73..78 "FLDA" [] [Whitespace(" ")]
+              1: ASC_KW@78..81 "Asc" [] []
+            1: SEMICOLON@81..82 ";" [] []
+            2: (empty)
+          7: (empty)
+    3: L4G_STATEMENT_SEPARATOR@82..83
+      0: EOL@82..83 "\n" [] []
+  2: EOF@83..83 "" [] []
+
+```
+
+## Diagnostics
+
+```
+order_by_key_incomplete.src:1:37 parse ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+  × Expected an expression, found the end of the line.
+  
+  > 1 │ Filter [F:TBLA] Order By Key IDXA =·
+      │                                     
+    2 │ Filter [F:TBLA] Order By Key IDXA = FLDA Asc;
+    3 │ 
+  
+order_by_key_incomplete.src:2:46 parse ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+  × Expected an expression, found the end of the line.
+  
+    1 │ Filter [F:TBLA] Order By Key IDXA =·
+  > 2 │ Filter [F:TBLA] Order By Key IDXA = FLDA Asc;
+      │                                              
+    3 │ 
+  
+```

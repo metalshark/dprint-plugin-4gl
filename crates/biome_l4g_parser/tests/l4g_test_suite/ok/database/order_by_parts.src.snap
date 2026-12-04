@@ -1,0 +1,80 @@
+---
+source: crates/biome_l4g_parser/tests/spec_test/mod.rs
+expression: snapshot
+---
+## Input
+```src
+Filter [F:TBLA] Order By FLDA Asc; FLDB Desc; FLDC
+Filter [F:TBLA] Order By FLDA; FLDB Desc
+
+```
+
+## CST
+
+```
+0: L4G_ROOT@0..92
+  0: (empty)
+  1: L4G_STATEMENT_LIST@0..92
+    0: L4G_DATABASE_STATEMENT@0..50
+      0: FILTER_KW@0..7 "Filter" [] [Whitespace(" ")]
+      1: L4G_EXPRESSION_LIST@7..16
+        0: L4G_CLASS_REFERENCE@7..16
+          0: L_BRACK@7..8 "[" [] []
+          1: L4G_CLASS_PREFIX@8..10
+            0: IDENT@8..9 "F" [] []
+            1: COLON@9..10 ":" [] []
+          2: L4G_ALIAS_REFERENCE@10..14
+            0: IDENT@10..14 "TBLA" [] []
+          3: R_BRACK@14..16 "]" [] [Whitespace(" ")]
+      2: (empty)
+      3: L4G_CLAUSE_LIST@16..50
+        0: L4G_ORDER_BY_PARTS_CLAUSE@16..50
+          0: ORDER_KW@16..22 "Order" [] [Whitespace(" ")]
+          1: BY_KW@22..25 "By" [] [Whitespace(" ")]
+          2: L4G_ORDER_KEY_PART_LIST@25..50
+            0: L4G_ORDER_KEY_PART@25..33
+              0: L4G_NAME_REFERENCE@25..30
+                0: IDENT@25..30 "FLDA" [] [Whitespace(" ")]
+              1: ASC_KW@30..33 "Asc" [] []
+            1: SEMICOLON@33..35 ";" [] [Whitespace(" ")]
+            2: L4G_ORDER_KEY_PART@35..44
+              0: L4G_NAME_REFERENCE@35..40
+                0: IDENT@35..40 "FLDB" [] [Whitespace(" ")]
+              1: DESC_KW@40..44 "Desc" [] []
+            3: SEMICOLON@44..46 ";" [] [Whitespace(" ")]
+            4: L4G_ORDER_KEY_PART@46..50
+              0: L4G_NAME_REFERENCE@46..50
+                0: IDENT@46..50 "FLDC" [] []
+              1: (empty)
+    1: L4G_STATEMENT_SEPARATOR@50..51
+      0: EOL@50..51 "\n" [] []
+    2: L4G_DATABASE_STATEMENT@51..91
+      0: FILTER_KW@51..58 "Filter" [] [Whitespace(" ")]
+      1: L4G_EXPRESSION_LIST@58..67
+        0: L4G_CLASS_REFERENCE@58..67
+          0: L_BRACK@58..59 "[" [] []
+          1: L4G_CLASS_PREFIX@59..61
+            0: IDENT@59..60 "F" [] []
+            1: COLON@60..61 ":" [] []
+          2: L4G_ALIAS_REFERENCE@61..65
+            0: IDENT@61..65 "TBLA" [] []
+          3: R_BRACK@65..67 "]" [] [Whitespace(" ")]
+      2: (empty)
+      3: L4G_CLAUSE_LIST@67..91
+        0: L4G_ORDER_BY_CLAUSE@67..91
+          0: ORDER_KW@67..73 "Order" [] [Whitespace(" ")]
+          1: BY_KW@73..76 "By" [] [Whitespace(" ")]
+          2: L4G_EXPRESSION_LIST@76..87
+            0: L4G_KEY_VALUE_EXPRESSION@76..87
+              0: L4G_KEY_VALUE_LIST@76..87
+                0: L4G_NAME_REFERENCE@76..80
+                  0: IDENT@76..80 "FLDA" [] []
+                1: SEMICOLON@80..82 ";" [] [Whitespace(" ")]
+                2: L4G_NAME_REFERENCE@82..87
+                  0: IDENT@82..87 "FLDB" [] [Whitespace(" ")]
+          3: DESC_KW@87..91 "Desc" [] []
+    3: L4G_STATEMENT_SEPARATOR@91..92
+      0: EOL@91..92 "\n" [] []
+  2: EOF@92..92 "" [] []
+
+```

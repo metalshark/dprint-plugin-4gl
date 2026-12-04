@@ -1,0 +1,50 @@
+---
+source: crates/biome_l4g_parser/tests/spec_test/mod.rs
+expression: snapshot
+---
+## Input
+```src
+If A Then B
+Else
+  C = 1
+Endif
+
+```
+
+## CST
+
+```
+0: L4G_ROOT@0..31
+  0: (empty)
+  1: L4G_STATEMENT_LIST@0..31
+    0: L4G_IF_STATEMENT@0..30
+      0: IF_KW@0..3 "If" [] [Whitespace(" ")]
+      1: L4G_NAME_REFERENCE@3..5
+        0: IDENT@3..5 "A" [] [Whitespace(" ")]
+      2: THEN_KW@5..10 "Then" [] [Whitespace(" ")]
+      3: L4G_STATEMENT_LIST@10..12
+        0: L4G_LABEL_STATEMENT@10..11
+          0: L4G_LABEL_BINDING@10..11
+            0: IDENT@10..11 "B" [] []
+        1: L4G_STATEMENT_SEPARATOR@11..12
+          0: EOL@11..12 "\n" [] []
+      4: L4G_ELSIF_CLAUSE_LIST@12..12
+      5: L4G_ELSE_CLAUSE@12..25
+        0: ELSE_KW@12..16 "Else" [] []
+        1: L4G_STATEMENT_LIST@16..25
+          0: L4G_STATEMENT_SEPARATOR@16..17
+            0: EOL@16..17 "\n" [] []
+          1: L4G_ASSIGNMENT_STATEMENT@17..24
+            0: L4G_NAME_REFERENCE@17..21
+              0: IDENT@17..21 "C" [Whitespace("  ")] [Whitespace(" ")]
+            1: EQ@21..23 "=" [] [Whitespace(" ")]
+            2: L4G_NUMBER_LITERAL_EXPRESSION@23..24
+              0: L4G_NUMBER_LITERAL@23..24 "1" [] []
+          2: L4G_STATEMENT_SEPARATOR@24..25
+            0: EOL@24..25 "\n" [] []
+      6: ENDIF_KW@25..30 "Endif" [] []
+    1: L4G_STATEMENT_SEPARATOR@30..31
+      0: EOL@30..31 "\n" [] []
+  2: EOF@31..31 "" [] []
+
+```

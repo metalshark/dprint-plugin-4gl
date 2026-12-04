@@ -1,0 +1,53 @@
+---
+source: crates/biome_l4g_parser/tests/spec_test/mod.rs
+expression: snapshot
+---
+## Input
+```src
+A = func LIB.1(2)
+
+```
+
+## CST
+
+```
+0: L4G_ROOT@0..18
+  0: (empty)
+  1: L4G_STATEMENT_LIST@0..18
+    0: L4G_ASSIGNMENT_STATEMENT@0..17
+      0: L4G_NAME_REFERENCE@0..2
+        0: IDENT@0..2 "A" [] [Whitespace(" ")]
+      1: EQ@2..4 "=" [] [Whitespace(" ")]
+      2: L4G_FUNC_EXPRESSION@4..17
+        0: FUNC_KW@4..9 "func" [] [Whitespace(" ")]
+        1: L4G_QUALIFIED_NAME@9..14
+          0: L4G_NAME_PART_LIST@9..14
+            0: L4G_LITERAL_NAME@9..12
+              0: IDENT@9..12 "LIB" [] []
+            1: DOT@12..13 "." [] []
+            2: L4G_BOGUS_NAME_PART@13..14
+              0: L4G_NUMBER_LITERAL@13..14 "1" [] []
+        2: L4G_ARGUMENTS@14..17
+          0: L_PAREN@14..15 "(" [] []
+          1: L4G_EXPRESSION_LIST@15..16
+            0: L4G_NUMBER_LITERAL_EXPRESSION@15..16
+              0: L4G_NUMBER_LITERAL@15..16 "2" [] []
+          2: R_PAREN@16..17 ")" [] []
+    1: L4G_STATEMENT_SEPARATOR@17..18
+      0: EOL@17..18 "\n" [] []
+  2: EOF@18..18 "" [] []
+
+```
+
+## Diagnostics
+
+```
+name_part_junk.src:1:14 parse ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+  × Expected a name, found `1`.
+  
+  > 1 │ A = func LIB.1(2)
+      │              ^
+    2 │ 
+  
+```

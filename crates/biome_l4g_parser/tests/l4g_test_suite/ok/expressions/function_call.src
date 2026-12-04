@@ -1,0 +1,1 @@
+A = Left$(NAME, 3) + Right$("abc", 1)

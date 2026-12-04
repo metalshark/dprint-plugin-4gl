@@ -1,0 +1,40 @@
+---
+source: crates/biome_l4g_parser/tests/spec_test/mod.rs
+expression: snapshot
+---
+## Input
+```src
+Filter [ITM] Where ITMSTA = 1
+
+```
+
+## CST
+
+```
+0: L4G_ROOT@0..30
+  0: (empty)
+  1: L4G_STATEMENT_LIST@0..30
+    0: L4G_DATABASE_STATEMENT@0..29
+      0: FILTER_KW@0..7 "Filter" [] [Whitespace(" ")]
+      1: L4G_EXPRESSION_LIST@7..13
+        0: L4G_CLASS_REFERENCE@7..13
+          0: L_BRACK@7..8 "[" [] []
+          1: (empty)
+          2: L4G_ALIAS_REFERENCE@8..11
+            0: IDENT@8..11 "ITM" [] []
+          3: R_BRACK@11..13 "]" [] [Whitespace(" ")]
+      2: (empty)
+      3: L4G_CLAUSE_LIST@13..29
+        0: L4G_WHERE_CLAUSE@13..29
+          0: WHERE_KW@13..19 "Where" [] [Whitespace(" ")]
+          1: L4G_BINARY_EXPRESSION@19..29
+            0: L4G_NAME_REFERENCE@19..26
+              0: IDENT@19..26 "ITMSTA" [] [Whitespace(" ")]
+            1: EQ@26..28 "=" [] [Whitespace(" ")]
+            2: L4G_NUMBER_LITERAL_EXPRESSION@28..29
+              0: L4G_NUMBER_LITERAL@28..29 "1" [] []
+    1: L4G_STATEMENT_SEPARATOR@29..30
+      0: EOL@29..30 "\n" [] []
+  2: EOF@30..30 "" [] []
+
+```

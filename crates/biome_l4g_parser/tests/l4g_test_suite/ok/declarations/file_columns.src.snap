@@ -1,0 +1,69 @@
+---
+source: crates/biome_l4g_parser/tests/spec_test/mod.rs
+expression: snapshot
+---
+## Input
+```src
+Local File (Char A(10), Date B) From Variable VA, VB As [ALI]
+
+```
+
+## CST
+
+```
+0: L4G_ROOT@0..62
+  0: (empty)
+  1: L4G_STATEMENT_LIST@0..62
+    0: L4G_FILE_COLUMNS_DECLARATION_STATEMENT@0..61
+      0: LOCAL_KW@0..6 "Local" [] [Whitespace(" ")]
+      1: FILE_KW@6..11 "File" [] [Whitespace(" ")]
+      2: L_PAREN@11..12 "(" [] []
+      3: L4G_FILE_COLUMN_LIST@12..30
+        0: L4G_FILE_COLUMN@12..22
+          0: L4G_TYPE@12..17
+            0: CHAR_KW@12..17 "Char" [] [Whitespace(" ")]
+          1: L4G_DECLARATOR@17..22
+            0: L4G_NAME_BINDING@17..18
+              0: IDENT@17..18 "A" [] []
+            1: L4G_SIZE_CLAUSE@18..22
+              0: L_PAREN@18..19 "(" [] []
+              1: L4G_NUMBER_LITERAL_EXPRESSION@19..21
+                0: L4G_NUMBER_LITERAL@19..21 "10" [] []
+              2: R_PAREN@21..22 ")" [] []
+            2: L4G_DIMENSION_LIST@22..22
+            3: (empty)
+            4: (empty)
+        1: COMMA@22..24 "," [] [Whitespace(" ")]
+        2: L4G_FILE_COLUMN@24..30
+          0: L4G_TYPE@24..29
+            0: DATE_KW@24..29 "Date" [] [Whitespace(" ")]
+          1: L4G_DECLARATOR@29..30
+            0: L4G_NAME_BINDING@29..30
+              0: IDENT@29..30 "B" [] []
+            1: (empty)
+            2: L4G_DIMENSION_LIST@30..30
+            3: (empty)
+            4: (empty)
+      4: R_PAREN@30..32 ")" [] [Whitespace(" ")]
+      5: L4G_FILE_SOURCE_CLAUSE@32..53
+        0: FROM_KW@32..37 "From" [] [Whitespace(" ")]
+        1: VARIABLE_KW@37..46 "Variable" [] [Whitespace(" ")]
+        2: L4G_EXPRESSION_LIST@46..53
+          0: L4G_NAME_REFERENCE@46..48
+            0: IDENT@46..48 "VA" [] []
+          1: COMMA@48..50 "," [] [Whitespace(" ")]
+          2: L4G_NAME_REFERENCE@50..53
+            0: IDENT@50..53 "VB" [] [Whitespace(" ")]
+      6: L4G_AS_ALIAS_CLAUSE@53..61
+        0: AS_KW@53..56 "As" [] [Whitespace(" ")]
+        1: L4G_ALIAS_BINDING@56..61
+          0: L_BRACK@56..57 "[" [] []
+          1: (empty)
+          2: L4G_NAME_BINDING@57..60
+            0: IDENT@57..60 "ALI" [] []
+          3: R_BRACK@60..61 "]" [] []
+    1: L4G_STATEMENT_SEPARATOR@61..62
+      0: EOL@61..62 "\n" [] []
+  2: EOF@62..62 "" [] []
+
+```

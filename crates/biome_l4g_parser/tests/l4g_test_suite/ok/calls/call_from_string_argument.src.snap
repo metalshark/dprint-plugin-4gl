@@ -1,0 +1,37 @@
+---
+source: crates/biome_l4g_parser/tests/spec_test/mod.rs
+expression: snapshot
+---
+## Input
+```src
+Call SUB3("") From LIBA
+
+```
+
+## CST
+
+```
+0: L4G_ROOT@0..24
+  0: (empty)
+  1: L4G_STATEMENT_LIST@0..24
+    0: L4G_CALL_STATEMENT@0..23
+      0: CALL_KW@0..5 "Call" [] [Whitespace(" ")]
+      1: L4G_NAME_REFERENCE@5..9
+        0: IDENT@5..9 "SUB3" [] []
+      2: L4G_ARGUMENTS@9..14
+        0: L_PAREN@9..10 "(" [] []
+        1: L4G_EXPRESSION_LIST@10..12
+          0: L4G_STRING_LITERAL_EXPRESSION@10..12
+            0: L4G_STRING_LITERAL@10..12 "\"\"" [] []
+        2: R_PAREN@12..14 ")" [] [Whitespace(" ")]
+      3: (empty)
+      4: L4G_FROM_CLAUSE@14..23
+        0: FROM_KW@14..19 "From" [] [Whitespace(" ")]
+        1: (empty)
+        2: L4G_NAME_REFERENCE@19..23
+          0: IDENT@19..23 "LIBA" [] []
+    1: L4G_STATEMENT_SEPARATOR@23..24
+      0: EOL@23..24 "\n" [] []
+  2: EOF@24..24 "" [] []
+
+```

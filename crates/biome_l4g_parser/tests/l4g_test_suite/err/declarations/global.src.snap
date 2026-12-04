@@ -1,0 +1,39 @@
+---
+source: crates/biome_l4g_parser/tests/spec_test/mod.rs
+expression: snapshot
+---
+## Input
+```src
+Global
+
+```
+
+## CST
+
+```
+0: L4G_ROOT@0..7
+  0: (empty)
+  1: L4G_STATEMENT_LIST@0..7
+    0: L4G_DECLARATION_STATEMENT@0..6
+      0: (empty)
+      1: GLOBAL_KW@0..6 "Global" [] []
+      2: (empty)
+      3: L4G_DECLARATOR_LIST@6..6
+    1: L4G_STATEMENT_SEPARATOR@6..7
+      0: EOL@6..7 "\n" [] []
+  2: EOF@7..7 "" [] []
+
+```
+
+## Diagnostics
+
+```
+global.src:1:7 parse ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+  × Expected a declarator, found the end of the line.
+  
+  > 1 │ Global
+      │       
+    2 │ 
+  
+```

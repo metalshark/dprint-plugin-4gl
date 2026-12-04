@@ -1,0 +1,19 @@
+---
+source: crates/biome_l4g_parser/tests/spec_test/mod.rs
+expression: snapshot
+---
+## Input
+```src
+# comment
+
+```
+
+## CST
+
+```
+0: L4G_ROOT@0..10
+  0: (empty)
+  1: L4G_STATEMENT_LIST@0..0
+  2: EOF@0..10 "" [Comments("# comment"), Newline("\n")] []
+
+```

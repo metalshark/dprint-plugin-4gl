@@ -1,0 +1,92 @@
+---
+source: crates/biome_l4g_parser/tests/spec_test/mod.rs
+expression: snapshot
+---
+## Input
+```src
+Case A
+  When 1 Gosub LAB1
+  When 2, 3 Call SUB
+  When "x" : Gosub LAB2
+  When Default Gosub LAB3
+Endcase
+
+```
+
+## CST
+
+```
+0: L4G_ROOT@0..106
+  0: (empty)
+  1: L4G_STATEMENT_LIST@0..106
+    0: L4G_CASE_STATEMENT@0..105
+      0: CASE_KW@0..5 "Case" [] [Whitespace(" ")]
+      1: L4G_NAME_REFERENCE@5..6
+        0: IDENT@5..6 "A" [] []
+      2: L4G_STATEMENT_LIST@6..7
+        0: L4G_STATEMENT_SEPARATOR@6..7
+          0: EOL@6..7 "\n" [] []
+      3: L4G_CASE_CLAUSE_LIST@7..98
+        0: L4G_WHEN_CLAUSE@7..27
+          0: WHEN_KW@7..14 "When" [Whitespace("  ")] [Whitespace(" ")]
+          1: L4G_EXPRESSION_LIST@14..16
+            0: L4G_NUMBER_LITERAL_EXPRESSION@14..16
+              0: L4G_NUMBER_LITERAL@14..16 "1" [] [Whitespace(" ")]
+          2: L4G_STATEMENT_LIST@16..27
+            0: L4G_GOSUB_STATEMENT@16..26
+              0: GOSUB_KW@16..22 "Gosub" [] [Whitespace(" ")]
+              1: L4G_LABEL_REFERENCE@22..26
+                0: IDENT@22..26 "LAB1" [] []
+              2: (empty)
+            1: L4G_STATEMENT_SEPARATOR@26..27
+              0: EOL@26..27 "\n" [] []
+        1: L4G_WHEN_CLAUSE@27..48
+          0: WHEN_KW@27..34 "When" [Whitespace("  ")] [Whitespace(" ")]
+          1: L4G_EXPRESSION_LIST@34..39
+            0: L4G_NUMBER_LITERAL_EXPRESSION@34..35
+              0: L4G_NUMBER_LITERAL@34..35 "2" [] []
+            1: COMMA@35..37 "," [] [Whitespace(" ")]
+            2: L4G_NUMBER_LITERAL_EXPRESSION@37..39
+              0: L4G_NUMBER_LITERAL@37..39 "3" [] [Whitespace(" ")]
+          2: L4G_STATEMENT_LIST@39..48
+            0: L4G_CALL_STATEMENT@39..47
+              0: CALL_KW@39..44 "Call" [] [Whitespace(" ")]
+              1: L4G_NAME_REFERENCE@44..47
+                0: IDENT@44..47 "SUB" [] []
+              2: (empty)
+              3: (empty)
+              4: (empty)
+            1: L4G_STATEMENT_SEPARATOR@47..48
+              0: EOL@47..48 "\n" [] []
+        2: L4G_WHEN_CLAUSE@48..72
+          0: WHEN_KW@48..55 "When" [Whitespace("  ")] [Whitespace(" ")]
+          1: L4G_EXPRESSION_LIST@55..59
+            0: L4G_STRING_LITERAL_EXPRESSION@55..59
+              0: L4G_STRING_LITERAL@55..59 "\"x\"" [] [Whitespace(" ")]
+          2: L4G_STATEMENT_LIST@59..72
+            0: L4G_STATEMENT_SEPARATOR@59..61
+              0: COLON@59..61 ":" [] [Whitespace(" ")]
+            1: L4G_GOSUB_STATEMENT@61..71
+              0: GOSUB_KW@61..67 "Gosub" [] [Whitespace(" ")]
+              1: L4G_LABEL_REFERENCE@67..71
+                0: IDENT@67..71 "LAB2" [] []
+              2: (empty)
+            2: L4G_STATEMENT_SEPARATOR@71..72
+              0: EOL@71..72 "\n" [] []
+        3: L4G_WHEN_DEFAULT_CLAUSE@72..98
+          0: WHEN_KW@72..79 "When" [Whitespace("  ")] [Whitespace(" ")]
+          1: DEFAULT_KW@79..87 "Default" [] [Whitespace(" ")]
+          2: L4G_STATEMENT_LIST@87..98
+            0: L4G_GOSUB_STATEMENT@87..97
+              0: GOSUB_KW@87..93 "Gosub" [] [Whitespace(" ")]
+              1: L4G_LABEL_REFERENCE@93..97
+                0: IDENT@93..97 "LAB3" [] []
+              2: (empty)
+            1: L4G_STATEMENT_SEPARATOR@97..98
+              0: EOL@97..98 "\n" [] []
+      4: ENDCASE_KW@98..105 "Endcase" [] []
+    1: L4G_STATEMENT_SEPARATOR@105..106
+      0: EOL@105..106 "\n" [] []
+  2: EOF@106..106 "" [] []
+
+```

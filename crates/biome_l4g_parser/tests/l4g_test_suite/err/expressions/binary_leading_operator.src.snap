@@ -1,0 +1,42 @@
+---
+source: crates/biome_l4g_parser/tests/spec_test/mod.rs
+expression: snapshot
+---
+## Input
+```src
+B = * 2
+
+```
+
+## CST
+
+```
+0: L4G_ROOT@0..8
+  0: (empty)
+  1: L4G_STATEMENT_LIST@0..8
+    0: L4G_ASSIGNMENT_STATEMENT@0..4
+      0: L4G_NAME_REFERENCE@0..2
+        0: IDENT@0..2 "B" [] [Whitespace(" ")]
+      1: EQ@2..4 "=" [] [Whitespace(" ")]
+      2: (empty)
+    1: L4G_BOGUS_STATEMENT@4..7
+      0: STAR@4..6 "*" [] [Whitespace(" ")]
+      1: L4G_NUMBER_LITERAL@6..7 "2" [] []
+    2: L4G_STATEMENT_SEPARATOR@7..8
+      0: EOL@7..8 "\n" [] []
+  2: EOF@8..8 "" [] []
+
+```
+
+## Diagnostics
+
+```
+binary_leading_operator.src:1:5 parse ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+  × Expected an expression, found `*`.
+  
+  > 1 │ B = * 2
+      │     ^
+    2 │ 
+  
+```

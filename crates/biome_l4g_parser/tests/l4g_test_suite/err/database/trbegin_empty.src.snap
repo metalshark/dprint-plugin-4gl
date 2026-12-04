@@ -1,0 +1,44 @@
+---
+source: crates/biome_l4g_parser/tests/spec_test/mod.rs
+expression: snapshot
+---
+## Input
+```src
+Trbegin
+
+```
+
+## CST
+
+```
+0: L4G_ROOT@0..8
+  0: (empty)
+  1: L4G_STATEMENT_LIST@0..8
+    0: L4G_TRANSACTION_BLOCK@0..8
+      0: L4G_DATABASE_STATEMENT@0..7
+        0: TRBEGIN_KW@0..7 "Trbegin" [] []
+        1: L4G_EXPRESSION_LIST@7..7
+        2: (empty)
+        3: L4G_CLAUSE_LIST@7..7
+      1: L4G_STATEMENT_LIST@7..8
+        0: L4G_STATEMENT_SEPARATOR@7..8
+          0: EOL@7..8 "\n" [] []
+      2: (empty)
+  2: EOF@8..8 "" [] []
+
+```
+
+## Diagnostics
+
+```
+trbegin_empty.src:1:1 parse ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+  × `Trbegin` needs the tables it covers.
+  
+  > 1 │ Trbegin
+      │ ^^^^^^^
+    2 │ 
+  
+  i Write a list of tables or aliases after `Trbegin`, for example `Trbegin [ALIAS]`.
+  
+```

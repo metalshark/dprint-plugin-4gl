@@ -1,0 +1,1 @@
+Filter [F:TBLA] Where CHGDATE >= CUTOFF Order By CHGKEY

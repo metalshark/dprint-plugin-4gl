@@ -1,0 +1,90 @@
+---
+source: crates/biome_l4g_parser/tests/spec_test/mod.rs
+expression: snapshot
+---
+## Input
+```src
+Boxact [BOX]
+Boxinp [BOX] Using REPLY
+Setmode A, B, C
+Selbox [L]LIST
+Mesbox
+Inpbox
+
+```
+
+## CST
+
+```
+0: L4G_ROOT@0..83
+  0: (empty)
+  1: L4G_STATEMENT_LIST@0..83
+    0: L4G_COMMAND_STATEMENT@0..12
+      0: IDENT@0..7 "Boxact" [] [Whitespace(" ")]
+      1: L4G_COMMAND_ARGUMENT_LIST@7..12
+        0: L4G_CLASS_REFERENCE@7..12
+          0: L_BRACK@7..8 "[" [] []
+          1: (empty)
+          2: L4G_ALIAS_REFERENCE@8..11
+            0: IDENT@8..11 "BOX" [] []
+          3: R_BRACK@11..12 "]" [] []
+    1: L4G_STATEMENT_SEPARATOR@12..13
+      0: EOL@12..13 "\n" [] []
+    2: L4G_COMMAND_STATEMENT@13..37
+      0: IDENT@13..20 "Boxinp" [] [Whitespace(" ")]
+      1: L4G_COMMAND_ARGUMENT_LIST@20..37
+        0: L4G_CLASS_REFERENCE@20..26
+          0: L_BRACK@20..21 "[" [] []
+          1: (empty)
+          2: L4G_ALIAS_REFERENCE@21..24
+            0: IDENT@21..24 "BOX" [] []
+          3: R_BRACK@24..26 "]" [] [Whitespace(" ")]
+        1: L4G_COMMAND_CLAUSE@26..37
+          0: USING_KW@26..32 "Using" [] [Whitespace(" ")]
+          1: L4G_EXPRESSION_LIST@32..37
+            0: L4G_NAME_REFERENCE@32..37
+              0: IDENT@32..37 "REPLY" [] []
+    3: L4G_STATEMENT_SEPARATOR@37..38
+      0: EOL@37..38 "\n" [] []
+    4: L4G_COMMAND_STATEMENT@38..53
+      0: IDENT@38..46 "Setmode" [] [Whitespace(" ")]
+      1: L4G_COMMAND_ARGUMENT_LIST@46..53
+        0: L4G_NAME_REFERENCE@46..47
+          0: IDENT@46..47 "A" [] []
+        1: L4G_COMMAND_PUNCTUATION@47..49
+          0: COMMA@47..49 "," [] [Whitespace(" ")]
+        2: L4G_NAME_REFERENCE@49..50
+          0: IDENT@49..50 "B" [] []
+        3: L4G_COMMAND_PUNCTUATION@50..52
+          0: COMMA@50..52 "," [] [Whitespace(" ")]
+        4: L4G_NAME_REFERENCE@52..53
+          0: IDENT@52..53 "C" [] []
+    5: L4G_STATEMENT_SEPARATOR@53..54
+      0: EOL@53..54 "\n" [] []
+    6: L4G_COMMAND_STATEMENT@54..68
+      0: IDENT@54..61 "Selbox" [] [Whitespace(" ")]
+      1: L4G_COMMAND_ARGUMENT_LIST@61..68
+        0: L4G_FIELD_REFERENCE@61..68
+          0: L4G_CLASS_REFERENCE@61..64
+            0: L_BRACK@61..62 "[" [] []
+            1: (empty)
+            2: L4G_ALIAS_REFERENCE@62..63
+              0: IDENT@62..63 "L" [] []
+            3: R_BRACK@63..64 "]" [] []
+          1: L4G_LITERAL_NAME@64..68
+            0: IDENT@64..68 "LIST" [] []
+    7: L4G_STATEMENT_SEPARATOR@68..69
+      0: EOL@68..69 "\n" [] []
+    8: L4G_COMMAND_STATEMENT@69..75
+      0: IDENT@69..75 "Mesbox" [] []
+      1: L4G_COMMAND_ARGUMENT_LIST@75..75
+    9: L4G_STATEMENT_SEPARATOR@75..76
+      0: EOL@75..76 "\n" [] []
+    10: L4G_COMMAND_STATEMENT@76..82
+      0: IDENT@76..82 "Inpbox" [] []
+      1: L4G_COMMAND_ARGUMENT_LIST@82..82
+    11: L4G_STATEMENT_SEPARATOR@82..83
+      0: EOL@82..83 "\n" [] []
+  2: EOF@83..83 "" [] []
+
+```

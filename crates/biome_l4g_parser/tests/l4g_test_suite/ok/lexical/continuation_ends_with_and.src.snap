@@ -1,0 +1,127 @@
+---
+source: crates/biome_l4g_parser/tests/spec_test/mod.rs
+expression: snapshot
+---
+## Input
+```src
+Filter [ORD] Where SITE = [M:ORD0]SITE & CUSTOMER = VALUE &
+&  REF <> OTHERREF
+If find(A, B) |
+& (find(A, C) &
+& D = 1)
+  X = 1
+Endif
+
+```
+
+## CST
+
+```
+0: L4G_ROOT@0..134
+  0: (empty)
+  1: L4G_STATEMENT_LIST@0..134
+    0: L4G_DATABASE_STATEMENT@0..78
+      0: FILTER_KW@0..7 "Filter" [] [Whitespace(" ")]
+      1: L4G_EXPRESSION_LIST@7..13
+        0: L4G_CLASS_REFERENCE@7..13
+          0: L_BRACK@7..8 "[" [] []
+          1: (empty)
+          2: L4G_ALIAS_REFERENCE@8..11
+            0: IDENT@8..11 "ORD" [] []
+          3: R_BRACK@11..13 "]" [] [Whitespace(" ")]
+      2: (empty)
+      3: L4G_CLAUSE_LIST@13..78
+        0: L4G_WHERE_CLAUSE@13..78
+          0: WHERE_KW@13..19 "Where" [] [Whitespace(" ")]
+          1: L4G_BINARY_EXPRESSION@19..78
+            0: L4G_BINARY_EXPRESSION@19..58
+              0: L4G_BINARY_EXPRESSION@19..39
+                0: L4G_NAME_REFERENCE@19..24
+                  0: IDENT@19..24 "SITE" [] [Whitespace(" ")]
+                1: EQ@24..26 "=" [] [Whitespace(" ")]
+                2: L4G_FIELD_REFERENCE@26..39
+                  0: L4G_CLASS_REFERENCE@26..34
+                    0: L_BRACK@26..27 "[" [] []
+                    1: L4G_CLASS_PREFIX@27..29
+                      0: IDENT@27..28 "M" [] []
+                      1: COLON@28..29 ":" [] []
+                    2: L4G_ALIAS_REFERENCE@29..33
+                      0: IDENT@29..33 "ORD0" [] []
+                    3: R_BRACK@33..34 "]" [] []
+                  1: L4G_LITERAL_NAME@34..39
+                    0: IDENT@34..39 "SITE" [] [Whitespace(" ")]
+              1: AMP@39..41 "&" [] [Whitespace(" ")]
+              2: L4G_BINARY_EXPRESSION@41..58
+                0: L4G_NAME_REFERENCE@41..50
+                  0: IDENT@41..50 "CUSTOMER" [] [Whitespace(" ")]
+                1: EQ@50..52 "=" [] [Whitespace(" ")]
+                2: L4G_NAME_REFERENCE@52..58
+                  0: IDENT@52..58 "VALUE" [] [Whitespace(" ")]
+            1: AMP@58..59 "&" [] []
+            2: L4G_BINARY_EXPRESSION@59..78
+              0: L4G_NAME_REFERENCE@59..67
+                0: IDENT@59..67 "REF" [Newline("\n"), Whitespace("&"), Whitespace("  ")] [Whitespace(" ")]
+              1: NEQ@67..70 "<>" [] [Whitespace(" ")]
+              2: L4G_NAME_REFERENCE@70..78
+                0: IDENT@70..78 "OTHERREF" [] []
+    1: L4G_STATEMENT_SEPARATOR@78..79
+      0: EOL@78..79 "\n" [] []
+    2: L4G_IF_STATEMENT@79..133
+      0: IF_KW@79..82 "If" [] [Whitespace(" ")]
+      1: L4G_BINARY_EXPRESSION@82..119
+        0: L4G_CALL_EXPRESSION@82..93
+          0: L4G_NAME_REFERENCE@82..86
+            0: IDENT@82..86 "find" [] []
+          1: L4G_ARGUMENTS@86..93
+            0: L_PAREN@86..87 "(" [] []
+            1: L4G_EXPRESSION_LIST@87..91
+              0: L4G_NAME_REFERENCE@87..88
+                0: IDENT@87..88 "A" [] []
+              1: COMMA@88..90 "," [] [Whitespace(" ")]
+              2: L4G_NAME_REFERENCE@90..91
+                0: IDENT@90..91 "B" [] []
+            2: R_PAREN@91..93 ")" [] [Whitespace(" ")]
+        1: PIPE@93..94 "|" [] []
+        2: L4G_PARENTHESIZED_EXPRESSION@94..119
+          0: L_PAREN@94..98 "(" [Newline("\n"), Whitespace("&"), Whitespace(" ")] []
+          1: L4G_BINARY_EXPRESSION@98..118
+            0: L4G_CALL_EXPRESSION@98..109
+              0: L4G_NAME_REFERENCE@98..102
+                0: IDENT@98..102 "find" [] []
+              1: L4G_ARGUMENTS@102..109
+                0: L_PAREN@102..103 "(" [] []
+                1: L4G_EXPRESSION_LIST@103..107
+                  0: L4G_NAME_REFERENCE@103..104
+                    0: IDENT@103..104 "A" [] []
+                  1: COMMA@104..106 "," [] [Whitespace(" ")]
+                  2: L4G_NAME_REFERENCE@106..107
+                    0: IDENT@106..107 "C" [] []
+                2: R_PAREN@107..109 ")" [] [Whitespace(" ")]
+            1: AMP@109..110 "&" [] []
+            2: L4G_BINARY_EXPRESSION@110..118
+              0: L4G_NAME_REFERENCE@110..115
+                0: IDENT@110..115 "D" [Newline("\n"), Whitespace("&"), Whitespace(" ")] [Whitespace(" ")]
+              1: EQ@115..117 "=" [] [Whitespace(" ")]
+              2: L4G_NUMBER_LITERAL_EXPRESSION@117..118
+                0: L4G_NUMBER_LITERAL@117..118 "1" [] []
+          2: R_PAREN@118..119 ")" [] []
+      2: (empty)
+      3: L4G_STATEMENT_LIST@119..128
+        0: L4G_STATEMENT_SEPARATOR@119..120
+          0: EOL@119..120 "\n" [] []
+        1: L4G_ASSIGNMENT_STATEMENT@120..127
+          0: L4G_NAME_REFERENCE@120..124
+            0: IDENT@120..124 "X" [Whitespace("  ")] [Whitespace(" ")]
+          1: EQ@124..126 "=" [] [Whitespace(" ")]
+          2: L4G_NUMBER_LITERAL_EXPRESSION@126..127
+            0: L4G_NUMBER_LITERAL@126..127 "1" [] []
+        2: L4G_STATEMENT_SEPARATOR@127..128
+          0: EOL@127..128 "\n" [] []
+      4: L4G_ELSIF_CLAUSE_LIST@128..128
+      5: (empty)
+      6: ENDIF_KW@128..133 "Endif" [] []
+    3: L4G_STATEMENT_SEPARATOR@133..134
+      0: EOL@133..134 "\n" [] []
+  2: EOF@134..134 "" [] []
+
+```

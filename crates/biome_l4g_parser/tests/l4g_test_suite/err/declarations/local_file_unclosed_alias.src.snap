@@ -1,0 +1,46 @@
+---
+source: crates/biome_l4g_parser/tests/spec_test/mod.rs
+expression: snapshot
+---
+## Input
+```src
+Local File ITMMASTER [ITM
+
+```
+
+## CST
+
+```
+0: L4G_ROOT@0..26
+  0: (empty)
+  1: L4G_STATEMENT_LIST@0..26
+    0: L4G_FILE_DECLARATION_STATEMENT@0..25
+      0: LOCAL_KW@0..6 "Local" [] [Whitespace(" ")]
+      1: FILE_KW@6..11 "File" [] [Whitespace(" ")]
+      2: L4G_FILE_DECLARATOR_LIST@11..25
+        0: L4G_FILE_DECLARATOR@11..21
+          0: L4G_LITERAL_NAME@11..21
+            0: IDENT@11..21 "ITMMASTER" [] [Whitespace(" ")]
+          1: (empty)
+        1: (empty)
+        2: L4G_BOGUS_FILE_DECLARATOR@21..25
+          0: ERROR_TOKEN@21..25 "[ITM" [] []
+      3: L4G_CLAUSE_LIST@25..25
+    1: L4G_STATEMENT_SEPARATOR@25..26
+      0: EOL@25..26 "\n" [] []
+  2: EOF@26..26 "" [] []
+
+```
+
+## Diagnostics
+
+```
+local_file_unclosed_alias.src:1:22 parse ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+  × Bracket is missing a closing `]` on the same line.
+  
+  > 1 │ Local File ITMMASTER [ITM
+      │                      ^^^^
+    2 │ 
+  
+```

@@ -1,0 +1,7 @@
+Filter [ORD] Where SITE = [M:ORD0]SITE & CUSTOMER = VALUE &
+&  REF <> OTHERREF
+If find(A, B) |
+& (find(A, C) &
+& D = 1)
+  X = 1
+Endif

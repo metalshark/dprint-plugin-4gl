@@ -1,0 +1,5 @@
+Subprog FIRST(A, B)
+  Value Integer A
+  Variable Char B
+  A = A + 1
+End

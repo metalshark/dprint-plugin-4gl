@@ -1,0 +1,32 @@
+---
+source: crates/biome_l4g_parser/tests/spec_test/mod.rs
+expression: snapshot
+---
+## Input
+```src
+Raz [F:ITM]
+
+```
+
+## CST
+
+```
+0: L4G_ROOT@0..12
+  0: (empty)
+  1: L4G_STATEMENT_LIST@0..12
+    0: L4G_COMMAND_STATEMENT@0..11
+      0: IDENT@0..4 "Raz" [] [Whitespace(" ")]
+      1: L4G_COMMAND_ARGUMENT_LIST@4..11
+        0: L4G_CLASS_REFERENCE@4..11
+          0: L_BRACK@4..5 "[" [] []
+          1: L4G_CLASS_PREFIX@5..7
+            0: IDENT@5..6 "F" [] []
+            1: COLON@6..7 ":" [] []
+          2: L4G_ALIAS_REFERENCE@7..10
+            0: IDENT@7..10 "ITM" [] []
+          3: R_BRACK@10..11 "]" [] []
+    1: L4G_STATEMENT_SEPARATOR@11..12
+      0: EOL@11..12 "\n" [] []
+  2: EOF@12..12 "" [] []
+
+```

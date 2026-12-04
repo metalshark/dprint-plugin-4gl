@@ -1,0 +1,106 @@
+---
+source: crates/biome_l4g_parser/tests/spec_test/mod.rs
+expression: snapshot
+---
+## Input
+```src
+Case TYPE
+  When 1
+    A = 1
+  When 2, 3
+    A = 2
+  When "X", "Y" : A = 3
+  When Default
+    A = 4
+Endcase
+
+```
+
+## CST
+
+```
+0: L4G_ROOT@0..108
+  0: (empty)
+  1: L4G_STATEMENT_LIST@0..108
+    0: L4G_CASE_STATEMENT@0..107
+      0: CASE_KW@0..5 "Case" [] [Whitespace(" ")]
+      1: L4G_NAME_REFERENCE@5..9
+        0: IDENT@5..9 "TYPE" [] []
+      2: L4G_STATEMENT_LIST@9..10
+        0: L4G_STATEMENT_SEPARATOR@9..10
+          0: EOL@9..10 "\n" [] []
+      3: L4G_CASE_CLAUSE_LIST@10..100
+        0: L4G_WHEN_CLAUSE@10..29
+          0: WHEN_KW@10..17 "When" [Whitespace("  ")] [Whitespace(" ")]
+          1: L4G_EXPRESSION_LIST@17..18
+            0: L4G_NUMBER_LITERAL_EXPRESSION@17..18
+              0: L4G_NUMBER_LITERAL@17..18 "1" [] []
+          2: L4G_STATEMENT_LIST@18..29
+            0: L4G_STATEMENT_SEPARATOR@18..19
+              0: EOL@18..19 "\n" [] []
+            1: L4G_ASSIGNMENT_STATEMENT@19..28
+              0: L4G_NAME_REFERENCE@19..25
+                0: IDENT@19..25 "A" [Whitespace("    ")] [Whitespace(" ")]
+              1: EQ@25..27 "=" [] [Whitespace(" ")]
+              2: L4G_NUMBER_LITERAL_EXPRESSION@27..28
+                0: L4G_NUMBER_LITERAL@27..28 "1" [] []
+            2: L4G_STATEMENT_SEPARATOR@28..29
+              0: EOL@28..29 "\n" [] []
+        1: L4G_WHEN_CLAUSE@29..51
+          0: WHEN_KW@29..36 "When" [Whitespace("  ")] [Whitespace(" ")]
+          1: L4G_EXPRESSION_LIST@36..40
+            0: L4G_NUMBER_LITERAL_EXPRESSION@36..37
+              0: L4G_NUMBER_LITERAL@36..37 "2" [] []
+            1: COMMA@37..39 "," [] [Whitespace(" ")]
+            2: L4G_NUMBER_LITERAL_EXPRESSION@39..40
+              0: L4G_NUMBER_LITERAL@39..40 "3" [] []
+          2: L4G_STATEMENT_LIST@40..51
+            0: L4G_STATEMENT_SEPARATOR@40..41
+              0: EOL@40..41 "\n" [] []
+            1: L4G_ASSIGNMENT_STATEMENT@41..50
+              0: L4G_NAME_REFERENCE@41..47
+                0: IDENT@41..47 "A" [Whitespace("    ")] [Whitespace(" ")]
+              1: EQ@47..49 "=" [] [Whitespace(" ")]
+              2: L4G_NUMBER_LITERAL_EXPRESSION@49..50
+                0: L4G_NUMBER_LITERAL@49..50 "2" [] []
+            2: L4G_STATEMENT_SEPARATOR@50..51
+              0: EOL@50..51 "\n" [] []
+        2: L4G_WHEN_CLAUSE@51..75
+          0: WHEN_KW@51..58 "When" [Whitespace("  ")] [Whitespace(" ")]
+          1: L4G_EXPRESSION_LIST@58..67
+            0: L4G_STRING_LITERAL_EXPRESSION@58..61
+              0: L4G_STRING_LITERAL@58..61 "\"X\"" [] []
+            1: COMMA@61..63 "," [] [Whitespace(" ")]
+            2: L4G_STRING_LITERAL_EXPRESSION@63..67
+              0: L4G_STRING_LITERAL@63..67 "\"Y\"" [] [Whitespace(" ")]
+          2: L4G_STATEMENT_LIST@67..75
+            0: L4G_STATEMENT_SEPARATOR@67..69
+              0: COLON@67..69 ":" [] [Whitespace(" ")]
+            1: L4G_ASSIGNMENT_STATEMENT@69..74
+              0: L4G_NAME_REFERENCE@69..71
+                0: IDENT@69..71 "A" [] [Whitespace(" ")]
+              1: EQ@71..73 "=" [] [Whitespace(" ")]
+              2: L4G_NUMBER_LITERAL_EXPRESSION@73..74
+                0: L4G_NUMBER_LITERAL@73..74 "3" [] []
+            2: L4G_STATEMENT_SEPARATOR@74..75
+              0: EOL@74..75 "\n" [] []
+        3: L4G_WHEN_DEFAULT_CLAUSE@75..100
+          0: WHEN_KW@75..82 "When" [Whitespace("  ")] [Whitespace(" ")]
+          1: DEFAULT_KW@82..89 "Default" [] []
+          2: L4G_STATEMENT_LIST@89..100
+            0: L4G_STATEMENT_SEPARATOR@89..90
+              0: EOL@89..90 "\n" [] []
+            1: L4G_ASSIGNMENT_STATEMENT@90..99
+              0: L4G_NAME_REFERENCE@90..96
+                0: IDENT@90..96 "A" [Whitespace("    ")] [Whitespace(" ")]
+              1: EQ@96..98 "=" [] [Whitespace(" ")]
+              2: L4G_NUMBER_LITERAL_EXPRESSION@98..99
+                0: L4G_NUMBER_LITERAL@98..99 "4" [] []
+            2: L4G_STATEMENT_SEPARATOR@99..100
+              0: EOL@99..100 "\n" [] []
+      4: ENDCASE_KW@100..107 "Endcase" [] []
+    1: L4G_STATEMENT_SEPARATOR@107..108
+      0: EOL@107..108 "\n" [] []
+  2: EOF@108..108 "" [] []
+
+```

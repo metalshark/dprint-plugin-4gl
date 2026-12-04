@@ -1,0 +1,7 @@
+Read [TBLA] IDXA = [M:MSKA]FLDA;FLDB
+Read [TBLA] IDXA=6;FLDB Where A = 1
+Read [TBLA] =
+Read [F:TBLA] = Where A = 1
+Readlock [F:TBLA] Curr
+Delete [F:TBLA] Prev
+Look [TBLA]IDXA First

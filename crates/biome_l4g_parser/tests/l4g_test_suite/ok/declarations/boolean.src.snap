@@ -1,0 +1,34 @@
+---
+source: crates/biome_l4g_parser/tests/spec_test/mod.rs
+expression: snapshot
+---
+## Input
+```src
+Local Boolean FLAG
+
+```
+
+## CST
+
+```
+0: L4G_ROOT@0..19
+  0: (empty)
+  1: L4G_STATEMENT_LIST@0..19
+    0: L4G_DECLARATION_STATEMENT@0..18
+      0: (empty)
+      1: LOCAL_KW@0..6 "Local" [] [Whitespace(" ")]
+      2: L4G_TYPE@6..14
+        0: BOOLEAN_KW@6..14 "Boolean" [] [Whitespace(" ")]
+      3: L4G_DECLARATOR_LIST@14..18
+        0: L4G_DECLARATOR@14..18
+          0: L4G_NAME_BINDING@14..18
+            0: IDENT@14..18 "FLAG" [] []
+          1: (empty)
+          2: L4G_DIMENSION_LIST@18..18
+          3: (empty)
+          4: (empty)
+    1: L4G_STATEMENT_SEPARATOR@18..19
+      0: EOL@18..19 "\n" [] []
+  2: EOF@19..19 "" [] []
+
+```

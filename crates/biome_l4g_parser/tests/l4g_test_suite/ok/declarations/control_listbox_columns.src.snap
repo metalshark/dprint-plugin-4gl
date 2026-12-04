@@ -1,0 +1,230 @@
+---
+source: crates/biome_l4g_parser/tests/spec_test/mod.rs
+expression: snapshot
+---
+## Input
+```src
+Local Inpbox "Title" From SCRIPT At A_POS With A_PREV Mask [MSK]
+&  Listbox [LST] TABLEDEF
+&   [L]ROWS(1) = [F:LST]FIELD1 Using "K:6X" Titled HEAD(1) ,
+&   [L]ROWS(2) = [F:LST]FIELD2 Using "" Titled HEAD(2)
+&  Leftbox [LFT] TABLEDEF2
+&   [L]ROWS(1) = [F:LST]FIELD1 Using "K:20X" Titled HEAD2(1)
+& As [LST]
+
+```
+
+## CST
+
+```
+0: L4G_ROOT@0..306
+  0: (empty)
+  1: L4G_STATEMENT_LIST@0..306
+    0: L4G_CONTROL_DECLARATION_STATEMENT@0..305
+      0: (empty)
+      1: LOCAL_KW@0..6 "Local" [] [Whitespace(" ")]
+      2: L4G_LITERAL_NAME@6..13
+        0: IDENT@6..13 "Inpbox" [] [Whitespace(" ")]
+      3: L4G_STRING_LITERAL_EXPRESSION@13..21
+        0: L4G_STRING_LITERAL@13..21 "\"Title\"" [] [Whitespace(" ")]
+      4: L4G_CONTROL_CLAUSE_LIST@21..305
+        0: L4G_FROM_CLAUSE@21..33
+          0: FROM_KW@21..26 "From" [] [Whitespace(" ")]
+          1: (empty)
+          2: L4G_NAME_REFERENCE@26..33
+            0: IDENT@26..33 "SCRIPT" [] [Whitespace(" ")]
+        1: L4G_CONTROL_WORD_CLAUSE@33..42
+          0: L4G_LITERAL_NAME@33..36
+            0: IDENT@33..36 "At" [] [Whitespace(" ")]
+          1: L4G_NAME_REFERENCE@36..42
+            0: IDENT@36..42 "A_POS" [] [Whitespace(" ")]
+        2: L4G_CONTROL_WITH_CLAUSE@42..54
+          0: WITH_KW@42..47 "With" [] [Whitespace(" ")]
+          1: L4G_NAME_REFERENCE@47..54
+            0: IDENT@47..54 "A_PREV" [] [Whitespace(" ")]
+        3: L4G_CONTROL_MASK_CLAUSE@54..64
+          0: MASK_KW@54..59 "Mask" [] [Whitespace(" ")]
+          1: L4G_ALIAS_BINDING@59..64
+            0: L_BRACK@59..60 "[" [] []
+            1: (empty)
+            2: L4G_NAME_BINDING@60..63
+              0: IDENT@60..63 "MSK" [] []
+            3: R_BRACK@63..64 "]" [] []
+        4: L4G_CONTROL_BOX_CLAUSE@64..206
+          0: L4G_LITERAL_NAME@64..76
+            0: IDENT@64..76 "Listbox" [Newline("\n"), Whitespace("&"), Whitespace("  ")] [Whitespace(" ")]
+          1: L4G_ALIAS_BINDING@76..82
+            0: L_BRACK@76..77 "[" [] []
+            1: (empty)
+            2: L4G_NAME_BINDING@77..80
+              0: IDENT@77..80 "LST" [] []
+            3: R_BRACK@80..82 "]" [] [Whitespace(" ")]
+          2: L4G_NAME_REFERENCE@82..90
+            0: IDENT@82..90 "TABLEDEF" [] []
+          3: L4G_CONTROL_COLUMN_LIST@90..206
+            0: L4G_CONTROL_COLUMN@90..151
+              0: L4G_BINARY_EXPRESSION@90..122
+                0: L4G_CALL_EXPRESSION@90..106
+                  0: L4G_FIELD_REFERENCE@90..102
+                    0: L4G_CLASS_REFERENCE@90..98
+                      0: L_BRACK@90..96 "[" [Newline("\n"), Whitespace("&"), Whitespace("   ")] []
+                      1: (empty)
+                      2: L4G_ALIAS_REFERENCE@96..97
+                        0: IDENT@96..97 "L" [] []
+                      3: R_BRACK@97..98 "]" [] []
+                    1: L4G_LITERAL_NAME@98..102
+                      0: IDENT@98..102 "ROWS" [] []
+                  1: L4G_ARGUMENTS@102..106
+                    0: L_PAREN@102..103 "(" [] []
+                    1: L4G_EXPRESSION_LIST@103..104
+                      0: L4G_NUMBER_LITERAL_EXPRESSION@103..104
+                        0: L4G_NUMBER_LITERAL@103..104 "1" [] []
+                    2: R_PAREN@104..106 ")" [] [Whitespace(" ")]
+                1: EQ@106..108 "=" [] [Whitespace(" ")]
+                2: L4G_FIELD_REFERENCE@108..122
+                  0: L4G_CLASS_REFERENCE@108..115
+                    0: L_BRACK@108..109 "[" [] []
+                    1: L4G_CLASS_PREFIX@109..111
+                      0: IDENT@109..110 "F" [] []
+                      1: COLON@110..111 ":" [] []
+                    2: L4G_ALIAS_REFERENCE@111..114
+                      0: IDENT@111..114 "LST" [] []
+                    3: R_BRACK@114..115 "]" [] []
+                  1: L4G_LITERAL_NAME@115..122
+                    0: IDENT@115..122 "FIELD1" [] [Whitespace(" ")]
+              1: L4G_CONTROL_COLUMN_USING@122..135
+                0: USING_KW@122..128 "Using" [] [Whitespace(" ")]
+                1: L4G_STRING_LITERAL_EXPRESSION@128..135
+                  0: L4G_STRING_LITERAL@128..135 "\"K:6X\"" [] [Whitespace(" ")]
+              2: L4G_CONTROL_WORD_CLAUSE@135..150
+                0: L4G_LITERAL_NAME@135..142
+                  0: IDENT@135..142 "Titled" [] [Whitespace(" ")]
+                1: L4G_CALL_EXPRESSION@142..150
+                  0: L4G_NAME_REFERENCE@142..146
+                    0: IDENT@142..146 "HEAD" [] []
+                  1: L4G_ARGUMENTS@146..150
+                    0: L_PAREN@146..147 "(" [] []
+                    1: L4G_EXPRESSION_LIST@147..148
+                      0: L4G_NUMBER_LITERAL_EXPRESSION@147..148
+                        0: L4G_NUMBER_LITERAL@147..148 "1" [] []
+                    2: R_PAREN@148..150 ")" [] [Whitespace(" ")]
+              3: COMMA@150..151 "," [] []
+            1: L4G_CONTROL_COLUMN@151..206
+              0: L4G_BINARY_EXPRESSION@151..183
+                0: L4G_CALL_EXPRESSION@151..167
+                  0: L4G_FIELD_REFERENCE@151..163
+                    0: L4G_CLASS_REFERENCE@151..159
+                      0: L_BRACK@151..157 "[" [Newline("\n"), Whitespace("&"), Whitespace("   ")] []
+                      1: (empty)
+                      2: L4G_ALIAS_REFERENCE@157..158
+                        0: IDENT@157..158 "L" [] []
+                      3: R_BRACK@158..159 "]" [] []
+                    1: L4G_LITERAL_NAME@159..163
+                      0: IDENT@159..163 "ROWS" [] []
+                  1: L4G_ARGUMENTS@163..167
+                    0: L_PAREN@163..164 "(" [] []
+                    1: L4G_EXPRESSION_LIST@164..165
+                      0: L4G_NUMBER_LITERAL_EXPRESSION@164..165
+                        0: L4G_NUMBER_LITERAL@164..165 "2" [] []
+                    2: R_PAREN@165..167 ")" [] [Whitespace(" ")]
+                1: EQ@167..169 "=" [] [Whitespace(" ")]
+                2: L4G_FIELD_REFERENCE@169..183
+                  0: L4G_CLASS_REFERENCE@169..176
+                    0: L_BRACK@169..170 "[" [] []
+                    1: L4G_CLASS_PREFIX@170..172
+                      0: IDENT@170..171 "F" [] []
+                      1: COLON@171..172 ":" [] []
+                    2: L4G_ALIAS_REFERENCE@172..175
+                      0: IDENT@172..175 "LST" [] []
+                    3: R_BRACK@175..176 "]" [] []
+                  1: L4G_LITERAL_NAME@176..183
+                    0: IDENT@176..183 "FIELD2" [] [Whitespace(" ")]
+              1: L4G_CONTROL_COLUMN_USING@183..192
+                0: USING_KW@183..189 "Using" [] [Whitespace(" ")]
+                1: L4G_STRING_LITERAL_EXPRESSION@189..192
+                  0: L4G_STRING_LITERAL@189..192 "\"\"" [] [Whitespace(" ")]
+              2: L4G_CONTROL_WORD_CLAUSE@192..206
+                0: L4G_LITERAL_NAME@192..199
+                  0: IDENT@192..199 "Titled" [] [Whitespace(" ")]
+                1: L4G_CALL_EXPRESSION@199..206
+                  0: L4G_NAME_REFERENCE@199..203
+                    0: IDENT@199..203 "HEAD" [] []
+                  1: L4G_ARGUMENTS@203..206
+                    0: L_PAREN@203..204 "(" [] []
+                    1: L4G_EXPRESSION_LIST@204..205
+                      0: L4G_NUMBER_LITERAL_EXPRESSION@204..205
+                        0: L4G_NUMBER_LITERAL@204..205 "2" [] []
+                    2: R_PAREN@205..206 ")" [] []
+              3: (empty)
+        5: L4G_CONTROL_BOX_CLAUSE@206..294
+          0: L4G_LITERAL_NAME@206..218
+            0: IDENT@206..218 "Leftbox" [Newline("\n"), Whitespace("&"), Whitespace("  ")] [Whitespace(" ")]
+          1: L4G_ALIAS_BINDING@218..224
+            0: L_BRACK@218..219 "[" [] []
+            1: (empty)
+            2: L4G_NAME_BINDING@219..222
+              0: IDENT@219..222 "LFT" [] []
+            3: R_BRACK@222..224 "]" [] [Whitespace(" ")]
+          2: L4G_NAME_REFERENCE@224..233
+            0: IDENT@224..233 "TABLEDEF2" [] []
+          3: L4G_CONTROL_COLUMN_LIST@233..294
+            0: L4G_CONTROL_COLUMN@233..294
+              0: L4G_BINARY_EXPRESSION@233..265
+                0: L4G_CALL_EXPRESSION@233..249
+                  0: L4G_FIELD_REFERENCE@233..245
+                    0: L4G_CLASS_REFERENCE@233..241
+                      0: L_BRACK@233..239 "[" [Newline("\n"), Whitespace("&"), Whitespace("   ")] []
+                      1: (empty)
+                      2: L4G_ALIAS_REFERENCE@239..240
+                        0: IDENT@239..240 "L" [] []
+                      3: R_BRACK@240..241 "]" [] []
+                    1: L4G_LITERAL_NAME@241..245
+                      0: IDENT@241..245 "ROWS" [] []
+                  1: L4G_ARGUMENTS@245..249
+                    0: L_PAREN@245..246 "(" [] []
+                    1: L4G_EXPRESSION_LIST@246..247
+                      0: L4G_NUMBER_LITERAL_EXPRESSION@246..247
+                        0: L4G_NUMBER_LITERAL@246..247 "1" [] []
+                    2: R_PAREN@247..249 ")" [] [Whitespace(" ")]
+                1: EQ@249..251 "=" [] [Whitespace(" ")]
+                2: L4G_FIELD_REFERENCE@251..265
+                  0: L4G_CLASS_REFERENCE@251..258
+                    0: L_BRACK@251..252 "[" [] []
+                    1: L4G_CLASS_PREFIX@252..254
+                      0: IDENT@252..253 "F" [] []
+                      1: COLON@253..254 ":" [] []
+                    2: L4G_ALIAS_REFERENCE@254..257
+                      0: IDENT@254..257 "LST" [] []
+                    3: R_BRACK@257..258 "]" [] []
+                  1: L4G_LITERAL_NAME@258..265
+                    0: IDENT@258..265 "FIELD1" [] [Whitespace(" ")]
+              1: L4G_CONTROL_COLUMN_USING@265..279
+                0: USING_KW@265..271 "Using" [] [Whitespace(" ")]
+                1: L4G_STRING_LITERAL_EXPRESSION@271..279
+                  0: L4G_STRING_LITERAL@271..279 "\"K:20X\"" [] [Whitespace(" ")]
+              2: L4G_CONTROL_WORD_CLAUSE@279..294
+                0: L4G_LITERAL_NAME@279..286
+                  0: IDENT@279..286 "Titled" [] [Whitespace(" ")]
+                1: L4G_CALL_EXPRESSION@286..294
+                  0: L4G_NAME_REFERENCE@286..291
+                    0: IDENT@286..291 "HEAD2" [] []
+                  1: L4G_ARGUMENTS@291..294
+                    0: L_PAREN@291..292 "(" [] []
+                    1: L4G_EXPRESSION_LIST@292..293
+                      0: L4G_NUMBER_LITERAL_EXPRESSION@292..293
+                        0: L4G_NUMBER_LITERAL@292..293 "1" [] []
+                    2: R_PAREN@293..294 ")" [] []
+              3: (empty)
+        6: L4G_AS_ALIAS_CLAUSE@294..305
+          0: AS_KW@294..300 "As" [Newline("\n"), Whitespace("&"), Whitespace(" ")] [Whitespace(" ")]
+          1: L4G_ALIAS_BINDING@300..305
+            0: L_BRACK@300..301 "[" [] []
+            1: (empty)
+            2: L4G_NAME_BINDING@301..304
+              0: IDENT@301..304 "LST" [] []
+            3: R_BRACK@304..305 "]" [] []
+    1: L4G_STATEMENT_SEPARATOR@305..306
+      0: EOL@305..306 "\n" [] []
+  2: EOF@306..306 "" [] []
+
+```

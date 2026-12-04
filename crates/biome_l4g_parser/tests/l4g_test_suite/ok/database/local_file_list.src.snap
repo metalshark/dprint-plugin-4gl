@@ -1,0 +1,45 @@
+---
+source: crates/biome_l4g_parser/tests/spec_test/mod.rs
+expression: snapshot
+---
+## Input
+```src
+Local File AAA [X], BBB [Y]
+
+```
+
+## CST
+
+```
+0: L4G_ROOT@0..28
+  0: (empty)
+  1: L4G_STATEMENT_LIST@0..28
+    0: L4G_FILE_DECLARATION_STATEMENT@0..27
+      0: LOCAL_KW@0..6 "Local" [] [Whitespace(" ")]
+      1: FILE_KW@6..11 "File" [] [Whitespace(" ")]
+      2: L4G_FILE_DECLARATOR_LIST@11..27
+        0: L4G_FILE_DECLARATOR@11..18
+          0: L4G_LITERAL_NAME@11..15
+            0: IDENT@11..15 "AAA" [] [Whitespace(" ")]
+          1: L4G_ALIAS_BINDING@15..18
+            0: L_BRACK@15..16 "[" [] []
+            1: (empty)
+            2: L4G_NAME_BINDING@16..17
+              0: IDENT@16..17 "X" [] []
+            3: R_BRACK@17..18 "]" [] []
+        1: COMMA@18..20 "," [] [Whitespace(" ")]
+        2: L4G_FILE_DECLARATOR@20..27
+          0: L4G_LITERAL_NAME@20..24
+            0: IDENT@20..24 "BBB" [] [Whitespace(" ")]
+          1: L4G_ALIAS_BINDING@24..27
+            0: L_BRACK@24..25 "[" [] []
+            1: (empty)
+            2: L4G_NAME_BINDING@25..26
+              0: IDENT@25..26 "Y" [] []
+            3: R_BRACK@26..27 "]" [] []
+      3: L4G_CLAUSE_LIST@27..27
+    1: L4G_STATEMENT_SEPARATOR@27..28
+      0: EOL@27..28 "\n" [] []
+  2: EOF@28..28 "" [] []
+
+```

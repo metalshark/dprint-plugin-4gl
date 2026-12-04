@@ -1,0 +1,19 @@
+---
+source: crates/biome_l4g_parser/tests/spec_test/mod.rs
+expression: snapshot
+---
+## Input
+```src
+# A comment with "quotes", 'quotes' and [brackets] and : colons
+
+```
+
+## CST
+
+```
+0: L4G_ROOT@0..64
+  0: (empty)
+  1: L4G_STATEMENT_LIST@0..0
+  2: EOF@0..64 "" [Comments("# A comment with \"quo ..."), Newline("\n")] []
+
+```

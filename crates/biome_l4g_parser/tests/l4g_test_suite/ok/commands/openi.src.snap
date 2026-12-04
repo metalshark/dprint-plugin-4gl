@@ -1,0 +1,35 @@
+---
+source: crates/biome_l4g_parser/tests/spec_test/mod.rs
+expression: snapshot
+---
+## Input
+```src
+Openi FILENAME, 1 Using 2
+
+```
+
+## CST
+
+```
+0: L4G_ROOT@0..26
+  0: (empty)
+  1: L4G_STATEMENT_LIST@0..26
+    0: L4G_COMMAND_STATEMENT@0..25
+      0: IDENT@0..6 "Openi" [] [Whitespace(" ")]
+      1: L4G_COMMAND_ARGUMENT_LIST@6..25
+        0: L4G_NAME_REFERENCE@6..14
+          0: IDENT@6..14 "FILENAME" [] []
+        1: L4G_COMMAND_PUNCTUATION@14..16
+          0: COMMA@14..16 "," [] [Whitespace(" ")]
+        2: L4G_NUMBER_LITERAL_EXPRESSION@16..18
+          0: L4G_NUMBER_LITERAL@16..18 "1" [] [Whitespace(" ")]
+        3: L4G_COMMAND_CLAUSE@18..25
+          0: USING_KW@18..24 "Using" [] [Whitespace(" ")]
+          1: L4G_EXPRESSION_LIST@24..25
+            0: L4G_NUMBER_LITERAL_EXPRESSION@24..25
+              0: L4G_NUMBER_LITERAL@24..25 "2" [] []
+    1: L4G_STATEMENT_SEPARATOR@25..26
+      0: EOL@25..26 "\n" [] []
+  2: EOF@26..26 "" [] []
+
+```

@@ -1,0 +1,48 @@
+---
+source: crates/biome_l4g_parser/tests/spec_test/mod.rs
+expression: snapshot
+---
+## Input
+```src
+If Then B = 2
+
+```
+
+## CST
+
+```
+0: L4G_ROOT@0..14
+  0: (empty)
+  1: L4G_STATEMENT_LIST@0..14
+    0: L4G_IF_STATEMENT@0..13
+      0: IF_KW@0..3 "If" [] [Whitespace(" ")]
+      1: (empty)
+      2: THEN_KW@3..8 "Then" [] [Whitespace(" ")]
+      3: L4G_STATEMENT_LIST@8..13
+        0: L4G_ASSIGNMENT_STATEMENT@8..13
+          0: L4G_NAME_REFERENCE@8..10
+            0: IDENT@8..10 "B" [] [Whitespace(" ")]
+          1: EQ@10..12 "=" [] [Whitespace(" ")]
+          2: L4G_NUMBER_LITERAL_EXPRESSION@12..13
+            0: L4G_NUMBER_LITERAL@12..13 "2" [] []
+      4: L4G_ELSIF_CLAUSE_LIST@13..13
+      5: (empty)
+      6: (empty)
+    1: L4G_STATEMENT_SEPARATOR@13..14
+      0: EOL@13..14 "\n" [] []
+  2: EOF@14..14 "" [] []
+
+```
+
+## Diagnostics
+
+```
+if_then.src:1:4 parse ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+  × Expected an expression, found `Then`.
+  
+  > 1 │ If Then B = 2
+      │    ^^^^
+    2 │ 
+  
+```

@@ -1,0 +1,5 @@
+Local File (
+& Decimal  A,
+& Char     B(200)
+& ) From Variable VA, VB
+& As [ALI]

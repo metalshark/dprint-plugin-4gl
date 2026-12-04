@@ -1,0 +1,79 @@
+---
+source: crates/biome_l4g_parser/tests/spec_test/mod.rs
+expression: snapshot
+---
+## Input
+```src
+For (Char P1, Char P2(20)) From "5" Sql "select a, b" As [TSTY]
+Next
+
+```
+
+## CST
+
+```
+0: L4G_ROOT@0..69
+  0: (empty)
+  1: L4G_STATEMENT_LIST@0..69
+    0: L4G_FOR_STATEMENT@0..68
+      0: FOR_KW@0..4 "For" [] [Whitespace(" ")]
+      1: L4G_FOR_SQL_HEADER@4..63
+        0: L4G_FOR_COLUMNS@4..27
+          0: L_PAREN@4..5 "(" [] []
+          1: L4G_FOR_COLUMN_LIST@5..25
+            0: L4G_FOR_COLUMN@5..12
+              0: L4G_TYPE@5..10
+                0: CHAR_KW@5..10 "Char" [] [Whitespace(" ")]
+              1: L4G_DECLARATOR@10..12
+                0: L4G_NAME_BINDING@10..12
+                  0: IDENT@10..12 "P1" [] []
+                1: (empty)
+                2: L4G_DIMENSION_LIST@12..12
+                3: (empty)
+                4: (empty)
+            1: COMMA@12..14 "," [] [Whitespace(" ")]
+            2: L4G_FOR_COLUMN@14..25
+              0: L4G_TYPE@14..19
+                0: CHAR_KW@14..19 "Char" [] [Whitespace(" ")]
+              1: L4G_DECLARATOR@19..25
+                0: L4G_NAME_BINDING@19..21
+                  0: IDENT@19..21 "P2" [] []
+                1: L4G_SIZE_CLAUSE@21..25
+                  0: L_PAREN@21..22 "(" [] []
+                  1: L4G_NUMBER_LITERAL_EXPRESSION@22..24
+                    0: L4G_NUMBER_LITERAL@22..24 "20" [] []
+                  2: R_PAREN@24..25 ")" [] []
+                2: L4G_DIMENSION_LIST@25..25
+                3: (empty)
+                4: (empty)
+          2: R_PAREN@25..27 ")" [] [Whitespace(" ")]
+        1: L4G_CLAUSE_LIST@27..63
+          0: L4G_FROM_CLAUSE@27..36
+            0: FROM_KW@27..32 "From" [] [Whitespace(" ")]
+            1: (empty)
+            2: L4G_STRING_LITERAL_EXPRESSION@32..36
+              0: L4G_STRING_LITERAL@32..36 "\"5\"" [] [Whitespace(" ")]
+          1: L4G_SQL_CLAUSE@36..54
+            0: SQL_KW@36..40 "Sql" [] [Whitespace(" ")]
+            1: L4G_STRING_LITERAL_EXPRESSION@40..54
+              0: L4G_STRING_LITERAL@40..54 "\"select a, b\"" [] [Whitespace(" ")]
+          2: L4G_AS_CLAUSE@54..63
+            0: AS_KW@54..57 "As" [] [Whitespace(" ")]
+            1: L4G_EXPRESSION_LIST@57..63
+              0: L4G_CLASS_REFERENCE@57..63
+                0: L_BRACK@57..58 "[" [] []
+                1: (empty)
+                2: L4G_ALIAS_REFERENCE@58..62
+                  0: IDENT@58..62 "TSTY" [] []
+                3: R_BRACK@62..63 "]" [] []
+      2: L4G_STATEMENT_LIST@63..64
+        0: L4G_STATEMENT_SEPARATOR@63..64
+          0: EOL@63..64 "\n" [] []
+      3: L4G_NEXT_CLAUSE@64..68
+        0: NEXT_KW@64..68 "Next" [] []
+        1: (empty)
+    1: L4G_STATEMENT_SEPARATOR@68..69
+      0: EOL@68..69 "\n" [] []
+  2: EOF@69..69 "" [] []
+
+```

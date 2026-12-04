@@ -1,0 +1,54 @@
+---
+source: crates/biome_l4g_parser/tests/spec_test/mod.rs
+expression: snapshot
+---
+## Input
+```src
+Call SUB1(1) From LIB extra
+
+```
+
+## CST
+
+```
+0: L4G_ROOT@0..28
+  0: (empty)
+  1: L4G_STATEMENT_LIST@0..28
+    0: L4G_CALL_STATEMENT@0..22
+      0: CALL_KW@0..5 "Call" [] [Whitespace(" ")]
+      1: L4G_NAME_REFERENCE@5..9
+        0: IDENT@5..9 "SUB1" [] []
+      2: L4G_ARGUMENTS@9..13
+        0: L_PAREN@9..10 "(" [] []
+        1: L4G_EXPRESSION_LIST@10..11
+          0: L4G_NUMBER_LITERAL_EXPRESSION@10..11
+            0: L4G_NUMBER_LITERAL@10..11 "1" [] []
+        2: R_PAREN@11..13 ")" [] [Whitespace(" ")]
+      3: (empty)
+      4: L4G_FROM_CLAUSE@13..22
+        0: FROM_KW@13..18 "From" [] [Whitespace(" ")]
+        1: (empty)
+        2: L4G_NAME_REFERENCE@18..22
+          0: IDENT@18..22 "LIB" [] [Whitespace(" ")]
+    1: L4G_BOGUS_STATEMENT@22..27
+      0: IDENT@22..27 "extra" [] []
+    2: L4G_STATEMENT_SEPARATOR@27..28
+      0: EOL@27..28 "\n" [] []
+  2: EOF@28..28 "" [] []
+
+```
+
+## Diagnostics
+
+```
+call_from_junk.src:1:23 parse ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+  × Unexpected `extra` after a complete statement.
+  
+  > 1 │ Call SUB1(1) From LIB extra
+      │                       ^^^^^
+    2 │ 
+  
+  i Separate statements with a line end or a `:`.
+  
+```

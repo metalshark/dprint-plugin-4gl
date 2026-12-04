@@ -1,0 +1,42 @@
+---
+source: crates/biome_l4g_parser/tests/spec_test/mod.rs
+expression: snapshot
+---
+## Input
+```src
+A = ZONE(0..N - 1)
+
+```
+
+## CST
+
+```
+0: L4G_ROOT@0..19
+  0: (empty)
+  1: L4G_STATEMENT_LIST@0..19
+    0: L4G_ASSIGNMENT_STATEMENT@0..18
+      0: L4G_NAME_REFERENCE@0..2
+        0: IDENT@0..2 "A" [] [Whitespace(" ")]
+      1: EQ@2..4 "=" [] [Whitespace(" ")]
+      2: L4G_CALL_EXPRESSION@4..18
+        0: L4G_NAME_REFERENCE@4..8
+          0: IDENT@4..8 "ZONE" [] []
+        1: L4G_ARGUMENTS@8..18
+          0: L_PAREN@8..9 "(" [] []
+          1: L4G_EXPRESSION_LIST@9..17
+            0: L4G_RANGE_EXPRESSION@9..17
+              0: L4G_NUMBER_LITERAL_EXPRESSION@9..10
+                0: L4G_NUMBER_LITERAL@9..10 "0" [] []
+              1: DOT2@10..12 ".." [] []
+              2: L4G_BINARY_EXPRESSION@12..17
+                0: L4G_NAME_REFERENCE@12..14
+                  0: IDENT@12..14 "N" [] [Whitespace(" ")]
+                1: MINUS@14..16 "-" [] [Whitespace(" ")]
+                2: L4G_NUMBER_LITERAL_EXPRESSION@16..17
+                  0: L4G_NUMBER_LITERAL@16..17 "1" [] []
+          2: R_PAREN@17..18 ")" [] []
+    1: L4G_STATEMENT_SEPARATOR@18..19
+      0: EOL@18..19 "\n" [] []
+  2: EOF@19..19 "" [] []
+
+```

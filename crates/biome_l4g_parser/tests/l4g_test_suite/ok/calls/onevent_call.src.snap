@@ -1,0 +1,41 @@
+---
+source: crates/biome_l4g_parser/tests/spec_test/mod.rs
+expression: snapshot
+---
+## Input
+```src
+Onevent EVENT_ONE Call HANDLER(ZC) From SCRIPT
+
+```
+
+## CST
+
+```
+0: L4G_ROOT@0..47
+  0: (empty)
+  1: L4G_STATEMENT_LIST@0..47
+    0: L4G_ON_EVENT_CALL_STATEMENT@0..46
+      0: (empty)
+      1: IDENT@0..8 "Onevent" [] [Whitespace(" ")]
+      2: L4G_NAME_REFERENCE@8..18
+        0: IDENT@8..18 "EVENT_ONE" [] [Whitespace(" ")]
+      3: (empty)
+      4: CALL_KW@18..23 "Call" [] [Whitespace(" ")]
+      5: L4G_NAME_REFERENCE@23..30
+        0: IDENT@23..30 "HANDLER" [] []
+      6: L4G_ARGUMENTS@30..35
+        0: L_PAREN@30..31 "(" [] []
+        1: L4G_EXPRESSION_LIST@31..33
+          0: L4G_NAME_REFERENCE@31..33
+            0: IDENT@31..33 "ZC" [] []
+        2: R_PAREN@33..35 ")" [] [Whitespace(" ")]
+      7: L4G_FROM_CLAUSE@35..46
+        0: FROM_KW@35..40 "From" [] [Whitespace(" ")]
+        1: (empty)
+        2: L4G_NAME_REFERENCE@40..46
+          0: IDENT@40..46 "SCRIPT" [] []
+    1: L4G_STATEMENT_SEPARATOR@46..47
+      0: EOL@46..47 "\n" [] []
+  2: EOF@47..47 "" [] []
+
+```

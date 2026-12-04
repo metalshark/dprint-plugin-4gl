@@ -1,0 +1,37 @@
+---
+source: crates/biome_l4g_parser/tests/spec_test/mod.rs
+expression: snapshot
+---
+## Input
+```src
+Link ITMMASTER As [ITM]
+
+```
+
+## CST
+
+```
+0: L4G_ROOT@0..24
+  0: (empty)
+  1: L4G_STATEMENT_LIST@0..24
+    0: L4G_DATABASE_STATEMENT@0..23
+      0: LINK_KW@0..5 "Link" [] [Whitespace(" ")]
+      1: L4G_EXPRESSION_LIST@5..15
+        0: L4G_NAME_REFERENCE@5..15
+          0: IDENT@5..15 "ITMMASTER" [] [Whitespace(" ")]
+      2: (empty)
+      3: L4G_CLAUSE_LIST@15..23
+        0: L4G_AS_CLAUSE@15..23
+          0: AS_KW@15..18 "As" [] [Whitespace(" ")]
+          1: L4G_EXPRESSION_LIST@18..23
+            0: L4G_CLASS_REFERENCE@18..23
+              0: L_BRACK@18..19 "[" [] []
+              1: (empty)
+              2: L4G_ALIAS_REFERENCE@19..22
+                0: IDENT@19..22 "ITM" [] []
+              3: R_BRACK@22..23 "]" [] []
+    1: L4G_STATEMENT_SEPARATOR@23..24
+      0: EOL@23..24 "\n" [] []
+  2: EOF@24..24 "" [] []
+
+```

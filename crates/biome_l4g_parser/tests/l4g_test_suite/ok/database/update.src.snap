@@ -1,0 +1,56 @@
+---
+source: crates/biome_l4g_parser/tests/spec_test/mod.rs
+expression: snapshot
+---
+## Input
+```src
+Update [BPC] With BPCNAM = "N", BPCSTA = 2 Where BPCNUM = "A"
+
+```
+
+## CST
+
+```
+0: L4G_ROOT@0..62
+  0: (empty)
+  1: L4G_STATEMENT_LIST@0..62
+    0: L4G_DATABASE_STATEMENT@0..61
+      0: UPDATE_KW@0..7 "Update" [] [Whitespace(" ")]
+      1: L4G_EXPRESSION_LIST@7..13
+        0: L4G_CLASS_REFERENCE@7..13
+          0: L_BRACK@7..8 "[" [] []
+          1: (empty)
+          2: L4G_ALIAS_REFERENCE@8..11
+            0: IDENT@8..11 "BPC" [] []
+          3: R_BRACK@11..13 "]" [] [Whitespace(" ")]
+      2: (empty)
+      3: L4G_CLAUSE_LIST@13..61
+        0: L4G_WITH_CLAUSE@13..43
+          0: WITH_KW@13..18 "With" [] [Whitespace(" ")]
+          1: L4G_WITH_OPERAND_LIST@18..43
+            0: L4G_WITH_ASSIGNMENT@18..30
+              0: L4G_NAME_REFERENCE@18..25
+                0: IDENT@18..25 "BPCNAM" [] [Whitespace(" ")]
+              1: EQ@25..27 "=" [] [Whitespace(" ")]
+              2: L4G_STRING_LITERAL_EXPRESSION@27..30
+                0: L4G_STRING_LITERAL@27..30 "\"N\"" [] []
+            1: COMMA@30..32 "," [] [Whitespace(" ")]
+            2: L4G_WITH_ASSIGNMENT@32..43
+              0: L4G_NAME_REFERENCE@32..39
+                0: IDENT@32..39 "BPCSTA" [] [Whitespace(" ")]
+              1: EQ@39..41 "=" [] [Whitespace(" ")]
+              2: L4G_NUMBER_LITERAL_EXPRESSION@41..43
+                0: L4G_NUMBER_LITERAL@41..43 "2" [] [Whitespace(" ")]
+        1: L4G_WHERE_CLAUSE@43..61
+          0: WHERE_KW@43..49 "Where" [] [Whitespace(" ")]
+          1: L4G_BINARY_EXPRESSION@49..61
+            0: L4G_NAME_REFERENCE@49..56
+              0: IDENT@49..56 "BPCNUM" [] [Whitespace(" ")]
+            1: EQ@56..58 "=" [] [Whitespace(" ")]
+            2: L4G_STRING_LITERAL_EXPRESSION@58..61
+              0: L4G_STRING_LITERAL@58..61 "\"A\"" [] []
+    1: L4G_STATEMENT_SEPARATOR@61..62
+      0: EOL@61..62 "\n" [] []
+  2: EOF@62..62 "" [] []
+
+```

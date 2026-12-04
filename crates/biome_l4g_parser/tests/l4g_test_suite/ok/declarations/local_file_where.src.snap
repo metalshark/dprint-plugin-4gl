@@ -1,0 +1,43 @@
+---
+source: crates/biome_l4g_parser/tests/spec_test/mod.rs
+expression: snapshot
+---
+## Input
+```src
+Local File BPCUSTOMER [BPC] Where BPCNUM = "A"
+
+```
+
+## CST
+
+```
+0: L4G_ROOT@0..47
+  0: (empty)
+  1: L4G_STATEMENT_LIST@0..47
+    0: L4G_FILE_DECLARATION_STATEMENT@0..46
+      0: LOCAL_KW@0..6 "Local" [] [Whitespace(" ")]
+      1: FILE_KW@6..11 "File" [] [Whitespace(" ")]
+      2: L4G_FILE_DECLARATOR_LIST@11..28
+        0: L4G_FILE_DECLARATOR@11..28
+          0: L4G_LITERAL_NAME@11..22
+            0: IDENT@11..22 "BPCUSTOMER" [] [Whitespace(" ")]
+          1: L4G_ALIAS_BINDING@22..28
+            0: L_BRACK@22..23 "[" [] []
+            1: (empty)
+            2: L4G_NAME_BINDING@23..26
+              0: IDENT@23..26 "BPC" [] []
+            3: R_BRACK@26..28 "]" [] [Whitespace(" ")]
+      3: L4G_CLAUSE_LIST@28..46
+        0: L4G_WHERE_CLAUSE@28..46
+          0: WHERE_KW@28..34 "Where" [] [Whitespace(" ")]
+          1: L4G_BINARY_EXPRESSION@34..46
+            0: L4G_NAME_REFERENCE@34..41
+              0: IDENT@34..41 "BPCNUM" [] [Whitespace(" ")]
+            1: EQ@41..43 "=" [] [Whitespace(" ")]
+            2: L4G_STRING_LITERAL_EXPRESSION@43..46
+              0: L4G_STRING_LITERAL@43..46 "\"A\"" [] []
+    1: L4G_STATEMENT_SEPARATOR@46..47
+      0: EOL@46..47 "\n" [] []
+  2: EOF@47..47 "" [] []
+
+```

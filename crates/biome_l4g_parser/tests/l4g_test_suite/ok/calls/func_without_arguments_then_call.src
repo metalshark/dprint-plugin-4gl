@@ -1,0 +1,1 @@
+ZONE = func SCRIPT.GET_VALUE-format$("D:MM[/]YY", [F:ABC]DAT)

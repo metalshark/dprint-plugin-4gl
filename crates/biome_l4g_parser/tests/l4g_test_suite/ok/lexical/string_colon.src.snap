@@ -1,0 +1,26 @@
+---
+source: crates/biome_l4g_parser/tests/spec_test/mod.rs
+expression: snapshot
+---
+## Input
+```src
+Infbox "msg: with colon"
+
+```
+
+## CST
+
+```
+0: L4G_ROOT@0..25
+  0: (empty)
+  1: L4G_STATEMENT_LIST@0..25
+    0: L4G_COMMAND_STATEMENT@0..24
+      0: IDENT@0..7 "Infbox" [] [Whitespace(" ")]
+      1: L4G_COMMAND_ARGUMENT_LIST@7..24
+        0: L4G_STRING_LITERAL_EXPRESSION@7..24
+          0: L4G_STRING_LITERAL@7..24 "\"msg: with colon\"" [] []
+    1: L4G_STATEMENT_SEPARATOR@24..25
+      0: EOL@24..25 "\n" [] []
+  2: EOF@25..25 "" [] []
+
+```

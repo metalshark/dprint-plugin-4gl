@@ -1,0 +1,47 @@
+---
+source: crates/biome_l4g_parser/tests/spec_test/mod.rs
+expression: snapshot
+---
+## Input
+```src
+C = (1 + 2
+
+```
+
+## CST
+
+```
+0: L4G_ROOT@0..11
+  0: (empty)
+  1: L4G_STATEMENT_LIST@0..11
+    0: L4G_ASSIGNMENT_STATEMENT@0..10
+      0: L4G_NAME_REFERENCE@0..2
+        0: IDENT@0..2 "C" [] [Whitespace(" ")]
+      1: EQ@2..4 "=" [] [Whitespace(" ")]
+      2: L4G_PARENTHESIZED_EXPRESSION@4..10
+        0: L_PAREN@4..5 "(" [] []
+        1: L4G_BINARY_EXPRESSION@5..10
+          0: L4G_NUMBER_LITERAL_EXPRESSION@5..7
+            0: L4G_NUMBER_LITERAL@5..7 "1" [] [Whitespace(" ")]
+          1: PLUS@7..9 "+" [] [Whitespace(" ")]
+          2: L4G_NUMBER_LITERAL_EXPRESSION@9..10
+            0: L4G_NUMBER_LITERAL@9..10 "2" [] []
+        2: (empty)
+    1: L4G_STATEMENT_SEPARATOR@10..11
+      0: EOL@10..11 "\n" [] []
+  2: EOF@11..11 "" [] []
+
+```
+
+## Diagnostics
+
+```
+unary.src:1:11 parse ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+  × Expected `)`, found the end of the line.
+  
+  > 1 │ C = (1 + 2
+      │           
+    2 │ 
+  
+```
