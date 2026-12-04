@@ -105,11 +105,48 @@ dependencies = [
 ]
 
 [[package]]
+name = "biome_formatter"
+version = "0.7.3"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "f34c44715511c489d36d38da4820c2212f297d640a9fc701f548c92b35aac526"
+dependencies = [
+ "biome_console",
+ "biome_diagnostics",
+ "biome_rowan",
+ "biome_string_case",
+ "biome_suppression",
+ "biome_text_size",
+ "camino",
+ "drop_bomb",
+ "indexmap",
+ "rustc-hash",
+ "unicode-width",
+]
+
+[[package]]
 name = "biome_l4g_factory"
 version = "0.0.0"
 dependencies = [
  "biome_l4g_syntax",
  "biome_rowan",
+]
+
+[[package]]
+name = "biome_l4g_formatter"
+version = "0.0.0"
+dependencies = [
+ "biome_diagnostics",
+ "biome_formatter",
+ "biome_l4g_parser",
+ "biome_l4g_syntax",
+ "biome_rowan",
+ "biome_string_case",
+ "biome_suppression",
+ "insta",
+ "rustc-hash",
+ "serde_json",
+ "tests_macros",
+ "unicode-width",
 ]
 
 [[package]]
@@ -170,7 +207,7 @@ checksum = "c7924c76ecb112d914d12d5abfcd331e1d27e1e6c7f121a1156c424be0e735f0"
 dependencies = [
  "biome_text_edit",
  "biome_text_size",
- "hashbrown",
+ "hashbrown 0.15.5",
  "rustc-hash",
  "serde",
 ]
@@ -182,6 +219,17 @@ source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "9da2d256f58a7b15702e1e316a0ec34de77e0187c8fba066cf4c6d50f5925ffc"
 dependencies = [
  "caseless",
+]
+
+[[package]]
+name = "biome_suppression"
+version = "0.7.3"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "0286a9ad32247cb371d17b05ebf85a8129b7de3d2b938a4edfc744c3716ee794"
+dependencies = [
+ "biome_console",
+ "biome_diagnostics",
+ "biome_rowan",
 ]
 
 [[package]]
@@ -250,6 +298,12 @@ dependencies = [
  "regex-automata",
  "serde_core",
 ]
+
+[[package]]
+name = "camino"
+version = "1.2.6"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "bbbad30e4b4c14a39e3cc8aed085a12a327257c316619c93581e017bc52be591"
 
 [[package]]
 name = "caseless"
@@ -336,6 +390,12 @@ dependencies = [
 ]
 
 [[package]]
+name = "equivalent"
+version = "1.0.3"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "00d174d5400e5e8fd687ad1049e2f578285fa914201b1af7e8b112a4546bd826"
+
+[[package]]
 name = "errno"
 version = "0.3.15"
 source = "registry+https://github.com/rust-lang/crates.io-index"
@@ -399,6 +459,12 @@ source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "9229cfe53dfd69f0609a49f65461bd93001ea1ef889cd5529dd176593f5338a1"
 
 [[package]]
+name = "hashbrown"
+version = "0.17.2"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "735eaa21a6a5ffb2e84362faaeb90c05ba8e19797ca30428478cb6ea3a4921bc"
+
+[[package]]
 name = "ignore"
 version = "0.4.35"
 source = "registry+https://github.com/rust-lang/crates.io-index"
@@ -412,6 +478,16 @@ dependencies = [
  "same-file",
  "walkdir",
  "winapi-util",
+]
+
+[[package]]
+name = "indexmap"
+version = "2.14.2"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "cc4e190f5d26ca7051642629da2c52fc03bde85a03197c99408dcd291734c855"
+dependencies = [
+ "equivalent",
+ "hashbrown 0.17.2",
 ]
 
 [[package]]
