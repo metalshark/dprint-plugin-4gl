@@ -1,0 +1,20 @@
+[package]
+name         = "xtask_repo"
+description  = "Repository tool for dprint-plugin-4gl: write-dprint-fixtures"
+version.workspace      = true
+authors.workspace      = true
+edition.workspace      = true
+rust-version.workspace = true
+repository.workspace   = true
+license.workspace      = true
+publish.workspace      = true
+
+[[bin]]
+name = "xtask"
+path = "src/main.rs"
+
+[dependencies]
+dprint-plugin-4gl = { workspace = true }
+
+[lints]
+workspace = true

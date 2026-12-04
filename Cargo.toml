@@ -11,6 +11,7 @@ members         = [
   "crates/biome_l4g_syntax",
   "crates/tests_macros",
   "xtask/codegen",
+  "xtask/repo",
   "xtask/ungrammar",
 ]
 default-members = [
@@ -48,6 +49,7 @@ biome_suppression = "=0.7.3"
 biome_l4g_factory = { path = "crates/biome_l4g_factory" }
 biome_l4g_formatter = { path = "crates/biome_l4g_formatter" }
 biome_l4g_parser  = { path = "crates/biome_l4g_parser" }
+dprint-plugin-4gl = { path = "crates/dprint-plugin-4gl" }
 biome_l4g_syntax  = { path = "crates/biome_l4g_syntax" }
 biome_ungrammar   = { path = "xtask/ungrammar" }
 tests_macros      = { path = "crates/tests_macros" }
