@@ -1,0 +1,10 @@
+~~ identifierCase: declaration ~~
+== a name is written as it was declared ==
+Local Integer COUNT
+count = 1
+COUNT = Count
+
+[expect]
+Local Integer COUNT
+COUNT = 1
+COUNT = COUNT

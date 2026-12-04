@@ -1,0 +1,4 @@
+# dprint style (as dprint-plugin-json); the rest of the repository follows Biome's `rustfmt.toml`.
+max_width = 120
+tab_spaces = 2
+edition = "2024"

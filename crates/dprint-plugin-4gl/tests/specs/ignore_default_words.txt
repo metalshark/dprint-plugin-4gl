@@ -1,0 +1,21 @@
+== dprint-ignore keeps the statement below ==
+# dprint-ignore
+a   =   1
+b   =   2
+
+[expect]
+# dprint-ignore
+a   =   1
+b = 2
+
+== a region is kept ==
+# dprint-ignore-start
+a   =   1
+# dprint-ignore-end
+b   =   2
+
+[expect]
+# dprint-ignore-start
+a   =   1
+# dprint-ignore-end
+b = 2

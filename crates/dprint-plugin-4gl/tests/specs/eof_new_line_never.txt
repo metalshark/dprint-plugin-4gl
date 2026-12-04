@@ -1,0 +1,6 @@
+~~ eofNewLine: never ~~
+== a final newline is removed ==
+A = 1
+
+[expect]
+A = 1

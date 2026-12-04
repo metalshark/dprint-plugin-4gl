@@ -1,0 +1,8 @@
+~~ formatWithErrors: true ~~
+== a file with a parse error is formatted ==
+If 1
+a=1
+
+[expect]
+If 1
+  a = 1

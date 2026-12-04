@@ -1,0 +1,10 @@
+~~ keywordCase: upper ~~
+== upper-case keywords ==
+local integer i
+if i=1 : i=2 : endif
+
+[expect]
+LOCAL INTEGER i
+IF i = 1
+  i = 2
+ENDIF

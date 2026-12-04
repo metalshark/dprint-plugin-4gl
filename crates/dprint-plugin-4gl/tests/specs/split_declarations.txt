@@ -1,0 +1,7 @@
+~~ splitDeclarations: true ~~
+== each name is on its own line ==
+Local Integer I, NB
+
+[expect]
+Local Integer I
+Local Integer NB

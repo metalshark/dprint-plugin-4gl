@@ -1,9 +1,13 @@
 [workspace]
 resolver = "2"
+# The dprint plugin crate is a member and a default member: its tests run natively, and the `.wasm`
+# module is built with `--target wasm32-unknown-unknown` (see CONTRIBUTING.md). The default members are the
+# product crates, so a plain `cargo test` does not build the codegen toolchain; `--workspace` builds all.
 members         = [
   "crates/biome_l4g_factory",
   "crates/biome_l4g_formatter",
   "crates/biome_l4g_parser",
+  "crates/dprint-plugin-4gl",
   "crates/biome_l4g_syntax",
   "crates/tests_macros",
   "xtask/codegen",
@@ -13,6 +17,7 @@ default-members = [
   "crates/biome_l4g_factory",
   "crates/biome_l4g_formatter",
   "crates/biome_l4g_parser",
+  "crates/dprint-plugin-4gl",
   "crates/biome_l4g_syntax",
 ]
 
@@ -41,10 +46,16 @@ biome_suppression = "=0.7.3"
 
 # This repository.
 biome_l4g_factory = { path = "crates/biome_l4g_factory" }
+biome_l4g_formatter = { path = "crates/biome_l4g_formatter" }
 biome_l4g_parser  = { path = "crates/biome_l4g_parser" }
 biome_l4g_syntax  = { path = "crates/biome_l4g_syntax" }
 biome_ungrammar   = { path = "xtask/ungrammar" }
 tests_macros      = { path = "crates/tests_macros" }
+
+# dprint's plugin protocol, schema 4. Upgrading `dprint-core` is a reviewed change, never a lock refresh.
+# The plugin crate turns on the `wasm` feature (its own `wasm` feature); the `formatting` arena is never linked.
+dprint-core       = { version = "=0.80.0", default-features = false }
+dprint-development = "0.12.1"
 
 # Third party, versions as Biome 0.7.3 uses them.
 anyhow            = "1.0.104"

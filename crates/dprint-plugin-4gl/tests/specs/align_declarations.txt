@@ -1,0 +1,10 @@
+~~ alignDeclarations: false ~~
+== declarations are not aligned ==
+Local Integer I, NB
+Local Char MESSAGE(250)
+Local Decimal TOTAL
+
+[expect]
+Local Integer I, NB
+Local Char MESSAGE(250)
+Local Decimal TOTAL

@@ -1,0 +1,190 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "$id": "https://plugins.dprint.dev/metalshark/dprint-plugin-4gl/0.0.0/schema.json",
+  "title": "dprint-plugin-4gl configuration",
+  "type": "object",
+  "additionalProperties": false,
+  "properties": {
+    "locked": {
+      "description": "Whether the configuration is not allowed to be overridden or extended.",
+      "type": "boolean",
+      "default": false
+    },
+    "associations": {
+      "description": "File patterns to associate with this plugin, in addition to the `src` extension.",
+      "type": [
+        "string",
+        "array"
+      ],
+      "items": {
+        "type": "string"
+      }
+    },
+    "lineWidth": {
+      "description": "The width at which the formatter wraps a line. Falls back to the global `lineWidth`. A value outside the range is reported and the default is used.",
+      "type": "integer",
+      "default": 120,
+      "minimum": 1,
+      "maximum": 320
+    },
+    "indentWidth": {
+      "description": "The number of columns one indent level uses. Falls back to the global `indentWidth`. A value outside the range is reported and the default is used.",
+      "type": "integer",
+      "default": 2,
+      "minimum": 0,
+      "maximum": 24
+    },
+    "useTabs": {
+      "description": "Whether to indent with tabs. Falls back to the global `useTabs`.",
+      "type": "boolean",
+      "default": false
+    },
+    "newLineKind": {
+      "description": "The line ending to write. Falls back to the global `newLineKind`, then to `lf`, as in other dprint plugins.",
+      "type": "string",
+      "default": "lf",
+      "oneOf": [
+        {
+          "const": "auto",
+          "description": "The last line ending in the file, or `lf` when there is none, as in other dprint plugins."
+        },
+        {
+          "const": "lf",
+          "description": "Line feed only (`\\n`)."
+        },
+        {
+          "const": "crlf",
+          "description": "Carriage return and line feed (`\\r\\n`)."
+        }
+      ]
+    },
+    "keywordCase": {
+      "description": "The case of statement keywords.",
+      "type": "string",
+      "default": "title",
+      "oneOf": [
+        {
+          "const": "title",
+          "description": "Capitalise the first letter, as in `Endif`."
+        },
+        {
+          "const": "upper",
+          "description": "Write keywords in upper case."
+        },
+        {
+          "const": "lower",
+          "description": "Write keywords in lower case."
+        },
+        {
+          "const": "keep",
+          "description": "Keep the case as written."
+        }
+      ]
+    },
+    "functionCase": {
+      "description": "The case of built-in function names.",
+      "type": "string",
+      "default": "lower",
+      "oneOf": [
+        {
+          "const": "lower",
+          "description": "Write function names in lower case."
+        },
+        {
+          "const": "upper",
+          "description": "Write function names in upper case."
+        },
+        {
+          "const": "keep",
+          "description": "Keep the case as written."
+        }
+      ]
+    },
+    "identifierCase": {
+      "description": "The case of variable and field names.",
+      "type": "string",
+      "default": "keep",
+      "oneOf": [
+        {
+          "const": "keep",
+          "description": "Keep names in the case they are written."
+        },
+        {
+          "const": "declaration",
+          "description": "Write a name as it was declared; undeclared names keep their case."
+        }
+      ]
+    },
+    "classCase": {
+      "description": "The case of class and alias prefixes.",
+      "type": "string",
+      "default": "keep",
+      "oneOf": [
+        {
+          "const": "keep",
+          "description": "Keep prefixes in the case they are written."
+        },
+        {
+          "const": "upper",
+          "description": "Write prefixes in upper case."
+        }
+      ]
+    },
+    "alignDeclarations": {
+      "description": "Whether to align the columns of consecutive declarations.",
+      "type": "boolean",
+      "default": true
+    },
+    "splitDeclarations": {
+      "description": "Whether to put each name of a declaration on its own line.",
+      "type": "boolean",
+      "default": false
+    },
+    "eofNewLine": {
+      "description": "Whether to end the file with a line ending, as in dprint-plugin-json.",
+      "type": "string",
+      "default": "always",
+      "oneOf": [
+        {
+          "const": "always",
+          "description": "End the file with a line ending."
+        },
+        {
+          "const": "maintain",
+          "description": "End it with one only when the input already does."
+        },
+        {
+          "const": "never",
+          "description": "Never end the file with a line ending."
+        }
+      ]
+    },
+    "ignoreNodeCommentText": {
+      "description": "One word (letters, digits, `_` and `-`) for an ignore comment (ex. `# dprint-ignore`), which keeps the statement below as written. It must differ from the other two words.",
+      "type": "string",
+      "default": "dprint-ignore"
+    },
+    "ignoreStartCommentText": {
+      "description": "One word for the comment that starts an ignored region (ex. `# dprint-ignore-start`). It must differ from the other two words.",
+      "type": "string",
+      "default": "dprint-ignore-start"
+    },
+    "ignoreEndCommentText": {
+      "description": "One word for the comment that ends an ignored region (ex. `# dprint-ignore-end`). It must differ from the other two words.",
+      "type": "string",
+      "default": "dprint-ignore-end"
+    },
+    "maxBlankLines": {
+      "description": "The largest run of blank lines to keep; 0 removes every blank line the formatter does not add itself.",
+      "type": "integer",
+      "default": 1,
+      "minimum": 0,
+      "maximum": 100
+    },
+    "formatWithErrors": {
+      "description": "Whether to format a file that has parse errors. When false, such a file is reported as an error and left unchanged.",
+      "type": "boolean",
+      "default": false
+    }
+  }
+}

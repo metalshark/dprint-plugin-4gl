@@ -1,0 +1,9 @@
+~~ alignDeclarations: false, splitDeclarations: true ~~
+== declarations are not aligned and are split ==
+Local Integer i, j
+Local Char NAME(10)
+
+[expect]
+Local Integer i
+Local Integer j
+Local Char NAME(10)

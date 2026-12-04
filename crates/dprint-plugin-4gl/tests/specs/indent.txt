@@ -1,0 +1,8 @@
+~~ useTabs: true ~~
+== tabs indent ==
+if i=1 : i=2 : endif
+
+[expect]
+If i = 1
+	i = 2
+Endif

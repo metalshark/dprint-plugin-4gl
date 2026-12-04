@@ -1,0 +1,8 @@
+~~ lineWidth: 40 ~~
+== a long statement wraps at the configured width ==
+Call FUNC_NAME(first_argument, second_argument, third_argument, fourth_argument) From SOME_LIB
+
+[expect]
+Call FUNC_NAME(first_argument,
+&   second_argument, third_argument,
+&   fourth_argument) From SOME_LIB

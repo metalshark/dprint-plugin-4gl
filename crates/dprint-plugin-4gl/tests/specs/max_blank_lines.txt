@@ -1,0 +1,13 @@
+~~ maxBlankLines: 2 ~~
+== two blank lines are kept ==
+A = 1
+
+
+
+B = 2
+
+[expect]
+A = 1
+
+
+B = 2

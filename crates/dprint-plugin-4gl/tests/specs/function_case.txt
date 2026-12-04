@@ -1,0 +1,6 @@
+~~ functionCase: upper ~~
+== upper-case functions ==
+A = left$(B, 2)
+
+[expect]
+A = LEFT$(B, 2)

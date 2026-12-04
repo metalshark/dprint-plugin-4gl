@@ -1,0 +1,30 @@
+~~ ignoreNodeCommentText: keep-as-is, ignoreStartCommentText: keep-from, ignoreEndCommentText: keep-to ~~
+== the configured words keep source ==
+# keep-as-is
+a   =   1
+b   =   2
+
+[expect]
+# keep-as-is
+a   =   1
+b = 2
+
+== the default words no longer match ==
+# dprint-ignore
+a   =   1
+
+[expect]
+# dprint-ignore
+a = 1
+
+== a configured region is kept ==
+# keep-from
+a   =   1
+# keep-to
+b   =   2
+
+[expect]
+# keep-from
+a   =   1
+# keep-to
+b = 2

@@ -1,0 +1,6 @@
+~~ classCase: upper ~~
+== class prefixes are upper case ==
+Read [bpc]BPC0 = CODE
+
+[expect]
+Read [BPC]BPC0 = CODE

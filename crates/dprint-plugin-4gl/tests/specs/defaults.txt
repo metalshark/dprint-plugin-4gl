@@ -1,0 +1,15 @@
+== the defaults: title-case keywords, two-space indent, a final newline ==
+local integer i
+if i=1 : i=2 : endif
+
+[expect]
+Local Integer i
+If i = 1
+  i = 2
+Endif
+
+== an input that already ends with a newline is unchanged ==
+Local Integer i
+
+[expect]
+Local Integer i

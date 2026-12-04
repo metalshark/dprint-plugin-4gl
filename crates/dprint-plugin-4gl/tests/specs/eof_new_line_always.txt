@@ -1,0 +1,11 @@
+~~ eofNewLine: always ~~
+== a missing final newline is added ==
+A = 1
+[expect]
+A = 1
+
+== a final newline is kept ==
+A = 1
+
+[expect]
+A = 1
