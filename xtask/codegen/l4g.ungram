@@ -1,0 +1,929 @@
+// Sage X3 4GL (L4G) Un-Grammar.
+//
+// This grammar specifies the structure of the concrete syntax tree.
+// It does not specify parsing rules (ambiguities, precedence, etc are out of scope).
+//
+// The language is line oriented: a statement ends at a line end or at a `:` outside brackets.
+// Statement separators are kept in the tree as `L4gStatementSeparator` list items, so the tree is lossless.
+// A body list (`body: L4gStatementList`) begins with the separator that ends the header line and ends with the
+// separator of its last statement.
+// A `&` at the end of a line, or at the start of the next one, continues the statement; it is trivia.
+//
+// Legend:
+//
+//	 //									-- comment
+//	 Name =							-- non-terminal definition
+//	 'ident'						-- token (terminal)
+//	 A B								-- sequence
+//	 A | B							-- alternation
+//	 A*									-- zero or more repetition
+//	 (A (',' A)* ','?)	-- repetition of node A separated by ',' and allowing a trailing comma
+//	 (A (',' A)*)				-- repetition of node A separated by ',' without a trailing comma
+//	 A?									-- zero or one repetition
+//	 (A)								-- same as A
+//	 label:A						-- suggested name for field of AST node
+
+// NOTES
+//
+// - SyntaxNode, SyntaxToken and SyntaxElement will be stripped from the codegen
+// - Bogus nodes are special nodes used to keep track of broken code; they are
+//	 not part of the grammar but they will appear inside the green tree. These unions have a bogus variant, so one
+//	 broken element does not make the node around it bogus: AnyL4gStatement, AnyL4gExpression, AnyL4gParameter,
+//	 AnyL4gDeclarator, AnyL4gMaskDeclarator, AnyL4gFileDeclarator, AnyL4gFileColumn, AnyL4gForColumn and
+//	 AnyL4gNamePart. The other unions (the clause, argument and header unions) have none: the parser recovers a
+//	 broken element of those at the node around it.
+// - Keywords are case-insensitive and may be used as names where a name is expected
+
+///////////////
+// BOGUS NODES
+///////////////
+// SyntaxElement is a generic data structure that is meant to track nodes and tokens
+// in cases where we care about both types.
+SyntaxElement = SyntaxElement
+
+L4gBogus = SyntaxElement*
+L4gBogusStatement = SyntaxElement*
+L4gBogusExpression = SyntaxElement*
+L4gBogusParameter = SyntaxElement*
+L4gBogusDeclarator = SyntaxElement*
+L4gBogusForColumn = SyntaxElement*
+L4gBogusNamePart = SyntaxElement*
+L4gBogusFileDeclarator = SyntaxElement*
+L4gBogusMaskDeclarator = SyntaxElement*
+L4gBogusFileColumn = SyntaxElement*
+
+///////////////
+// ROOT
+///////////////
+
+L4gRoot =
+	bom: 'UNICODE_BOM'?
+	statements: L4gStatementList
+	eof: 'EOF'
+
+L4gStatementList = AnyL4gStatement*
+
+AnyL4gStatement =
+	L4gStatementSeparator
+	| L4gLabelStatement
+	| L4gLabelBlock
+	| L4gTransactionBlock
+	| L4gSubprogStatement
+	| L4gEndStatement
+	| L4gDeclarationStatement
+	| L4gMaskDeclarationStatement
+	| L4gFileDeclarationStatement
+	| L4gIfStatement
+	| L4gCaseStatement
+	| L4gForStatement
+	| L4gWhileStatement
+	| L4gRepeatStatement
+	| L4gCallStatement
+	| L4gGosubStatement
+	| L4gGotoStatement
+	| L4gReturnStatement
+	| L4gOnErrorStatement
+	| L4gOnEventCallStatement
+	| L4gOnEventGosubStatement
+	| L4gDatabaseStatement
+	| L4gLockStatement
+	| L4gAssignmentStatement
+	| L4gCommandStatement
+	| L4gExpressionStatement
+	| L4gControlDeclarationStatement
+	| L4gFileColumnsDeclarationStatement
+	| L4gTypedDeclarationStatement
+	| L4gTitledStatement
+	| L4gBogusStatement
+
+// A line end or a `:`. Empty statements are separators on their own.
+L4gStatementSeparator =
+	value_token: (':' | 'eol')
+
+// $LABEL, or a bare name alone on a line
+L4gLabelStatement =
+	label: L4gLabelBinding
+
+// A label and the statements that belong to it: everything up to the next label, program unit or `End`, and a
+// `Return`, which is the last statement of the body. The body starts with the separator that ends the label line.
+L4gLabelBlock =
+	label: L4gLabelStatement
+	body: L4gStatementList
+
+// Trbegin ... Commit, Trbegin ... Rollback. The `Trbegin` statement, the statements inside the transaction, and the
+// `Commit` or `Rollback` that closes it. A transaction that is closed in another block, or never, has no `end` here.
+L4gTransactionBlock =
+	begin: L4gDatabaseStatement
+	body: L4gStatementList
+	end: L4gDatabaseStatement?
+
+///////////////
+// PROGRAM UNITS
+///////////////
+
+// Subprog NAME(A, B) ... End
+// Funprog NAME(A, B) ... End value
+// Fmethod NAME(A) ... End value
+// Method NAME(A) ... End
+L4gSubprogStatement =
+	keyword: ('subprog' | 'funprog' | 'fmethod' | 'method')
+	name: L4gNameBinding
+	parameters: L4gParameters?
+	body: L4gStatementList
+	end: L4gEndStatement?
+
+L4gParameters =
+	'('
+	parameters: L4gParameterList
+	')'
+
+L4gParameterList = (AnyL4gParameter (',' AnyL4gParameter)*)
+
+AnyL4gParameter = L4gNameBinding | L4gBogusParameter
+
+// End [value]
+L4gEndStatement =
+	'end'
+	value: AnyL4gExpression?
+
+///////////////
+// DECLARATIONS
+///////////////
+
+// Local Char A(20)(1..3), B
+// Value Integer N
+// Default Local Integer I
+// Local Instance O Using C_X
+L4gDeclarationStatement =
+	default: 'default'?
+	scope: ('local' | 'global' | 'const' | 'variable' | 'value' | 'extern')
+	ty: L4gType?
+	declarators: L4gDeclaratorList
+
+L4gType =
+	value_token: (
+		'integer' | 'shortint' | 'tinyint' | 'decimal' | 'double' | 'float' | 'boolean' | 'char' | 'schar'
+		| 'date' | 'datetime' | 'clbfile' | 'blbfile' | 'file' | 'instance' | 'uuident' | 'libelle'
+	)
+
+L4gDeclaratorList = (AnyL4gDeclarator (',' AnyL4gDeclarator)*)
+
+AnyL4gDeclarator = L4gDeclarator | L4gBogusDeclarator
+
+// NAME, NAME(20), NAME(20)(1..3), NAME() Sized 5, NAME Using CLASS
+L4gDeclarator =
+	name: L4gNameBinding
+	size: L4gSizeClause?
+	dimensions: L4gDimensionList
+	sized: L4gSizedClause?
+	using: AnyL4gDeclaratorUsing?
+
+// The first parenthesis group of a Char, Schar, Clbfile, Blbfile or Libelle: its length, which may be empty.
+L4gSizeClause =
+	'('
+	size: AnyL4gExpression?
+	')'
+
+// Variable Char NAME() Sized 20
+L4gSizedClause =
+	'sized'
+	size: AnyL4gExpression
+
+L4gDimensionList = L4gDimension*
+
+// (20), (1..3), (2, 3), (,), (1..,)
+L4gDimension =
+	'('
+	bounds: L4gDimensionBoundList
+	')'
+
+L4gDimensionBoundList = (AnyL4gDimensionBound (',' AnyL4gDimensionBound)*)
+
+AnyL4gDimensionBound = AnyL4gExpression | L4gOmittedBound
+
+// A bound left out between two commas.
+L4gOmittedBound = hole: ''?
+
+// Local Mask NAME [ALIAS], Local Mask =[L]X [A], Default Mask [M:X], Mask FOLDER.NAME [A]
+L4gMaskDeclarationStatement =
+	scope: ('local' | 'global' | 'default' | 'const' | 'variable' | 'value' | 'extern')?
+	'mask'
+	declarators: L4gMaskDeclaratorList
+
+L4gMaskDeclaratorList = (AnyL4gMaskDeclarator (',' AnyL4gMaskDeclarator)*)
+
+AnyL4gMaskDeclarator = L4gMaskDeclarator | L4gBogusMaskDeclarator
+
+L4gMaskDeclarator =
+	eq: '='?
+	name: AnyL4gExpression?
+	alias: L4gAliasBinding?
+
+// Local File TABLE [ALIAS], Local File A [X], B [Y] Where ...
+// Local File = VAR [ALIAS], Default File [ALIAS]
+L4gFileDeclarationStatement =
+	scope: ('local' | 'global' | 'default')
+	'file'
+	declarators: L4gFileDeclaratorList
+	clauses: L4gClauseList
+
+L4gFileDeclaratorList = (AnyL4gFileDeclarator (',' AnyL4gFileDeclarator)*)
+
+AnyL4gFileDeclarator = L4gFileDeclarator | L4gBogusFileDeclarator
+
+L4gFileDeclarator =
+	name: AnyL4gFileName?
+	alias: L4gAliasBinding?
+
+AnyL4gFileName =
+	L4gLiteralName
+	| L4gQualifiedName
+	| L4gStringLiteralExpression
+	| L4gDynamicFileName
+
+// = EXPRESSION
+L4gDynamicFileName =
+	'='
+	value: AnyL4gExpression
+
+AnyL4gDeclaratorUsing = L4gUsingClause | L4gDynamicUsingClause
+
+// Variable Instance NAME Using =[V]NAME: the class is held in a variable.
+L4gDynamicUsingClause =
+	'using'
+	'='
+	value: AnyL4gExpression
+
+// Local Inpbox "TITLE" From FUNC At POS With PREV Mask [MASK] As [ALIAS]
+// Local Mesbox "TITLE" From FUNC At POS Mask [MASK]
+// A form control: the control word is a name, then a title and its clauses in the order written.
+L4gControlDeclarationStatement =
+	default: 'default'?
+	scope: ('local' | 'global')
+	control: L4gLiteralName
+	title: AnyL4gExpression?
+	clauses: L4gControlClauseList
+
+L4gControlClauseList = AnyL4gControlClause*
+
+AnyL4gControlClause =
+	L4gFromClause
+	| L4gControlWithClause
+	| L4gControlWordClause
+	| L4gControlMaskClause
+	| L4gAsAliasClause
+	| L4gControlFolderClause
+	| L4gControlBoxClause
+
+// With PREV
+L4gControlWithClause =
+	'with'
+	value: AnyL4gExpression
+
+// At POS, Titled "TEXT": a clause led by a word that is a name, not a keyword.
+L4gControlWordClause =
+	word: L4gLiteralName
+	value: AnyL4gExpression
+
+// Mask [MASK]
+L4gControlMaskClause =
+	'mask'
+	mask: L4gAliasBinding
+
+// As [ALIAS]
+L4gAsAliasClause =
+	'as'
+	alias: L4gAliasBinding
+
+// Local File (Char A(10), Date B) From Variable VA, VB As [ALIAS]
+// A file built from variables: its columns are typed like declarators.
+L4gFileColumnsDeclarationStatement =
+	scope: ('local' | 'global' | 'default')
+	'file'
+	'('
+	columns: L4gFileColumnList
+	')'
+	source: AnyL4gFileSource?
+	alias: L4gAsAliasClause?
+
+L4gFileColumnList = (AnyL4gFileColumn (',' AnyL4gFileColumn)*)
+
+AnyL4gFileColumn = L4gFileColumn | L4gFileNameColumn | L4gBogusFileColumn
+
+// Char A(10), Date B
+L4gFileColumn =
+	ty: L4gType
+	declarator: L4gDeclarator
+
+// From Variable VA, VB
+L4gFileSourceClause =
+	'from'
+	'variable'
+	variables: L4gExpressionList
+
+// Integer N
+// Char A(20), B
+// A declaration with no scope word: the type comes first.
+L4gTypedDeclarationStatement =
+	ty: L4gType
+	declarators: L4gDeclaratorList
+
+// A file column given by its name alone, when the source gives the types.
+L4gFileNameColumn =
+	name: L4gNameBinding
+
+AnyL4gFileSource = L4gFileSourceClause | L4gFileSystemSourceClause
+
+// From System COMMAND: the columns are the fields of a system command's output.
+L4gFileSystemSourceClause =
+	'from'
+	system: L4gLiteralName
+	command: AnyL4gExpression
+
+// Folder Mask [MASK], , Invfol Mask [MASK]: a folder of the control with its own mask.
+L4gControlFolderClause =
+	separator: ','?
+	word: L4gLiteralName
+	mask: L4gControlMaskClause
+
+// Listbox [ALIAS] FILE [L]COL = [F:ALIAS]FIELD Using "K:6X" Titled TITLE(1) , ...
+// Treebox, Leftbox and Pickbox take the same shape: the table of a box, with a column list.
+L4gControlBoxClause =
+	word: L4gLiteralName
+	alias: L4gAliasBinding
+	source: AnyL4gExpression
+	columns: L4gControlColumnList
+
+L4gControlColumnList = L4gControlColumn*
+
+L4gControlColumn =
+	value: AnyL4gExpression
+	using: L4gControlColumnUsing?
+	titled: L4gControlWordClause?
+	separator: ','?
+
+L4gControlColumnUsing =
+	'using'
+	pattern: AnyL4gExpression
+
+// Titled [MASK] TITLE: sets the title of the window of a mask, on a line of its own after the control that
+// declared the mask. `Titled` is a contextual keyword: a name everywhere else.
+L4gTitledStatement =
+	titled: 'titled'
+	mask: L4gAliasBinding
+	value: AnyL4gExpression
+
+///////////////
+// BLOCKS
+///////////////
+
+// If c ... Elsif c ... Else ... Endif
+// If c : stmt : Endif
+// If c Then stmt
+L4gIfStatement =
+	'if'
+	condition: AnyL4gExpression
+	then: 'then'?
+	body: L4gStatementList
+	elsif_clauses: L4gElsifClauseList
+	else_clause: L4gElseClause?
+	endif: 'endif'?
+
+L4gElsifClauseList = L4gElsifClause*
+
+L4gElsifClause =
+	'elsif'
+	condition: AnyL4gExpression
+	then: 'then'?
+	body: L4gStatementList
+
+L4gElseClause =
+	'else'
+	body: L4gStatementList
+
+// Case x When a, b ... When Default ... Endcase
+L4gCaseStatement =
+	'case'
+	subject: AnyL4gExpression
+	body: L4gStatementList
+	clauses: L4gCaseClauseList
+	endcase: 'endcase'?
+
+L4gCaseClauseList = AnyL4gCaseClause*
+
+AnyL4gCaseClause = L4gWhenClause | L4gWhenDefaultClause
+
+L4gWhenClause =
+	'when'
+	values: L4gExpressionList
+	body: L4gStatementList
+
+// `When Default`. A bare `Default` is accepted with a diagnostic, so `when` is optional.
+L4gWhenDefaultClause =
+	when: 'when'?
+	default: 'default'
+	body: L4gStatementList
+
+// For I = 1 To 10 Step 2 ... Next I
+// For [ALIAS]KEY = x Where ... ... Next
+L4gForStatement =
+	'for'
+	header: AnyL4gForHeader
+	body: L4gStatementList
+	next_clause: L4gNextClause?
+
+AnyL4gForHeader =
+	L4gForIndexHeader
+	| L4gForListHeader
+	| L4gForKeyHeader
+	| L4gForSqlHeader
+
+// I = 1 To N Step S
+L4gForIndexHeader =
+	variable: AnyL4gExpression
+	'='
+	start: AnyL4gExpression
+	to: L4gToClause?
+	step: L4gStepClause?
+
+// I = 1, 5, 9
+L4gForListHeader =
+	variable: AnyL4gExpression
+	'='
+	values: L4gExpressionList
+
+// [ALIAS]KEY = a To b Where ... With ... Order By ...
+L4gForKeyHeader =
+	key: AnyL4gExpression?
+	mode: L4gReadMode?
+	clauses: L4gClauseList
+
+// (Char NAME, Integer N) From "5" Sql "select ..." As [ALIAS]
+L4gForSqlHeader =
+	columns: L4gForColumns
+	clauses: L4gClauseList
+
+L4gForColumns =
+	'('
+	columns: L4gForColumnList
+	')'
+
+L4gForColumnList = (AnyL4gForColumn (',' AnyL4gForColumn)*)
+
+AnyL4gForColumn = L4gForColumn | L4gBogusForColumn
+
+L4gForColumn =
+	ty: L4gType
+	declarator: L4gDeclarator
+
+L4gNextClause =
+	'next'
+	target: AnyL4gExpression?
+
+L4gWhileStatement =
+	'while'
+	condition: AnyL4gExpression
+	body: L4gStatementList
+	wend: 'wend'?
+
+L4gRepeatStatement =
+	'repeat'
+	body: L4gStatementList
+	until_clause: L4gUntilClause?
+
+L4gUntilClause =
+	'until'
+	condition: AnyL4gExpression
+
+///////////////
+// CALLS AND JUMPS
+///////////////
+
+// Call SUB(args) From SCRIPT, Call =EXPRESSION With a, b From =EXPRESSION
+L4gCallStatement =
+	'call'
+	name: AnyL4gCallTarget
+	arguments: L4gArguments?
+	with: L4gCallWithClause?
+	from: L4gFromClause?
+
+// Gosub LABEL From SCRIPT
+L4gGosubStatement =
+	'gosub'
+	label: L4gLabelReference
+	from: L4gFromClause?
+
+// Goto LABEL, Goto LABEL From SCRIPT, Goto LABEL From =EXPRESSION
+L4gGotoStatement =
+	'goto'
+	label: L4gLabelReference
+	from: L4gFromClause?
+
+// From SCRIPT, From =EXPRESSION
+L4gFromClause =
+	'from'
+	eq: '='?
+	value: AnyL4gExpression
+
+L4gReturnStatement =
+	'return'
+	value: AnyL4gExpression?
+
+// Onerrgo LABEL From SCRIPT. A bare Onerrgo resets the handler.
+L4gOnErrorStatement =
+	keyword: ('onerrgo' | 'onintgo')
+	target: L4gLabelReference?
+	from: L4gFromClause?
+
+// Onevent EVENT Call FUNC(args) From SCRIPT, Onkey 178 Titled NAME Call FUNC(args) From SCRIPT: the handler is a
+// subprogram call. The event is a name (Onevent) or a key number (Onkey).
+L4gOnEventCallStatement =
+	scope: ('local' | 'global')?
+	verb: 'ident'
+	event: AnyL4gExpression
+	title: L4gHandlerTitle?
+	'call'
+	name: L4gNameReference
+	arguments: L4gArguments?
+	from: L4gFromClause?
+
+// Onevent EVENT Gosub LABEL From SCRIPT, Onkey 178 Titled NAME Gosub LABEL: the handler is a label.
+L4gOnEventGosubStatement =
+	scope: ('local' | 'global')?
+	verb: 'ident'
+	event: AnyL4gExpression
+	title: L4gHandlerTitle?
+	'gosub'
+	label: L4gLabelReference
+	from: L4gFromClause?
+
+// Titled NAME: the title of a key handler.
+L4gHandlerTitle =
+	titled: 'titled'
+	value: AnyL4gExpression
+
+AnyL4gCallTarget = L4gNameReference | L4gDynamicCallTarget
+
+// =EXPRESSION: the subprogram is named by a value.
+L4gDynamicCallTarget =
+	'='
+	value: AnyL4gExpression
+
+// With a, b: the arguments of a call, written without parentheses.
+L4gCallWithClause =
+	'with'
+	arguments: L4gExpressionList
+
+///////////////
+// DATABASE
+///////////////
+// The file declaration (`Local File`, above) names the tables and aliases these statements use.
+
+// Read [F:ALIAS]KEY = a Where ...
+// Read [ALIAS] First
+// Update [ALIAS] With A = 1, B = 2 Where ...
+// Execsql From "FOLDER" Sql "..."
+// The verbs below are the parser's `DATABASE_VERB_SET` (`parser/sets.rs`); a test there checks that the two lists match.
+L4gDatabaseStatement =
+	verb: (
+		'read' | 'readlock' | 'look' | 'link' | 'filter' | 'write' | 'rewrite' | 'delete'
+		| 'update' | 'trbegin' | 'commit' | 'rollback' | 'execsql'
+	)
+	targets: L4gExpressionList
+	mode: L4gReadMode?
+	clauses: L4gClauseList
+
+// First, Last, Next, Prev or Curr. `Prev` and `Curr` are contextual keywords: names everywhere else.
+L4gReadMode =
+	value_token: ('first' | 'last' | 'next' | 'prev' | 'curr')
+
+// Lock = NAME With lockwait = 5, Unlock [ALIAS] = NAME
+L4gLockStatement =
+	verb: ('lock' | 'unlock')
+	targets: L4gExpressionList
+	eq: '='?
+	value: AnyL4gExpression?
+	clauses: L4gClauseList
+
+L4gClauseList = AnyL4gClause*
+
+AnyL4gClause =
+	L4gWhereClause
+	| L4gWithClause
+	| L4gSqlClause
+	| L4gAsClause
+	| L4gFromClause
+	| L4gToClause
+	| L4gStepClause
+	| L4gUsingClause
+	| L4gOrderByClause
+	| L4gOrderWithClause
+	| L4gOrderByKeyClause
+	| L4gOrderByPartsClause
+	| L4gDatabaseKey
+
+L4gWhereClause =
+	'where'
+	condition: AnyL4gExpression
+
+L4gWithClause =
+	'with'
+	operands: L4gWithOperandList
+
+L4gWithOperandList = (AnyL4gWithOperand (',' AnyL4gWithOperand)*)
+
+AnyL4gWithOperand = AnyL4gExpression | L4gWithAssignment
+
+// COLUMN = value, COLUMN += value, COLUMN -= value, COLUMN ~= value
+L4gWithAssignment =
+	target: AnyL4gExpression
+	operator: ('=' | '+=' | '-=' | '~=')
+	value: AnyL4gExpression
+
+L4gSqlClause =
+	'sql'
+	value: AnyL4gExpression
+
+L4gAsClause =
+	'as'
+	targets: L4gExpressionList
+
+L4gToClause =
+	'to'
+	value: AnyL4gExpression
+
+L4gStepClause =
+	'step'
+	value: AnyL4gExpression
+
+L4gUsingClause =
+	'using'
+	operands: L4gExpressionList
+
+// Order By KEY, Order By KEY Desc
+L4gOrderByClause =
+	'order'
+	'by'
+	keys: L4gExpressionList
+	direction: ('asc' | 'desc')?
+
+// Order With EXPRESSION
+L4gOrderWithClause =
+	'order'
+	'with'
+	value: AnyL4gExpression
+
+// Order By Key CLE, Order By Key CLE(2) Desc, Order By Key CLE = a Asc; b Desc
+// The key is named by the word `Key` and the name of an index; each part of the key may carry its own direction.
+L4gOrderByKeyClause =
+	'order'
+	'by'
+	key_word: 'ident'
+	name: 'ident'
+	arguments: L4gArguments?
+	eq: '='?
+	parts: L4gOrderKeyPartList
+	direction: ('asc' | 'desc')?
+
+// Order By A Asc; B Desc: the parts of the key sorted one by one, with no index named
+L4gOrderByPartsClause =
+	'order'
+	'by'
+	parts: L4gOrderKeyPartList
+
+L4gOrderKeyPartList = (L4gOrderKeyPart (';' L4gOrderKeyPart)*)
+
+L4gOrderKeyPart =
+	value: AnyL4gExpression
+	direction: ('asc' | 'desc')?
+
+// Read [ALIAS] KEY = a;b, Read [ALIAS] =: the first clause of a database statement
+// The index name may be left out, and so may the value (the key is then read from the current field values).
+L4gDatabaseKey =
+	name: 'ident'?
+	'='
+	value: AnyL4gExpression?
+
+///////////////
+// OTHER STATEMENTS
+///////////////
+
+// A = 1, [F:ALIAS]FIELD = x, X(2) = y
+// A = 1, A += 1
+L4gAssignmentStatement =
+	target: AnyL4gExpression
+	operator: ('=' | '+=' | '-=' | '*=' | '/=')
+	value: AnyL4gExpression
+
+// Openo, Wrseq, System, Infbox, Resume, Break and the other instructions that need no typed shape.
+// The arguments are loose: expressions, clauses, commas and `=` in the order they were written.
+L4gCommandStatement =
+	verb: ('ident' | 'default')
+	arguments: L4gCommandArgumentList
+
+L4gCommandArgumentList = AnyL4gCommandArgument*
+
+AnyL4gCommandArgument =
+	AnyL4gExpression
+	| L4gCommandClause
+	| L4gCommandPunctuation
+
+// Where cond, With a = 1, From x, Sql "..", As [ALIAS], To n, Step n, By k, Using n, Order, Asc, Desc
+// A loose clause: a command takes any clause word in any order with a list of operands (`By`, `Asc`, `Desc` and the
+// others have no typed clause). Typed statements use AnyL4gClause. Biome precedent: `CssGenericDelimiter`.
+L4gCommandClause =
+	keyword: (
+		'where' | 'with' | 'from' | 'sql' | 'as' | 'to' | 'step' | 'by' | 'using'
+		| 'order' | 'asc' | 'desc' | 'first' | 'last' | 'for'
+	)
+	operands: L4gExpressionList
+
+L4gCommandPunctuation =
+	value_token: (',' | '=')
+
+// func SCRIPT.FUNC(args)
+L4gExpressionStatement =
+	expression: AnyL4gExpression
+
+///////////////
+// EXPRESSIONS
+///////////////
+
+AnyL4gExpression =
+	L4gBinaryExpression
+	| L4gKeyValueExpression
+	| L4gRangeExpression
+	| L4gMemberExpression
+	| L4gUnaryExpression
+	| L4gParenthesizedExpression
+	| L4gCallExpression
+	| L4gFuncExpression
+	| L4gDynamicFuncExpression
+	| L4gFieldReference
+	| L4gClassReference
+	| L4gLabelReference
+	| L4gNameReference
+	| L4gNumberLiteralExpression
+	| L4gStringLiteralExpression
+	| L4gDateLiteralExpression
+	| L4gNewInstanceExpression
+	| L4gJavaBridgeCallExpression
+	| L4gBogusExpression
+
+L4gExpressionList = (AnyL4gExpression (',' AnyL4gExpression)*)
+
+// Operator precedence and associativity are not verified against the engine; see `L4G.md`.
+L4gBinaryExpression =
+	left: AnyL4gExpression
+	operator: (
+		'|' | '&' | 'or' | 'xor' | '?' | 'and' | '=' | '<>' | '!=' | '<' | '>' | '<=' | '>='
+		| '+' | '-' | '*' | '/' | '%' | '^'
+	)
+	right: AnyL4gExpression
+
+// a;b;c. A trailing `;` is allowed: `Wrseq x; Using [F]`.
+L4gKeyValueExpression =
+	items: L4gKeyValueList
+
+L4gKeyValueList = (AnyL4gExpression (';' AnyL4gExpression)* ';'?)
+
+// 1..50, or an open range 1..
+L4gRangeExpression =
+	start: AnyL4gExpression
+	dot2: '..'
+	end: AnyL4gExpression?
+
+L4gUnaryExpression =
+	operator: ('-' | '+' | '!' | 'not')
+	argument: AnyL4gExpression
+
+L4gParenthesizedExpression =
+	'('
+	expression: AnyL4gExpression
+	')'
+
+// GACTX.USER, OBJ.PROP(2)
+L4gMemberExpression =
+	object: AnyL4gExpression
+	'.'
+	member: L4gLiteralName
+
+// A call, a built-in function call or an array index: left$(a, 2), TAB(1), [L]X(2, 3)
+// Which of these it is depends on what the callee names, not on the syntax.
+L4gCallExpression =
+	callee: AnyL4gExpression
+	arguments: L4gArguments
+
+L4gArguments =
+	'('
+	arguments: L4gExpressionList
+	')'
+
+// func SCRIPT.FUNC(args), func FUNC(args)
+L4gFuncExpression =
+	keyword: ('func' | 'fmet')
+	name: L4gQualifiedName
+	arguments: L4gArguments?
+
+// func =EXPRESSION with(args)
+L4gDynamicFuncExpression =
+	keyword: ('func' | 'fmet')
+	'='
+	target: AnyL4gExpression
+	with: 'with'?
+	arguments: L4gArguments?
+
+L4gQualifiedName =
+	parts: L4gNamePartList
+
+L4gNamePartList = (AnyL4gNamePart ('.' AnyL4gNamePart)*)
+
+AnyL4gNamePart = L4gLiteralName | L4gBogusNamePart
+
+// [F:ALIAS], [ALIAS], [L], [M:MASK], [S]
+L4gClassReference =
+	'['
+	prefix: L4gClassPrefix?
+	alias: L4gAliasReference?
+	']'
+
+// The `F:` of `[F:ALIAS]`
+L4gClassPrefix =
+	value: 'ident'
+	':'
+
+// The class and alias reference followed, with no blank between, by a field name: [F:ALIAS]FIELD
+L4gFieldReference =
+	class: L4gClassReference
+	field: L4gLiteralName
+
+L4gAliasReference =
+	value: 'ident'
+
+// An alias where it is declared: `[ALIAS]` after a file or a mask.
+L4gAliasBinding =
+	'['
+	prefix: L4gClassPrefix?
+	name: L4gNameBinding?
+	']'
+
+// A date written between brackets: [17/05/2019], [0/0/0]
+L4gDateLiteralExpression =
+	value: 'l4g_date_literal'
+
+// A name that introduces a variable, parameter, declarator, column or subprogram.
+L4gNameBinding =
+	value: 'ident'
+
+// A name that uses a binding.
+L4gNameReference =
+	value: 'ident'
+
+// A name that is looked up in a dictionary or on an object, not bound in the script: members, field names and the
+// parts of a qualified name.
+L4gLiteralName =
+	value: 'ident'
+
+// $LABEL, or a bare name alone on a line
+L4gLabelBinding =
+	value_token: ('l4g_label_literal' | 'ident')
+
+// $LABEL, or a bare label name
+L4gLabelReference =
+	value_token: ('l4g_label_literal' | 'ident')
+
+L4gNumberLiteralExpression =
+	value: 'l4g_number_literal'
+
+L4gStringLiteralExpression =
+	value: 'l4g_string_literal'
+
+// NewInstance CLASS, NewInstance CLASS(args) AllocGroup GROUP, and the deprecated NewInstance =GROUP , CLASS.
+// `NewInstance` is a contextual keyword: a name everywhere else.
+L4gNewInstanceExpression =
+	keyword: 'newinstance'
+	legacy_group: L4gLegacyAllocGroup?
+	class: AnyL4gExpression
+	arguments: L4gArguments?
+	alloc_group: L4gAllocGroupClause?
+
+// =INSTANCE , : the deprecated way to name the allocation group before the class
+L4gLegacyAllocGroup =
+	'='
+	group: AnyL4gExpression
+	','
+
+// AllocGroup NULL, AllocGroup INSTANCE
+L4gAllocGroupClause =
+	keyword: 'allocgroup'
+	group: AnyL4gExpression
+
+// Funciu = "CLASS:METHOD" Using [ALIAS] With (args): a call through the Java bridge, with the bridge server named by
+// the alias. `Funciu` is a contextual keyword: a name everywhere else.
+L4gJavaBridgeCallExpression =
+	keyword: 'funciu'
+	'='
+	target: AnyL4gExpression
+	using: L4gUsingClause?
+	with: 'with'?
+	arguments: L4gArguments?

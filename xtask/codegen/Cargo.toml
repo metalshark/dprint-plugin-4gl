@@ -1,0 +1,21 @@
+[package]
+name                   = "xtask_codegen"
+description            = "Grammar and formatter stub generator for the 4GL crates (vendored from Biome, cut to one language)"
+version.workspace      = true
+authors.workspace      = true
+edition.workspace      = true
+rust-version.workspace = true
+repository.workspace   = true
+license.workspace      = true
+publish.workspace      = true
+
+[dependencies]
+anyhow            = { workspace = true }
+biome_string_case = { workspace = true }
+biome_ungrammar   = { workspace = true }
+bpaf              = { workspace = true }
+proc-macro2       = { workspace = true }
+quote             = { workspace = true }
+
+[lints]
+workspace = true

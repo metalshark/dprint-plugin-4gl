@@ -1,6 +1,7 @@
 [workspace]
 resolver = "2"
 members         = [
+  "xtask/codegen",
   "xtask/ungrammar",
 ]
 
@@ -13,6 +14,20 @@ repository   = "https://github.com/metalshark/dprint-plugin-4gl"
 license      = "MIT OR Apache-2.0"
 # Distribution is by GitHub releases only; nothing is published to crates.io until the crates are upstreamed.
 publish      = false
+
+[workspace.dependencies]
+# Biome 0.7.3 from crates.io, exact pins (exact `=` pins; CI builds with `--locked`, so the lock cannot drift).
+# `biome_formatter` keeps only the features the formatter uses: `deserialize` would link the JSON parser into the `.wasm`.
+biome_string_case = "=0.7.3"
+
+# This repository.
+biome_ungrammar   = { path = "xtask/ungrammar" }
+
+# Third party, versions as Biome 0.7.3 uses them.
+anyhow            = "1.0.104"
+bpaf              = { version = "0.9.29", features = ["derive"] }
+proc-macro2       = "1.0.107"
+quote             = "1.0.47"
 
 [workspace.lints.clippy]
 # https://rust-lang.github.io/rust-clippy/rust-1.100.0/index.html
