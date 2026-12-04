@@ -1,0 +1,24 @@
+[package]
+name                   = "tests_macros"
+description            = "Procedural macros that generate one test per fixture file (vendored from Biome)"
+version.workspace      = true
+authors.workspace      = true
+edition.workspace      = true
+rust-version.workspace = true
+repository.workspace   = true
+license.workspace      = true
+publish.workspace      = true
+
+[lib]
+proc-macro = true
+
+[dependencies]
+biome_string_case = { workspace = true }
+globwalk          = { workspace = true }
+proc-macro-error3 = { workspace = true }
+proc-macro2       = { workspace = true }
+quote             = { workspace = true }
+syn               = { workspace = true }
+
+[lints]
+workspace = true

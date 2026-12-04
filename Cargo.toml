@@ -3,6 +3,7 @@ resolver = "2"
 members         = [
   "crates/biome_l4g_factory",
   "crates/biome_l4g_syntax",
+  "crates/tests_macros",
   "xtask/codegen",
   "xtask/ungrammar",
 ]
@@ -36,9 +37,12 @@ biome_ungrammar   = { path = "xtask/ungrammar" }
 # Third party, versions as Biome 0.7.3 uses them.
 anyhow            = "1.0.104"
 bpaf              = { version = "0.9.29", features = ["derive"] }
+globwalk          = "0.9.1"
+proc-macro-error3 = { version = "3.1.1", default-features = false }
 proc-macro2       = "1.0.107"
 quote             = "1.0.47"
 serde             = { version = "1.0.229", features = ["derive"] }
+syn               = "3.0.10"
 
 [workspace.lints.clippy]
 # https://rust-lang.github.io/rust-clippy/rust-1.100.0/index.html
