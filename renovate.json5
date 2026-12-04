@@ -1,0 +1,49 @@
+{
+  // The pinned tool versions in `scripts/check-dprint-plugin.sh` (dprint), `scripts/check-wasm-guest.sh`
+  // (wasm-tools) and `scripts/lint.sh` (actionlint, shellcheck) are bumped by hand: each needs the SHA-256 of its release archives changed with the version, which
+  // Renovate cannot compute, so no custom manager is configured for them.
+  "$schema": "https://docs.renovatebot.com/renovate-schema.json",
+  "timezone": "Europe/London",
+  "schedule": [
+    "before 9am on monday"
+  ],
+  "extends": [
+    "config:best-practices",
+    "helpers:pinGitHubActionDigestsToSemver"
+  ],
+  "minimumReleaseAge": "3 days",
+  "lockFileMaintenance": {
+    "enabled": false
+  },
+  "assignees": [
+    "metalshark"
+  ],
+  "packageRules": [
+    {
+      "groupName": "github-actions",
+      "matchManagers": [
+        "github-actions"
+      ]
+    },
+    {
+      "groupName": "Rust crates",
+      "matchManagers": [
+        "cargo"
+      ],
+      "matchFileNames": [
+        "Cargo.toml",
+        "crates/**",
+        "xtask/**"
+      ]
+    },
+    {
+      // The `biome_*` crates move together, so they are updated by hand when this plugin moves to a new Biome
+      // release. `dprint-core` is the plugin protocol (schema 4): a manual upgrade.
+      "matchPackageNames": [
+        "/^biome_/",
+        "dprint-core"
+      ],
+      "enabled": false
+    }
+  ]
+}

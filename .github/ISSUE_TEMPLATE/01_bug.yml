@@ -1,0 +1,53 @@
+name: Bug Report
+description: Report a possible bug or regression
+title: 'bug: <TITLE>'
+labels: ['S-Needs triage']
+type: Bug
+body:
+  - type: markdown
+    attributes:
+      value: Thank you for submitting the bug! We'll try to triage it as soon as we can.
+  - type: markdown
+    attributes:
+      value: |
+        Bug reports that don't follow this template will be closed.
+        Please provide a clear and concise description of what the bug is.
+        Never paste proprietary source code, names or data. Reduce the input to a small neutral snippet.
+  - type: textarea
+    id: environment
+    attributes:
+      label: Environment information
+      description: Paste the output of `dprint --version`, the version of this plugin, and the lines of your dprint.json that load the plugin and configure it (the `plugins` entry and the `l4g` section). Please review them first, in case there is anything you don't want to share.
+      value: |
+        <details>
+
+        ```text
+        dprint --version:
+        plugin version:
+
+        dprint.json (plugins and l4g section):
+        ```
+
+        </details>
+    validations:
+      required: true
+  - type: textarea
+    id: steps-to-reproduce
+    attributes:
+      label: What happened?
+      description: |
+        Provide a detailed list of steps that reproduce the issue, with a minimal input snippet.
+        The more information and included steps, the quicker your report can be triaged and addressed!
+      placeholder: |
+        1.
+        2.
+    validations:
+      required: true
+  - type: textarea
+    id: expected-result
+    attributes:
+      label: Expected result
+      description: Describe what you expected to happen.
+      placeholder: It should not throw an error.
+    validations:
+      required: true

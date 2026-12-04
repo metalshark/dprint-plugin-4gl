@@ -1,0 +1,26 @@
+name: Build and check the dprint plugin
+description: >-
+  Build the plugin module with the wasm profile and run it through the pinned dprint CLI on the fixtures, the
+  plugin specs and the configuration and file error cases. The repository must be checked out first.
+
+outputs:
+  wasm:
+    description: Path of the built module, relative to the repository root.
+    value: target/wasm32-unknown-unknown/wasm/dprint_plugin_4gl.wasm
+
+runs:
+  using: composite
+  steps:
+    - name: Install toolchain
+      uses: ./.github/actions/setup-rust
+      with:
+        targets: wasm32-unknown-unknown
+    - name: Build the plugin
+      shell: bash
+      run: cargo build --profile wasm --locked --target wasm32-unknown-unknown -p dprint-plugin-4gl --features wasm
+    - name: Check the module's imports, exports and size
+      shell: bash
+      run: scripts/check-wasm-guest.sh target/wasm32-unknown-unknown/wasm/dprint_plugin_4gl.wasm
+    - name: Run the module in dprint
+      shell: bash
+      run: scripts/check-dprint-plugin.sh target/wasm32-unknown-unknown/wasm/dprint_plugin_4gl.wasm

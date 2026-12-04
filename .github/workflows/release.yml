@@ -1,0 +1,187 @@
+# Publishes a GitHub release when the workspace version on main has no release yet, in the form
+# dprint's plugin registry (plugins.dprint.dev) needs:
+#   * the tag is `x.y.z`: no leading `v`, no dash (the registry refuses a tag with a dash);
+#   * the assets are named exactly `plugin.wasm` and `schema.json`, with a `SHA256SUMS` file beside them;
+#   * a tag or an asset is never replaced or moved: the registry caches a URL for good, so a bad release
+#     is superseded by the next patch version.
+# The module is built once, run through dprint on the fixtures, attested, and attached after the
+# `release` environment is approved.
+name: Release
+
+on:
+  push:
+    branches:
+      - main
+    paths:
+      - 'Cargo.toml'
+  workflow_dispatch:
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+
+env:
+  CARGO_TERM_COLOR: always
+
+jobs:
+  # Wait for the CI run on this commit and stop unless it passed. The release is started by the same push that
+  # starts CI, so the run is polled for until it finishes. A later push cancels the CI run of an earlier commit;
+  # the release of that commit then stops, and a release is started again on the commit that is kept.
+  ci:
+    name: Wait for CI
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    permissions:
+      actions: read
+    steps:
+      - name: Wait for a green CI run on this commit
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          started=$SECONDS
+          while true; do
+            runs=$(gh run list --repo "$GITHUB_REPOSITORY" --workflow ci.yml --branch main --commit "$GITHUB_SHA" \
+              --json status,conclusion --jq 'map(select(.status != "completed" or .conclusion != "cancelled"))')
+            if [ "$(jq length <<< "$runs")" -gt 0 ]; then
+              if [ "$(jq 'map(select(.status != "completed")) | length' <<< "$runs")" -eq 0 ]; then
+                if [ "$(jq 'map(select(.conclusion == "success")) | length' <<< "$runs")" -gt 0 ]; then
+                  echo "CI passed on ${GITHUB_SHA}"
+                  exit 0
+                fi
+                echo "::error::CI did not pass on ${GITHUB_SHA}; the release is not started"
+                exit 1
+              fi
+            elif [ $((SECONDS - started)) -gt 300 ]; then
+              echo "::error::No CI run found for ${GITHUB_SHA}, or it was cancelled"
+              exit 1
+            fi
+            sleep 30
+          done
+
+  # Read the workspace version, and stop when it is 0.0.0 or already released.
+  version:
+    name: Check the version
+    needs: ci
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    outputs:
+      version: ${{ steps.check.outputs.version }}
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Check the version
+        id: check
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          version=$(scripts/release.sh version)
+          if [ "$version" = "0.0.0" ]; then
+            echo "Version 0.0.0 is never released"
+            exit 0
+          fi
+          # The skip is an optimisation: the build is not started for a released version. The publish job
+          # repeats this test after the approval, and that repeat is the guard that matters.
+          released=$(scripts/release.sh released "$version")
+          if [ "$released" = yes ]; then
+            echo "${version} is already released"
+            exit 0
+          fi
+          echo "version=${version}" >> "$GITHUB_OUTPUT"
+
+  build:
+    name: Build the plugin
+    needs: version
+    if: needs.version.outputs.version
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    permissions:
+      contents: read
+      attestations: write
+      id-token: write
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      # The same steps as the CI plugin job.
+      - name: Build the plugin and run it in dprint
+        id: plugin
+        uses: ./.github/actions/build-plugin
+      - name: Name the assets and write their checksums
+        env:
+          VERSION: ${{ needs.version.outputs.version }}
+          WASM: ${{ steps.plugin.outputs.wasm }}
+        run: |
+          mkdir dist
+          cp "$WASM" dist/plugin.wasm
+          cp schema.json dist/schema.json
+          # The schema in the repository carries 0.0.0 in its `$id`; the release copy carries the tag, as
+          # dprint-plugin-json does.
+          sed -i "s#/dprint-plugin-4gl/0\.0\.0/#/dprint-plugin-4gl/${VERSION}/#" dist/schema.json
+          if ! grep -qF "/dprint-plugin-4gl/${VERSION}/schema.json" dist/schema.json; then
+            echo "::error::The id in schema.json does not carry ${VERSION}"
+            exit 1
+          fi
+          (cd dist && sha256sum plugin.wasm schema.json > SHA256SUMS)
+      - name: Attest build provenance
+        uses: actions/attest@1e69f48acb82d1966a394da916b4c1698aa569d6 # v4.2.2
+        with:
+          subject-path: |
+            ./dist/plugin.wasm
+            ./dist/schema.json
+      - name: Upload the assets
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: release-assets
+          path: ./dist/*
+          if-no-files-found: error
+
+  publish:
+    name: Publish the release
+    needs: [version, build]
+    runs-on: ubuntu-latest
+    # The deployment is approved manually by a maintainer, as Biome does.
+    environment: release
+    timeout-minutes: 10
+    permissions:
+      contents: write
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          # The release notes are the commits since the previous release tag.
+          fetch-depth: 0
+          persist-credentials: false
+      - name: Download the assets
+        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: release-assets
+          path: dist
+      - name: Create the release
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          VERSION: ${{ needs.version.outputs.version }}
+        run: |
+          # Never replace a release: the registry caches its URLs for good.
+          released=$(scripts/release.sh released "$VERSION")
+          if [ "$released" = yes ]; then
+            echo "::error::${VERSION} already exists and is never replaced"
+            exit 1
+          fi
+          (cd dist && sha256sum --check --strict SHA256SUMS)
+          sum=$(cut -d ' ' -f 1 <<< "$(grep ' plugin.wasm$' dist/SHA256SUMS)")
+          # The release notes follow dprint's own plugins: "## Changes" (the user-facing commits since the
+          # previous release), then "## Install" with the `dprint config add` command, the `l4g` section and the
+          # pinned form.
+          scripts/release.sh notes "$VERSION" "$sum" > notes.md
+          # A draft first, then published, so the tag and the assets appear together.
+          gh release create "${VERSION}" dist/plugin.wasm dist/schema.json dist/SHA256SUMS \
+            --draft --target "$GITHUB_SHA" --title "${VERSION}" --notes-file notes.md
+          gh release edit "${VERSION}" --draft=false

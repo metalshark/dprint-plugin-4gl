@@ -1,0 +1,25 @@
+name: Set up Rust
+description: Install the pinned toolchain from rust-toolchain.toml with the caches of the CI jobs.
+
+inputs:
+  components:
+    description: Extra toolchain components, comma separated.
+    default: ''
+  targets:
+    description: Extra compilation targets, comma separated.
+    default: ''
+  github-token:
+    description: Token the toolchain installer uses to avoid rate limits.
+    default: ${{ github.token }}
+
+runs:
+  using: composite
+  steps:
+    - name: Install toolchain
+      uses: moonrepo/setup-rust@abb2d32350334249b178c401e5ec5836e0cd88d3 # v1.3.0
+      with:
+        components: ${{ inputs.components }}
+        targets: ${{ inputs.targets }}
+        cache-base: main
+      env:
+        GITHUB_TOKEN: ${{ inputs.github-token }}

@@ -1,0 +1,11 @@
+blank_issues_enabled: false
+contact_links:
+  - name: Biome issues
+    url: https://github.com/biomejs/biome/issues
+    about: Problems with Biome itself, rather than this plugin, belong in the Biome repository
+  - name: Feature requests
+    url: https://github.com/metalshark/dprint-plugin-4gl/discussions/new
+    about: Please use a new GitHub discussion to propose ideas or feature requests
+  - name: Support
+    url: https://github.com/metalshark/dprint-plugin-4gl/discussions/new
+    about: This issue tracker is not for support questions. Please start a discussion.
