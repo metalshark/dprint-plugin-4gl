@@ -1,0 +1,4 @@
+A = 1
+# biome-ignore format: columns line up
+B   =   2 :  C=3
+D=4

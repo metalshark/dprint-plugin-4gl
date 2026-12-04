@@ -1,0 +1,6 @@
+# biome-ignore-start format: printed layout
+If A=1
+    B   = 2
+   Endif
+# biome-ignore-end format: printed layout
+C=3

@@ -1,0 +1,6 @@
+Call CHECK(A, &
+# dprint-ignore-start
+&   B)   From ULIB
+C=3
+# dprint-ignore-end
+D  =  4

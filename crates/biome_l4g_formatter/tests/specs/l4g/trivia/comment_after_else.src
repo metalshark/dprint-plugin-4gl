@@ -1,0 +1,6 @@
+If A=1
+B=2
+Else  # other
+B=3
+# inside
+Endif

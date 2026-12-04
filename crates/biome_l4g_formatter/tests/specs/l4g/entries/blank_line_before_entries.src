@@ -1,0 +1,6 @@
+Subprog FIRST
+End
+Subprog SECOND
+End
+$LABEL
+Return

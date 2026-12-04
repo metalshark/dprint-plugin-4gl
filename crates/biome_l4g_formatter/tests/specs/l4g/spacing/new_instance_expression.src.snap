@@ -1,0 +1,37 @@
+---
+source: crates/biome_l4g_formatter/tests/spec_test.rs
+expression: snapshot
+---
+# Input
+
+```src
+OBJ=NewInstance  C_CLASS(CTX,NullUuid,1,this,"N")  AllocGroup  this
+QRY(N)=NewInstance C_CLASS AllocGroup Null
+OBJ2=NewInstance =[L]GROUPINST,C_CLASS
+
+```
+
+# Output
+
+-----
+Indent style: Space
+Indent width: 2
+Line ending: LF
+Line width: 120
+Keyword case: Title
+Function case: Lower
+Identifier case: Keep
+Class case: Keep
+Align declarations: true
+Split declarations: false
+Max blank lines: 1
+Trailing newline: true
+Format with errors: false
+-----
+
+```src
+OBJ = NewInstance C_CLASS(CTX, nulluuid, 1, this, "N") AllocGroup this
+QRY(N) = NewInstance C_CLASS AllocGroup null
+OBJ2 = NewInstance = [L]GROUPINST, C_CLASS
+
+```

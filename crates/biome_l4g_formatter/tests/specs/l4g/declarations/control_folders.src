@@ -1,0 +1,4 @@
+local   Inpbox "Title"   from SCRIPT   at A_POS   with A_PREV   mask [MSK]
+&   folder   mask [F1]
+&  ,  invfol mask [F2H]
+&   as [F1]

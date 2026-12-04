@@ -1,0 +1,6 @@
+Subprog A
+  # biome-ignore-start format: region
+  B   = 2
+  D   = 3 # biome-ignore-end format: end
+  E   = 4
+End

@@ -1,0 +1,3 @@
+Const LIMIT
+Local Integer I
+Local Char MESSAGE(250)

@@ -1,0 +1,4 @@
+Subprog TEST(CODE, AMOUNT)
+Value Char CODE()
+Variable Decimal AMOUNT
+End

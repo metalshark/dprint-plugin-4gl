@@ -1,0 +1,5 @@
+# biome-ignore format: keep the loop
+For I = 1 To 3
+    B   = 2
+Next
+C=3

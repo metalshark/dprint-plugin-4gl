@@ -1,0 +1,6 @@
+Gosub FIRST
+$FIRST
+A = 1
+B = 2
+Return
+C = 3

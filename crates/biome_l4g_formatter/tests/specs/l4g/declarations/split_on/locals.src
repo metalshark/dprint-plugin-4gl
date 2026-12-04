@@ -1,0 +1,2 @@
+Local Integer I, NB, TOTAL
+Local Char MESSAGE(250)

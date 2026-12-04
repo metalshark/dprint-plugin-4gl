@@ -1,0 +1,2 @@
+Execsql   "select  1"    From   DB
+Openo FILE_NAME ,   1

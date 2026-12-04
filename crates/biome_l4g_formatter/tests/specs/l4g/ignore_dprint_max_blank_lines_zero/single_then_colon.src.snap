@@ -1,0 +1,41 @@
+---
+source: crates/biome_l4g_formatter/tests/spec_test.rs
+expression: snapshot
+---
+# Input
+
+```src
+If A
+  # dprint-ignore
+  B   =   2 : C=3 &
+  : D=3
+Endif
+
+```
+
+# Output
+
+-----
+Indent style: Space
+Indent width: 2
+Line ending: LF
+Line width: 120
+Keyword case: Title
+Function case: Lower
+Identifier case: Keep
+Class case: Keep
+Align declarations: true
+Split declarations: false
+Max blank lines: 0
+Trailing newline: true
+Format with errors: false
+-----
+
+```src
+If A
+  # dprint-ignore
+  B   =   2 : C=3 &
+  : D=3
+Endif
+
+```

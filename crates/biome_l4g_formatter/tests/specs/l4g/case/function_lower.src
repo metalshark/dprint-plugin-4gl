@@ -1,0 +1,2 @@
+TOTAL = LEN(NAME) + NUM$(CODE)
+A = LEFT$(NAME, 2)

@@ -1,0 +1,6 @@
+Subprog TEST(CODE)
+Value Char CODE()
+Local File BPCUSTOMER [BPC]
+Local Integer I
+I = 1
+End

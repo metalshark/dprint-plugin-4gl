@@ -1,0 +1,2 @@
+Global Onkey 179 Titled "TITLE" Gosub LABEL
+Local Onkey 180 Titled "TITLE" Call SUB(1) From SCRIPT

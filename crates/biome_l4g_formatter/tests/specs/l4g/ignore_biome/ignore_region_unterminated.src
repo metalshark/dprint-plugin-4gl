@@ -1,0 +1,4 @@
+A=1
+# biome-ignore-start format: rest of file
+B   = 2
+C=3

@@ -1,0 +1,5 @@
+A=1
+# about the subprog
+Subprog F(X)
+Value X
+End

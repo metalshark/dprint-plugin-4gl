@@ -1,0 +1,1 @@
+MESSAGE = fn1(left$(num$(first_argument_name_here_long) + "-" + num$(second_argument_name_here_long) + "-" + num$(third_argument_name_long), 20), second)

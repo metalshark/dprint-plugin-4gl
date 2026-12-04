@@ -1,0 +1,5 @@
+# biome-ignore-start format: x
+B   =   2
+# biome-ignore-end format: x
+# after
+C  =  3

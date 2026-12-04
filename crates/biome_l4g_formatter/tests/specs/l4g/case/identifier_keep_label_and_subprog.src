@@ -1,0 +1,6 @@
+Gosub Setup
+Call Worker From ULIB
+$setup
+Return
+Subprog Worker
+End

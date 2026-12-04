@@ -1,0 +1,3 @@
+For (Char 5) From ABC Sql "x" As [ABC]
+  A = 1
+Next

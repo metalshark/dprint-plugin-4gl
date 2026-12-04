@@ -1,0 +1,5 @@
+$FIRST
+Trbegin [BPC]
+Write [BPC]
+Return
+A = 1

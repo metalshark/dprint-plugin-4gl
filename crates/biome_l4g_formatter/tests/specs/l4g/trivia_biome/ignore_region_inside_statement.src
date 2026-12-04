@@ -1,0 +1,6 @@
+Call CHECK(A, &
+# biome-ignore-start format: inside
+&   B)   From ULIB
+C=3
+# biome-ignore-end format: inside
+D  =  4

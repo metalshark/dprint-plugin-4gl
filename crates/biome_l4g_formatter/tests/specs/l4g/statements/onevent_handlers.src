@@ -1,0 +1,5 @@
+onevent EVENT_ONE call HANDLER(ZC,  [M]N)   from SCRIPT
+ONEVENT EVENT_TWO GOSUB $LABEL from SCRIPT
+Onevent EVENT_THREE Call HANDLER
+onkey 178 Titled BUTTON call HANDLER(ZC) from SCRIPT
+Onkey 2 Titled BUTTON gosub LABEL

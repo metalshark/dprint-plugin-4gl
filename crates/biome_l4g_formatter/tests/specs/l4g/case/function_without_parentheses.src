@@ -1,0 +1,6 @@
+If LEN = 0 And [S]LEN = 1
+  A = 1
+Endif
+Local Integer ABS
+B = ABS + ABS
+ABS = 2

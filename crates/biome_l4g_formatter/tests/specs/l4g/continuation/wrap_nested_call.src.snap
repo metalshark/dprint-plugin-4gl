@@ -1,0 +1,34 @@
+---
+source: crates/biome_l4g_formatter/tests/spec_test.rs
+expression: snapshot
+---
+# Input
+
+```src
+MESSAGE = left$(num$(FIRST_VALUE_NAME) + "-" + num$(SECOND_VALUE_NAME), 20) + mid$(THIRD_VALUE_NAME_LONG, 1, 5) + right$(FOURTH_VALUE_NAME, 3) + FIFTH
+
+```
+
+# Output
+
+-----
+Indent style: Space
+Indent width: 2
+Line ending: LF
+Line width: 120
+Keyword case: Title
+Function case: Lower
+Identifier case: Keep
+Class case: Keep
+Align declarations: true
+Split declarations: false
+Max blank lines: 1
+Trailing newline: true
+Format with errors: false
+-----
+
+```src
+MESSAGE = left$(num$(FIRST_VALUE_NAME) + "-" + num$(SECOND_VALUE_NAME), 20) + mid$(THIRD_VALUE_NAME_LONG, 1, 5)
+&   + right$(FOURTH_VALUE_NAME, 3) + FIFTH
+
+```

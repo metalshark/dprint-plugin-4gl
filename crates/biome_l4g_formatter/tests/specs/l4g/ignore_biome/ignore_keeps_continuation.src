@@ -1,0 +1,4 @@
+# biome-ignore format: long call
+Call CHECK(A,
+&   B)   From ULIB
+D=4

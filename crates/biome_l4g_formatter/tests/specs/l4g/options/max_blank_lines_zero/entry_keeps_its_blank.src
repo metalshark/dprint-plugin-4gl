@@ -1,0 +1,9 @@
+Subprog FIRST
+  A=1
+
+
+End
+
+
+Subprog SECOND
+End

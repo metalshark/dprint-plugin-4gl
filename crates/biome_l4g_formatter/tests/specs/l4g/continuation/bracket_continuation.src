@@ -1,0 +1,4 @@
+For (Char A(10), Char B(10)) From "5" Sql WSQL(1..4) As [
+& ALIAS]
+  X = 1
+Next

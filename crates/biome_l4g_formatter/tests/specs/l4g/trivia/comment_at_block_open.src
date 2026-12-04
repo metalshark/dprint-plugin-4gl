@@ -1,0 +1,6 @@
+If A=1  # open
+# first
+B=2
+# last
+Endif  # close
+C=3

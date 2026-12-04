@@ -1,0 +1,5 @@
+If A
+  # dprint-ignore
+  B   =   2 &
+
+Endif

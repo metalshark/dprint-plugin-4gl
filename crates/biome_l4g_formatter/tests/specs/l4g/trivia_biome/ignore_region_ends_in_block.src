@@ -1,0 +1,6 @@
+If A=1
+# biome-ignore-start format: x
+B   =   2
+Endif
+# biome-ignore-end format: x
+C  =  3

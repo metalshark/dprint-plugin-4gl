@@ -1,0 +1,6 @@
+Subprog TEST
+If A = 1
+# explain
+B = 2
+Endif
+End

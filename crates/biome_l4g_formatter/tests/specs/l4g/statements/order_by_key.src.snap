@@ -1,0 +1,41 @@
+---
+source: crates/biome_l4g_formatter/tests/spec_test.rs
+expression: snapshot
+---
+# Input
+
+```src
+Filter [F:TBLA] Where A=1 Order  By Key IDXA=[F:TBLA]FLDA Asc;[F:TBLA]FLDB Desc
+Filter [F:TBLA] Order by key IDXA   Desc
+Link [TBLA] Where A = 1 Order By Key IDXA = FLDA ; FLDB Desc As [TBLB]
+Filter [F:TBLA] Order By Key IDXA(3)
+Filter [F:TBLA] Order By Key IDXA( 1)  Desc
+
+```
+
+# Output
+
+-----
+Indent style: Space
+Indent width: 2
+Line ending: LF
+Line width: 120
+Keyword case: Title
+Function case: Lower
+Identifier case: Keep
+Class case: Keep
+Align declarations: true
+Split declarations: false
+Max blank lines: 1
+Trailing newline: true
+Format with errors: false
+-----
+
+```src
+Filter [F:TBLA] Where A = 1 Order By Key IDXA = [F:TBLA]FLDA Asc ; [F:TBLA]FLDB Desc
+Filter [F:TBLA] Order By key IDXA Desc
+Link [TBLA] Where A = 1 Order By Key IDXA = FLDA ; FLDB Desc As [TBLB]
+Filter [F:TBLA] Order By Key IDXA(3)
+Filter [F:TBLA] Order By Key IDXA(1) Desc
+
+```

@@ -1,0 +1,6 @@
+# biome-ignore-start format: keep
+If A=1
+    B   = 2
+   Endif
+# biome-ignore-end format: keep
+C=3

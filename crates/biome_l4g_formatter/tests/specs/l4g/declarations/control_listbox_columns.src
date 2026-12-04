@@ -1,0 +1,4 @@
+Local Inpbox "Title" From SCRIPT Mask [MSK]
+&  listbox [LST]   TABLEDEF
+&   [L]ROWS(1)=[F:LST]FIELD1 using "K:6X" titled HEAD(1),
+&   [L]ROWS(2) = [F:LST]FIELD2   Using ""   Titled HEAD(2)

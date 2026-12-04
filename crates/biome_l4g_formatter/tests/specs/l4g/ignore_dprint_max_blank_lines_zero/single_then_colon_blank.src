@@ -1,0 +1,6 @@
+If A
+  # dprint-ignore
+  B   =   2 &
+
+  : D=3
+Endif

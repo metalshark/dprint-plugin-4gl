@@ -1,0 +1,8 @@
+Subprog FIRST
+  # biome-ignore-start format: open region
+  B   = 2
+End
+
+Subprog SECOND
+  C=3
+End

@@ -1,0 +1,3 @@
+OBJ=NewInstance  C_CLASS(CTX,NullUuid,1,this,"N")  AllocGroup  this
+QRY(N)=NewInstance C_CLASS AllocGroup Null
+OBJ2=NewInstance =[L]GROUPINST,C_CLASS

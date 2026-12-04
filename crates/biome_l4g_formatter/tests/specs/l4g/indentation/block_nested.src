@@ -1,0 +1,10 @@
+Subprog OUTER(N)
+Value Integer N
+For I = 1 To N
+While J < I
+If J = 2
+Break
+Endif
+Wend
+Next
+End

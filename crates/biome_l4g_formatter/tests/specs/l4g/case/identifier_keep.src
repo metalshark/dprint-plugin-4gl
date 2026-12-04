@@ -1,0 +1,5 @@
+Local Integer COUNT
+local char Name(10)
+count = 1
+NAME = "x"
+UNDECLARED = Count

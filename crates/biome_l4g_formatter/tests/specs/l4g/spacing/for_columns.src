@@ -1,0 +1,2 @@
+For (Char CODE(20), Integer N) From "5" Sql "select 1" As [TMP]
+Next

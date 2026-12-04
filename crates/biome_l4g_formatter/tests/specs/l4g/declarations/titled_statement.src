@@ -1,0 +1,4 @@
+local Inpbox "Title" from SCRIPT at A_POS with A_PREV mask [MSK]
+& as [MSK]
+titled   [MSK]   TIT
+Return

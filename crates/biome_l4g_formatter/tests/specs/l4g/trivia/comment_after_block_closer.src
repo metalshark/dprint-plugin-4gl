@@ -1,0 +1,5 @@
+While A<3
+B=2
+Wend  # close
+# after
+C=3

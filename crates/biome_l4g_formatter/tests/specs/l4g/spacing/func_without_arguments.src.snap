@@ -1,0 +1,37 @@
+---
+source: crates/biome_l4g_formatter/tests/spec_test.rs
+expression: snapshot
+---
+# Input
+
+```src
+ZONE=func SCRIPT.GET_VALUE-1
+Call SUBPROGRAM(func SCRIPT.GET_A,func SCRIPT.GET_B)
+RES=fmet OBJ.ARR(1).METHOD()
+
+```
+
+# Output
+
+-----
+Indent style: Space
+Indent width: 2
+Line ending: LF
+Line width: 120
+Keyword case: Title
+Function case: Lower
+Identifier case: Keep
+Class case: Keep
+Align declarations: true
+Split declarations: false
+Max blank lines: 1
+Trailing newline: true
+Format with errors: false
+-----
+
+```src
+ZONE = func SCRIPT.GET_VALUE - 1
+Call SUBPROGRAM(func SCRIPT.GET_A, func SCRIPT.GET_B)
+RES = fmet OBJ.ARR(1).METHOD()
+
+```

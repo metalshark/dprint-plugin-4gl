@@ -1,0 +1,6 @@
+# dprint-ignore-start
+If A=1
+    B   = 2
+   Endif
+# dprint-ignore-end
+C=3

@@ -1,0 +1,2 @@
+Local Char TAB(20)(1 .. 3)
+Local Integer GRID ( 2 , 3 )

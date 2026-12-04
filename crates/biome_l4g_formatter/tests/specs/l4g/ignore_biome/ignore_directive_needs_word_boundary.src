@@ -1,0 +1,5 @@
+A=1
+# biome-ignore-startx format: not a directive
+B   = 2
+# biome-ignore-endx format: end
+C=3

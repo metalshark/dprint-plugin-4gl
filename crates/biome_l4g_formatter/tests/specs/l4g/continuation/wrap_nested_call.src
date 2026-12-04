@@ -1,0 +1,1 @@
+MESSAGE = left$(num$(FIRST_VALUE_NAME) + "-" + num$(SECOND_VALUE_NAME), 20) + mid$(THIRD_VALUE_NAME_LONG, 1, 5) + right$(FOURTH_VALUE_NAME, 3) + FIFTH

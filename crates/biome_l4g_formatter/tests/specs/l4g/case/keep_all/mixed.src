@@ -1,0 +1,3 @@
+local integer Count
+READ [bpc]BPC0 = count
+A = LEN(count)

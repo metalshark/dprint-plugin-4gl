@@ -1,0 +1,4 @@
+A=1
+#biome-ignore format: no space after the hash
+B   = 2
+C=3

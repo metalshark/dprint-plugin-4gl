@@ -1,0 +1,8 @@
+Case CODE
+When "A", "B"
+Gosub FIRST
+When "C"
+Gosub SECOND
+When Default
+Gosub OTHER
+Endcase

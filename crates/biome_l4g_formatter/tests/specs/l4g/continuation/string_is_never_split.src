@@ -1,0 +1,1 @@
+MESSAGE = "a string that is far longer than the line width allows and is never broken across lines even so, because strings stay whole"

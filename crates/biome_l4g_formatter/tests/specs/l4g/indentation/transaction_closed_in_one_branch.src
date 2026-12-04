@@ -1,0 +1,6 @@
+Trbegin [BPC]
+If A = 1
+Write [BPC]
+Commit
+Endif
+B = 1

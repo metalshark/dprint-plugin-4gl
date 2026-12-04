@@ -1,0 +1,3 @@
+Funprog TWICE(N)
+Value Integer N
+End N * 2

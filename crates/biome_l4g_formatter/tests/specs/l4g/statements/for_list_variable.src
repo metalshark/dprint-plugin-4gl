@@ -1,0 +1,8 @@
+If A
+for [L]TYPE=[V]CST_A,[V]CST_B
+N=1
+next
+for V='A'
+N=2
+next
+Endif

@@ -1,0 +1,7 @@
+$SETUP
+# biome-ignore format: keep the label body
+$LOOP
+    B   = 2
+    C=3
+Return
+D=4

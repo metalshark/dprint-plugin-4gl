@@ -1,0 +1,5 @@
+For [BPC] Where BPCNUM > "A"
+If fstat = 0
+Count = Count + 1
+Endif
+Next

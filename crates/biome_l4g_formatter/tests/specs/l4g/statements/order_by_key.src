@@ -1,0 +1,5 @@
+Filter [F:TBLA] Where A=1 Order  By Key IDXA=[F:TBLA]FLDA Asc;[F:TBLA]FLDB Desc
+Filter [F:TBLA] Order by key IDXA   Desc
+Link [TBLA] Where A = 1 Order By Key IDXA = FLDA ; FLDB Desc As [TBLB]
+Filter [F:TBLA] Order By Key IDXA(3)
+Filter [F:TBLA] Order By Key IDXA( 1)  Desc

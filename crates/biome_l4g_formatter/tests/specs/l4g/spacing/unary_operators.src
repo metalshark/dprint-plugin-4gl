@@ -1,0 +1,6 @@
+A = - QTY
+B = -1
+If Not FOUND
+Endif
+If ! fstat
+Endif

@@ -1,0 +1,5 @@
+subprog test(a)
+value integer a
+if a = 1
+endif
+END

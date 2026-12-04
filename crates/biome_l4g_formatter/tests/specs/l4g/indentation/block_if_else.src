@@ -1,0 +1,10 @@
+Subprog TEST(A)
+Value Integer A
+If A = 1
+A = 2
+Elsif A = 2
+A = 3
+Else
+A = 4
+Endif
+End

@@ -1,0 +1,2 @@
+[F:BPC]BPCNAM = "x"
+A = [BPC]BPCNUM ( 0 )

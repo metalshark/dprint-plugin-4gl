@@ -1,0 +1,4 @@
+Read [bpc]BPC0 = CODE
+A = [f:bpc]BPCNAM
+B = [l]X
+C = [s]fstat

@@ -1,0 +1,6 @@
+A=1  # one
+# two
+
+If A=1  # open
+B=2
+Endif

@@ -1,0 +1,4 @@
+boxact [BOX]
+BOXINP [BOX] using REPLY
+setmode A, B,C
+Selbox [L]LIST

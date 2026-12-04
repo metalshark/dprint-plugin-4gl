@@ -1,0 +1,37 @@
+---
+source: crates/biome_l4g_formatter/tests/spec_test.rs
+expression: snapshot
+---
+# Input
+
+```src
+Call CHECK(A,
+&  B) From ULIB
+X = 1 + 2
+&  + 3
+
+```
+
+# Output
+
+-----
+Indent style: Space
+Indent width: 2
+Line ending: LF
+Line width: 120
+Keyword case: Title
+Function case: Lower
+Identifier case: Keep
+Class case: Keep
+Align declarations: true
+Split declarations: false
+Max blank lines: 1
+Trailing newline: true
+Format with errors: false
+-----
+
+```src
+Call CHECK(A, B) From ULIB
+X = 1 + 2 + 3
+
+```
