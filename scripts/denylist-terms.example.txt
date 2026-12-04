@@ -1,0 +1,7 @@
+# Copy to scripts/denylist-terms.txt (untracked: it is listed in .gitignore) and add
+# one forbidden term per line. Comments and blank lines are ignored.
+# Do not commit real customer, partner or site names to this public repository.
+#
+# Example shapes only:
+# =ACME
+# secretproject

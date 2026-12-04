@@ -1,0 +1,170 @@
+#!/bin/bash
+# Scanner for this public repository, used as a pre-push hook and in CI. Install the hook with:
+#   cp scripts/pre-push .git/hooks/pre-push && chmod +x .git/hooks/pre-push
+#
+# Checks, each failing the run. Text is scanned wherever it is: code, comments, fixtures, snapshots,
+# commit messages and file names.
+#   1. commit metadata: author and committer e-mail of every scanned commit must be the noreply address
+#      (skipped when CHECK_AUTHORS=0, which CI sets because pull requests come from other authors);
+#   2. the full diff of every scanned commit (`-m` so merge commits show their changes, `--text` so a
+#      fixture marked `-text` is read too), added lines and file names;
+#   3. with --worktree: staged, unstaged and untracked files; with --tree: every tracked file at HEAD;
+#   4. a hard fail when no range is given and neither refs/remotes/upstream/main nor refs/remotes/origin/main
+#      exists, unless STANDALONE=1 (first push of a new repository: every commit is scanned).
+# What it looks for:
+#   - extra terms (one per line, `=word` for a whole word) from scripts/denylist-terms.txt, a local file that
+#     is not tracked (see .gitignore), or from the SITE_TERMS_TEXT variable (CI passes a secret);
+#   - script-file citations of the form NAME.src:line, where NAME has an upper-case letter (neutral fixture
+#     names are lower case);
+#   - site custom-prefix identifiers: an upper-case word starting X, Y or Z followed by two or more upper-case
+#     letters or digits, as Sage custom objects are named; ordinary words in CUSTOM_ALLOW are ignored;
+#   - absolute local paths, e-mail addresses, secret shapes, private addresses and tenant hosts.
+# Limits: it cannot stop `git push --no-verify` and it is absent on a fresh clone; CI runs it over the pushed
+# range, so a bypassed push is still caught there.
+#
+# Needs bash (NUL-separated file names).
+# Usage: git push (reads refs on stdin) | scripts/pre-push [--worktree] [--tree] [--range A..B]
+# Environment:
+#   NOREPLY_EMAIL     default 146708+metalshark@users.noreply.github.com
+#   SITE_TERMS        default <repo>/scripts/denylist-terms.txt (copy from denylist-terms.example.txt)
+#   SITE_TERMS_TEXT   extra terms, one per line, in addition to the file
+#   CHECK_AUTHORS     0 skips the author and committer check
+HERE=$(cd "$(dirname "$0")/.." && pwd)
+NOREPLY_EMAIL="${NOREPLY_EMAIL:-146708+metalshark@users.noreply.github.com}"
+SITE_TERMS="${SITE_TERMS:-$HERE/scripts/denylist-terms.txt}"
+SITE_TERMS_TEXT="${SITE_TERMS_TEXT:-}"
+CHECK_AUTHORS="${CHECK_AUTHORS:-1}"
+
+WORKTREE=0
+TREE=0
+RANGE=""
+while [ $# -gt 0 ]; do
+  case "$1" in
+    --worktree) WORKTREE=1 ;;
+    --tree) TREE=1 ;;
+    --range) RANGE="${2:?--range needs A..B}"; shift ;;
+    *) echo "pre-push: unknown argument $1" >&2; exit 2 ;;
+  esac
+  shift
+done
+
+# scan runs at the end of pipelines (a subshell), so every failure is recorded in this file: the one channel.
+FAILFILE=$(mktemp "${TMPDIR:-/tmp}/pre-push-fail.XXXXXX")
+trap 'rm -f "$FAILFILE"' EXIT
+report() { echo "pre-push: $*" >&2; echo 1 > "$FAILFILE"; }
+
+base=""
+revnot=()
+if [ -z "$RANGE" ]; then
+  for r in refs/remotes/upstream/main refs/remotes/origin/main; do
+    if git rev-parse --verify -q "$r" >/dev/null; then base="$r"; break; fi
+  done
+  # A standalone repository's first push has no remote main yet: scan every commit, and diff
+  # files against the empty tree. Set STANDALONE=1 to allow it; a fork must always have a base.
+  if [ -n "$base" ]; then
+    revnot=(--not "$base")
+  elif [ "${STANDALONE:-0}" = 1 ]; then
+    base=$(git hash-object -t tree /dev/null)
+  elif [ "$TREE" = 0 ]; then
+    echo "pre-push: neither upstream/main nor origin/main exists; refusing to run (STANDALONE=1 for a first push of a new repository, or pass --range)" >&2
+    exit 1
+  fi
+fi
+
+# Extra terms as one extended regex (comments and blanks dropped).
+terms_re=""
+terms_text=""
+[ -f "$SITE_TERMS" ] && terms_text=$(cat "$SITE_TERMS")
+[ -n "$SITE_TERMS_TEXT" ] && terms_text=$(printf '%s\n%s\n' "$terms_text" "$SITE_TERMS_TEXT")
+if [ -n "$terms_text" ]; then
+  terms_re=$(printf '%s\n' "$terms_text" | sed -e 's/#.*//' -e 's/[[:space:]]*$//' | grep -v '^$' | sed 's/[][\.*^$+?(){}|/]/\\&/g' | sed 's/^=\(.*\)$/(^|[^A-Za-z0-9_])\1([^A-Za-z0-9_]|$)/' | paste -sd'|' -)
+fi
+path_re='(/Users/[A-Za-z0-9._-]+|/home/[A-Za-z0-9._-]+|/Volumes/[A-Za-z0-9._-]+|/private/(var|tmp)/|/var/folder[s]/|(^|[^A-Za-z0-9._/-])(/tmp/|~/)[A-Za-z0-9._-]|[A-Za-z]:\\Users\\[A-Za-z0-9._-]+|\\\\[A-Za-z0-9._-]+\\[A-Za-z0-9._$-]+)'
+email_re='[A-Za-z0-9._%+-]+@[A-Za-z0-9-]+(\.[A-Za-z0-9-]+)*\.[A-Za-z]{2,}'
+# A script citation: a name with an upper-case letter, `.src`, then `:line`. Diagnostics of neutral fixtures
+# print lower-case names, so they are not matched.
+citation_re='[A-Za-z0-9_]*[A-Z][A-Za-z0-9_]*\.(src|SRC):[0-9]+'
+# A site custom identifier: X, Y or Z followed by two or more upper-case letters or digits, as a whole word.
+custom_re='(^|[^A-Za-z0-9])[X-Z][A-Z0-9]{2,}([^A-Za-z0-9]|$)'
+# Ordinary words and placeholders that fit custom_re (whole words, matched after stripping the delimiters).
+custom_allow_re='^(X+|XOR|XML|XSD|XSLT|XPATH|YES|YEAR|ZERO|ZIP|ZONE|ZOOM|ZMASK)$'
+# Secret shapes. Bare values are matched only for password-like names; token, secret, key and credential
+# names need a quoted value, because a parser's own code is full of variables called token.
+secret_key_re='sk_(live|test)_[A-Za-z0-9]{10,}|AIza[0-9A-Za-z_-]{35}|eyJ[A-Za-z0-9_-]{10,}\.[A-Za-z0-9_-]{10,}|(Basic|Bearer)[[:space:]]+[A-Za-z0-9+/=._-]{12,}'
+secret_re='(AKIA[0-9A-Z]{16}|gh[pousr]_[A-Za-z0-9]{30,}|github_pat_[A-Za-z0-9_]{30,}|xox[abprs]-[A-Za-z0-9-]{10,}|sk-[A-Za-z0-9]{32,}|-----BEGIN [A-Z ]*PRIVATE KEY-----|'"$secret_key_re"'|(password|passwd|pwd)[[:space:]]*[:=][[:space:]]*[^[:space:]"'"'"',;)(]{6,}|(password|passwd|pwd|secret|api[_-]?key|token|credential|bearer|authorization)[[:space:]]*[:=][[:space:]]*["'"'"'][^"'"'"' ]{6,}["'"'"'])'
+# Private addresses and vendor or platform tenant hosts. Public documentation hosts are allowed.
+host_re='((^|[^0-9.])(10\.[0-9]{1,3}|192\.168|172\.(1[6-9]|2[0-9]|3[01]))\.[0-9]{1,3}\.[0-9]{1,3}([^0-9]|$)|[A-Za-z0-9-]+(\.[A-Za-z0-9-]+)*\.(sagex3|salesforce|force|sage)\.com)'
+host_allow_re='(^|[^A-Za-z0-9-])(online-help\.sagex3\.com|developer\.sage\.com|developer\.salesforce\.com|help\.salesforce\.com|login\.salesforce\.com|test\.salesforce\.com)$'
+
+# scan <label>: reads text on stdin ("+..." lines of a diff, or file content).
+scan() {
+  label="$1"
+  data=$(cat)
+  [ -z "$data" ] && return 0
+  if [ -n "$terms_re" ]; then
+    h=$(printf '%s\n' "$data" | grep -i -E "$terms_re" | head -3)
+    [ -n "$h" ] && report "$label: listed term" && printf '%s\n' "$h" >&2
+  fi
+  h=$(printf '%s\n' "$data" | grep -E -o "$citation_re" | head -3)
+  [ -n "$h" ] && report "$label: script citation" && printf '%s\n' "$h" >&2
+  h=$(printf '%s\n' "$data" | grep -E -o "$custom_re" | sed -E 's/[^A-Za-z0-9]//g' | grep -v -E "$custom_allow_re" | sort -u | head -3)
+  [ -n "$h" ] && report "$label: custom-prefix identifier" && printf '%s\n' "$h" >&2
+  h=$(printf '%s\n' "$data" | grep -E "$path_re" | head -3)
+  [ -n "$h" ] && report "$label: absolute local path" && printf '%s\n' "$h" >&2
+  h=$(printf '%s\n' "$data" | grep -E -o "$email_re" | grep -v -i -E '(@users\.noreply\.github\.com|^noreply@|@([a-z0-9-]+\.)*example\.(com|org|net)$|\.(invalid|test|example)$)' | head -3)
+  [ -n "$h" ] && report "$label: e-mail address" && printf '%s\n' "$h" >&2
+  h=$(printf '%s\n' "$data" | grep -E "$secret_re" | head -3)
+  [ -n "$h" ] && report "$label: secret-like text" && printf '%s\n' "$h" >&2
+  h=$(printf '%s\n' "$data" | grep -E -o "$host_re" | grep -v -E "$host_allow_re" | head -3)
+  [ -n "$h" ] && report "$label: private address or tenant host" && printf '%s\n' "$h" >&2
+  return 0
+}
+
+# Commits to scan: a range, the refs git pushes (stdin), or HEAD for a manual run.
+commits=""
+if [ -n "$RANGE" ]; then
+  commits=$(git rev-list "$RANGE") || report "cannot list the commits of $RANGE"
+elif [ -n "$base" ] || [ "${STANDALONE:-0}" = 1 ]; then
+  refs=""
+  if [ ! -t 0 ] && [ "$WORKTREE" = 0 ] && [ "$TREE" = 0 ]; then
+    while read -r _ local_sha _ _; do
+      [ "$local_sha" = "0000000000000000000000000000000000000000" ] && continue
+      refs="$refs $local_sha"
+    done
+  else
+    refs=$(git rev-parse HEAD)
+  fi
+  for sha in $refs; do
+    commits="$commits $(git rev-list "$sha" "${revnot[@]}")"
+  done
+fi
+
+for c in $commits; do
+  short=$(git rev-parse --short "$c")
+  if [ "$CHECK_AUTHORS" != 0 ]; then
+    for who in ae ce; do
+      e=$(git log -1 --format="%$who" "$c")
+      [ "$e" != "$NOREPLY_EMAIL" ] && report "commit $short: $who is '$e', must be $NOREPLY_EMAIL"
+    done
+  fi
+  git log -1 --format='%an%n%cn%n%B' "$c" | scan "commit $short message"
+  git diff-tree --root -m -p --text --no-color --no-ext-diff "$c" | grep -a -E '^(\+|diff --git)' | scan "commit $short diff"
+done
+
+if [ "$WORKTREE" = 1 ]; then
+  git diff HEAD --text --no-color --no-ext-diff | grep -a -E '^(\+|diff --git)' | scan "working tree diff"
+  while IFS= read -r -d '' f; do
+    grep -Iq . "$f" 2>/dev/null || { printf '%s\n' "$f" | scan "untracked file name $f"; continue; }
+    { printf '%s\n' "$f"; cat "$f"; } | scan "untracked $f"
+  done < <(git ls-files -o -z --exclude-standard)
+fi
+
+if [ "$TREE" = 1 ]; then
+  # Every text line of every tracked file, prefixed with its path and line number.
+  git ls-files -z | tr '\0' '\n' | scan "tracked file names"
+  git grep -a -n -e '' -- . ':!Cargo.lock' ':!*.wasm' | scan "tracked files"
+fi
+
+[ -s "$FAILFILE" ] || exit 0
+echo "pre-push: refused" >&2
+exit 1
