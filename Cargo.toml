@@ -1,8 +1,12 @@
 [workspace]
 resolver = "2"
 members         = [
+  "crates/biome_l4g_syntax",
   "xtask/codegen",
   "xtask/ungrammar",
+]
+default-members = [
+  "crates/biome_l4g_syntax",
 ]
 
 [workspace.package]
@@ -11,6 +15,8 @@ authors      = ["dprint-plugin-4gl contributors"]
 edition      = "2024"
 rust-version = "1.100.1"
 repository   = "https://github.com/metalshark/dprint-plugin-4gl"
+keywords     = ["dprint", "formatter", "parser", "sage-x3", "4gl"]
+categories   = ["development-tools", "parser-implementations"]
 license      = "MIT OR Apache-2.0"
 # Distribution is by GitHub releases only; nothing is published to crates.io until the crates are upstreamed.
 publish      = false
@@ -18,6 +24,7 @@ publish      = false
 [workspace.dependencies]
 # Biome 0.7.3 from crates.io, exact pins (exact `=` pins; CI builds with `--locked`, so the lock cannot drift).
 # `biome_formatter` keeps only the features the formatter uses: `deserialize` would link the JSON parser into the `.wasm`.
+biome_rowan       = "=0.7.3"
 biome_string_case = "=0.7.3"
 
 # This repository.
@@ -28,6 +35,7 @@ anyhow            = "1.0.104"
 bpaf              = { version = "0.9.29", features = ["derive"] }
 proc-macro2       = "1.0.107"
 quote             = "1.0.47"
+serde             = { version = "1.0.229", features = ["derive"] }
 
 [workspace.lints.clippy]
 # https://rust-lang.github.io/rust-clippy/rust-1.100.0/index.html

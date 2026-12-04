@@ -1,0 +1,20 @@
+[package]
+name                   = "biome_l4g_syntax"
+description            = "SyntaxKind and common rowan definitions for biome_l4g_parser"
+version.workspace      = true
+authors.workspace      = true
+edition.workspace      = true
+rust-version.workspace = true
+repository.workspace   = true
+license.workspace      = true
+keywords.workspace     = true
+categories.workspace   = true
+publish.workspace      = true
+
+[dependencies]
+biome_rowan       = { workspace = true, features = ["serde"] }
+biome_string_case = { workspace = true }
+serde             = { workspace = true }
+
+[lints]
+workspace = true
