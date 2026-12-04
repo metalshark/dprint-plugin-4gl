@@ -1,0 +1,29 @@
+[package]
+name                   = "biome_l4g_parser"
+description            = "Sage X3 4GL (L4G) parser for Biome"
+version.workspace      = true
+authors.workspace      = true
+edition.workspace      = true
+rust-version.workspace = true
+repository.workspace   = true
+license.workspace      = true
+keywords.workspace     = true
+categories.workspace   = true
+include                = ["src/**/*"]
+publish.workspace      = true
+
+[dependencies]
+biome_diagnostics = { workspace = true }
+biome_l4g_factory = { workspace = true }
+biome_l4g_syntax  = { workspace = true }
+biome_parser      = { workspace = true }
+biome_rowan       = { workspace = true }
+biome_string_case = { workspace = true }
+
+[dev-dependencies]
+biome_console = { workspace = true }
+insta        = { workspace = true }
+tests_macros  = { workspace = true }
+
+[lints]
+workspace = true

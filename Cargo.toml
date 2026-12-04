@@ -2,6 +2,7 @@
 resolver = "2"
 members         = [
   "crates/biome_l4g_factory",
+  "crates/biome_l4g_parser",
   "crates/biome_l4g_syntax",
   "crates/tests_macros",
   "xtask/codegen",
@@ -9,6 +10,7 @@ members         = [
 ]
 default-members = [
   "crates/biome_l4g_factory",
+  "crates/biome_l4g_parser",
   "crates/biome_l4g_syntax",
 ]
 
@@ -27,17 +29,23 @@ publish      = false
 [workspace.dependencies]
 # Biome 0.7.3 from crates.io, exact pins (exact `=` pins; CI builds with `--locked`, so the lock cannot drift).
 # `biome_formatter` keeps only the features the formatter uses: `deserialize` would link the JSON parser into the `.wasm`.
+biome_console     = "=0.7.3"
+biome_diagnostics = "=0.7.3"
+biome_parser      = "=0.7.3"
 biome_rowan       = "=0.7.3"
 biome_string_case = "=0.7.3"
 
 # This repository.
+biome_l4g_factory = { path = "crates/biome_l4g_factory" }
 biome_l4g_syntax  = { path = "crates/biome_l4g_syntax" }
 biome_ungrammar   = { path = "xtask/ungrammar" }
+tests_macros      = { path = "crates/tests_macros" }
 
 # Third party, versions as Biome 0.7.3 uses them.
 anyhow            = "1.0.104"
 bpaf              = { version = "0.9.29", features = ["derive"] }
 globwalk          = "0.9.1"
+insta             = "1.49.0"
 proc-macro-error3 = { version = "3.1.1", default-features = false }
 proc-macro2       = "1.0.107"
 quote             = "1.0.47"
