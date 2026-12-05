@@ -201,9 +201,10 @@ jobs:
           SITE_TERMS_TEXT: ${{ secrets.DENYLIST_TERMS }}
           CHECK_AUTHORS: '0'
         run: |
-          # A new branch or a manual run has no usable base: scan the history of the head.
+          # A new branch, a force push (the base is not an ancestor) or a manual run: scan the history of the head.
           range="$HEAD_SHA"
-          if [ -n "$BASE_SHA" ] && ! [[ "$BASE_SHA" =~ ^0+$ ]] && [ "$EVENT_NAME" != workflow_dispatch ]; then
+          if [ -n "$BASE_SHA" ] && [ "$EVENT_NAME" != workflow_dispatch ] \
+            && git merge-base --is-ancestor "$BASE_SHA" "$HEAD_SHA" 2>/dev/null; then
             range="${BASE_SHA}..${HEAD_SHA}"
           fi
           git checkout --quiet "$HEAD_SHA"
