@@ -8,7 +8,8 @@ use biome_formatter::comments::{
 use biome_formatter::formatter::Formatter;
 use biome_formatter::{Format, FormatRefWithRule, FormatResult, FormatRule, write};
 use biome_l4g_syntax::{L4gLanguage, L4gSyntaxKind, L4gSyntaxNode, L4gSyntaxToken, TextRange};
-use biome_rowan::SyntaxTriviaPieceComments;
+use biome_rowan::{SyntaxTriviaPieceComments, TextSize};
+use std::cell::Cell;
 
 pub type L4gComments = Comments<L4gLanguage>;
 
@@ -56,8 +57,13 @@ impl Format<L4gFormatContext> for FormatL4gTrailingComments<'_> {
     }
 }
 
-#[derive(Eq, PartialEq, Copy, Clone, Debug, Default)]
-pub struct L4gCommentStyle;
+#[derive(Eq, PartialEq, Clone, Debug, Default)]
+pub struct L4gCommentStyle {
+    /// The start of the last token whose comments were placed, and where its text starts after the leading trivia.
+    /// Finding that start sums the leading trivia, and the comments of one token come one after another, so without
+    /// it a token with thousands of comment lines before it would cost a time quadratic in their number.
+    trimmed_start: Cell<Option<(TextSize, TextSize)>>,
+}
 
 /// The text of one comment as written back: as written, without trailing white space (comment text is never
 /// rewritten).
@@ -133,7 +139,16 @@ impl CommentStyle for L4gCommentStyle {
     ) -> CommentPlacement<Self::Language> {
         let piece = comment.piece().as_piece();
         let token = piece.token();
-        let leading = piece.text_range().start() < token.text_trimmed_range().start();
+        let token_start = token.text_range().start();
+        let trimmed_start = match self.trimmed_start.get() {
+            Some((start, trimmed)) if start == token_start => trimmed,
+            _ => {
+                let trimmed = token.text_trimmed_range().start();
+                self.trimmed_start.set(Some((token_start, trimmed)));
+                trimmed
+            }
+        };
+        let leading = piece.text_range().start() < trimmed_start;
         match Self::anchor(&token, leading) {
             Some((node, true)) if leading => CommentPlacement::leading(node, comment),
             Some((node, true)) => CommentPlacement::trailing(node, comment),
