@@ -1,0 +1,7 @@
+# should generate diagnostics
+Subprog SAMPLE(CODE)
+Value Char CODE
+Local Char WPWD(50)
+WPWD = CODE
+Return WPWD
+End

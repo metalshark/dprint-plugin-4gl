@@ -1,0 +1,43 @@
+---
+source: crates/biome_l4g_analyze/tests/spec_test/mod.rs
+expression: invalid.src
+---
+# Input
+```src
+Subprog ONE
+Call ECR_TRACE("input", 0) From GESECRAN
+End
+
+```
+
+# Diagnostics
+```
+invalid.src:2:1 lint/performance/noUnguardedTrace  FIXABLE  ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+  ! This trace is written on every call.
+  
+    1 │ Subprog ONE
+  > 2 │ Call ECR_TRACE("input", 0) From GESECRAN
+      │ ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    3 │ End
+    4 │ 
+  
+  i An unguarded trace fills the trace folder and prints the input values on every call.
+  
+  i Put the call under an If that tests the debug switch.
+  
+  i Safe fix: Suppress rule lint/performance/noUnguardedTrace for this line.
+  
+    1 1 │   Subprog ONE
+      2 │ + #·biome-ignore·lint/performance/noUnguardedTrace:·<explanation>
+    2 3 │   Call ECR_TRACE("input", 0) From GESECRAN
+    3 4 │   End
+  
+  i Safe fix: Suppress rule lint/performance/noUnguardedTrace for the whole file.
+  
+      1 │ + #·biome-ignore-all·lint/performance/noUnguardedTrace:·<explanation>·
+    1 2 │   Subprog ONE
+    2 3 │   Call ECR_TRACE("input", 0) From GESECRAN
+  
+
+```

@@ -1,0 +1,34 @@
+---
+source: crates/biome_l4g_analyze/tests/spec_test/mod.rs
+expression: invalid_caller_scope.src
+---
+# Input
+```src
+# The supervisor's own locals may be assigned here, but a neighbour declared in the same label marks a misspelling.
+$OUVRE
+Local Char SYMBOL2(50)
+SYMBOL = "SOH"
+Lock = SYMBOL2
+Return
+
+```
+
+# Diagnostics
+```
+invalid_caller_scope.src:4:1 lint/suspicious/noMisspelledAssignment ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+  ! This assigns to SYMBOL, which the script does not declare: did you mean SYMBOL2?
+  
+    2 │ $OUVRE
+    3 │ Local Char SYMBOL2(50)
+  > 4 │ SYMBOL = "SOH"
+      │ ^^^^^^
+    5 │ Lock = SYMBOL2
+    6 │ Return
+  
+  i Assigning an undeclared name creates a new local variable, so SYMBOL2 is left unchanged.
+  
+  i Correct the name to the declared one, or declare the new variable.
+  
+
+```

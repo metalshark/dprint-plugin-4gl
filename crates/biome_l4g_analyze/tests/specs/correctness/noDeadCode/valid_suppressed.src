@@ -1,0 +1,6 @@
+# should not generate diagnostics
+Subprog ONE
+Return
+# biome-ignore lint/correctness/noDeadCode: kept for the next release
+TEXTA = "a"
+End

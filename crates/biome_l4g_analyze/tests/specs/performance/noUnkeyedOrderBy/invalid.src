@@ -1,0 +1,6 @@
+# should generate diagnostics
+Local File TABLEA [AAA]
+Filter [AAA] Order By CODEA
+For [AAA] Order By CODEA Desc
+Next
+Filter [AAA] Order By CODEA Asc; TYPEA Desc

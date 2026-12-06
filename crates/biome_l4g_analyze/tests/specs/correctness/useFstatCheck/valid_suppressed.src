@@ -1,0 +1,9 @@
+# should not generate diagnostics
+Subprog SAMPLE(KEY)
+Value Char KEY
+Local File ORDER [ORD]
+Local Char TEXT(20)
+Read [ORD]CODE = KEY
+# biome-ignore lint/correctness/useFstatCheck: the record always exists here
+TEXT = [F:ORD]NAME
+End

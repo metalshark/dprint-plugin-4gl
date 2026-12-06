@@ -1,0 +1,37 @@
+---
+source: crates/biome_l4g_analyze/tests/spec_test/mod.rs
+expression: invalid_cursor.src
+---
+# Input
+```src
+Subprog MODIFIED(UPDDATTIM)
+   Value Char UPDDATTIM
+   Local Char QTEXT(250)
+   QTEXT = "SELECT TOP 1000 [A_0] FROM [B] WHERE [C_0] > '" + UPDDATTIM + "'"
+   For (Char COLNUM(20)) From "5" Sql QTEXT As [ALIASX]
+   Next
+End
+
+```
+
+# Diagnostics
+```
+invalid_cursor.src:4:4 lint/security/noFilterFromInput ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+  × The condition text QTEXT is built from an input parameter.
+  
+    2 │    Value Char UPDDATTIM
+    3 │    Local Char QTEXT(250)
+  > 4 │    QTEXT = "SELECT TOP 1000 [A_0] FROM [B] WHERE [C_0] > '" + UPDDATTIM + "'"
+      │    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    5 │    For (Char COLNUM(20)) From "5" Sql QTEXT As [ALIASX]
+    6 │    Next
+  
+  i A string literal that holds a condition is joined to input.
+  
+  i A condition assembled from input lets the caller change the selection.
+  
+  i Build the condition from fixed text and bind values through a validated list. Never join a caller value into a filter string.
+  
+
+```

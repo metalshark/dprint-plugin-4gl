@@ -1,0 +1,9 @@
+# should generate diagnostics
+Subprog ONE(INPUTA)
+Value Char INPUTA
+If INPUTA = "a"
+While INPUTA = "b"
+INPUTA = "c"
+Wend
+Endif
+End

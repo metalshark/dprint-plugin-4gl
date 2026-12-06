@@ -1,0 +1,36 @@
+---
+source: crates/biome_l4g_analyze/tests/spec_test/mod.rs
+expression: invalid.src
+---
+# Input
+```src
+# should generate diagnostics
+Subprog FINDIT(CODE)
+Value Char CODE
+Local Char CLAUSE(200)
+CLAUSE = " and CODE = '" + CODE + "'"
+End
+
+```
+
+# Diagnostics
+```
+invalid.src:5:1 lint/security/noFilterFromInput ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+  × The condition text CLAUSE is built from an input parameter.
+  
+    3 │ Value Char CODE
+    4 │ Local Char CLAUSE(200)
+  > 5 │ CLAUSE = " and CODE = '" + CODE + "'"
+      │ ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    6 │ End
+    7 │ 
+  
+  i A string literal that holds a condition is joined to input.
+  
+  i A condition assembled from input lets the caller change the selection.
+  
+  i Build the condition from fixed text and bind values through a validated list. Never join a caller value into a filter string.
+  
+
+```

@@ -1,0 +1,61 @@
+---
+source: crates/biome_l4g_analyze/tests/spec_test/mod.rs
+expression: invalid_blocks.src
+---
+# Input
+```src
+# should generate diagnostics
+Subprog SAMPLE
+Local File ORDER [ORD]
+Local Char TEXT(10)
+Gosub LABELA
+Trbegin [ORD]
+Write [ORD]
+Return
+Commit
+$LABELA
+TEXT = "a"
+Return
+TEXT = "b"
+End
+
+```
+
+# Diagnostics
+```
+invalid_blocks.src:9:1 lint/correctness/noDeadCode ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+  × This statement can never run.
+  
+     7 │ Write [ORD]
+     8 │ Return
+   > 9 │ Commit
+       │ ^^^^^^
+    10 │ $LABELA
+    11 │ TEXT = "a"
+  
+  i It follows an End or a Return in the same block.
+  
+  i Delete the unreachable statements, or move them before the exit.
+  
+
+```
+
+```
+invalid_blocks.src:13:1 lint/correctness/noDeadCode ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+  × This statement can never run.
+  
+    11 │ TEXT = "a"
+    12 │ Return
+  > 13 │ TEXT = "b"
+       │ ^^^^^^^^^^
+    14 │ End
+    15 │ 
+  
+  i It follows an End or a Return in the same block.
+  
+  i Delete the unreachable statements, or move them before the exit.
+  
+
+```

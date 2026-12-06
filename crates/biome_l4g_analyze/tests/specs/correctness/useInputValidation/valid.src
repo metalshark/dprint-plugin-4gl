@@ -1,0 +1,10 @@
+# should not generate diagnostics
+Subprog SAMPLE(INPUT, UNUSED)
+Value Char INPUT
+Value Char UNUSED
+Local Char COPY(10)
+If INPUT = ""
+  Return
+Endif
+COPY = INPUT
+End

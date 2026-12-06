@@ -1,0 +1,6 @@
+# should generate diagnostics
+Subprog SAMPLE
+Local Char QUERY(300)
+QUERY = "exec sp_who"
+Execsql From "5" Sql QUERY
+End

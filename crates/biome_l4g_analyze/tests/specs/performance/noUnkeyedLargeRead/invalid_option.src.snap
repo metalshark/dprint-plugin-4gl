@@ -1,0 +1,37 @@
+---
+source: crates/biome_l4g_analyze/tests/spec_test/mod.rs
+expression: invalid_option.src
+---
+# Input
+```src
+# should generate diagnostics
+Subprog SAMPLE
+Local File WIDGET [WID]
+Local File SORDER [SOR]
+For [WID]
+Next
+For [SOR]
+Next
+End
+
+```
+
+# Diagnostics
+```
+invalid_option.src:5:1 lint/performance/noUnkeyedLargeRead ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+  ! For on the large table WIDGET with no Where.
+  
+    3 │ Local File WIDGET [WID]
+    4 │ Local File SORDER [SOR]
+  > 5 │ For [WID]
+      │ ^^^^^^^^^
+    6 │ Next
+    7 │ For [SOR]
+  
+  i Every row of the table is read.
+  
+  i Add a Where on the key, or read through the key with Read or Link.
+  
+
+```

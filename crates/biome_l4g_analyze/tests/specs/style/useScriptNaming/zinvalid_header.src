@@ -1,0 +1,4 @@
+Local Integer COUNTA
+Local Integer COUNTB
+Local Integer COUNTC
+# should generate diagnostics

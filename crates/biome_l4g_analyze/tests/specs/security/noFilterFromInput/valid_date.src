@@ -1,0 +1,6 @@
+# should not generate diagnostics
+Subprog FINDIT(STAMP)
+Value Date STAMP
+Local Char CLAUSE(200)
+CLAUSE = " and DAT = " + num$(STAMP)
+End

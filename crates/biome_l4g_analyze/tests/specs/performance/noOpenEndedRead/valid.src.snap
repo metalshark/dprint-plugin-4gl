@@ -1,0 +1,14 @@
+---
+source: crates/biome_l4g_analyze/tests/spec_test/mod.rs
+expression: valid.src
+---
+# Input
+```src
+# should not generate diagnostics
+Subprog SAMPLE
+Local Char QUERY(300)
+QUERY = "select top 10 a from ORDERS"
+Execsql From "5" Sql QUERY
+End
+
+```

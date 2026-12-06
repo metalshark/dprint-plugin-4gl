@@ -1,0 +1,14 @@
+---
+source: crates/biome_l4g_analyze/tests/spec_test/mod.rs
+expression: valid_suppressed.src
+---
+# Input
+```src
+# should not generate diagnostics
+Subprog ONE
+Return
+# biome-ignore lint/correctness/noDeadCode: kept for the next release
+TEXTA = "a"
+End
+
+```

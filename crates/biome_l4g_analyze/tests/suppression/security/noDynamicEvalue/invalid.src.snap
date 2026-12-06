@@ -1,0 +1,47 @@
+---
+source: crates/biome_l4g_analyze/tests/spec_test/mod.rs
+expression: invalid.src
+---
+# Input
+```src
+Subprog ONE(INPUTA)
+Value Char INPUTA
+Local Char OUTA(200)
+OUTA = evalue(INPUTA)
+End
+
+```
+
+# Diagnostics
+```
+invalid.src:4:8 lint/security/noDynamicEvalue  FIXABLE  ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+  × This evalue call evaluates text that is built at run time.
+  
+    2 │ Value Char INPUTA
+    3 │ Local Char OUTA(200)
+  > 4 │ OUTA = evalue(INPUTA)
+      │        ^^^^^^^^^^^^^^
+    5 │ End
+    6 │ 
+  
+  i A value joined into the text can rewrite the expression that runs.
+  
+  i Name the variables in a fixed expression, call the function with func, or check the value for quotes and operators first.
+  
+  i Safe fix: Suppress rule lint/security/noDynamicEvalue for this line.
+  
+    2 2 │   Value Char INPUTA
+    3 3 │   Local Char OUTA(200)
+      4 │ + #·biome-ignore·lint/security/noDynamicEvalue:·<explanation>
+    4 5 │   OUTA = evalue(INPUTA)
+    5 6 │   End
+  
+  i Safe fix: Suppress rule lint/security/noDynamicEvalue for the whole file.
+  
+      1 │ + #·biome-ignore-all·lint/security/noDynamicEvalue:·<explanation>·
+    1 2 │   Subprog ONE(INPUTA)
+    2 3 │   Value Char INPUTA
+  
+
+```

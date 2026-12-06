@@ -1,0 +1,225 @@
+# `biome_l4g_analyze`
+
+Biome's Sage X3 4GL linter: 50 rules in seven groups, read from the syntax tree and the semantic model of `biome_l4g_semantic`, with Biome's suppression comments (`# biome-ignore lint/<group>/<rule>: reason`, `# biome-ignore-all ...`, and `# biome-ignore-start ...` / `# biome-ignore-end ...`). See [L4G.md](../../L4G.md#lint-rules) for how to run it.
+
+The entry point is `analyze(root, filter, options, emit_signal)`. A script the platform generates is not analysed: a file whose name starts with `W` (masks, windows, objects, classes, import templates, web services, price rules), or that opens with the web-service generator's banner (`is_generated`). A rule's options are the structs in `options`, put in the `AnalyzerOptions` under the rule's key; a rule without options takes none. `AnalysisFilter::default()` runs every rule; "recommended" marks the rules a host should turn on by default.
+
+## Rules
+
+### complexity
+
+#### `noLongSqlStatement`
+
+Disallow a very long SQL statement. Has options.
+
+#### `noLongSubprogram`
+
+Disallow a subprogram that is too long or too deeply nested. Has options.
+
+### correctness
+
+#### `noDeadCode`
+
+Disallow statements after an unconditional `End` or `Return`. Recommended.
+
+#### `noScalarIndexing`
+
+Disallow indexing a parameter that is declared without a dimension. Recommended.
+
+#### `noUnguardedDivision`
+
+Disallow dividing by a variable that is never tested. Recommended.
+
+#### `noUnreachableCleanup`
+
+Disallow cleanup that can never run. Recommended.
+
+#### `useFstatAfterWrite`
+
+Require `fstat` to be tested after a write. Recommended.
+
+#### `useFstatCheck`
+
+Require `fstat` to be tested before the fields of a record that was just read are used. Recommended.
+
+#### `useInputValidation`
+
+Require a test of each input before the script uses it.
+
+#### `useRollbackOnTrbegin`
+
+Require a `Rollback` in a script that opens a transaction. Recommended.
+
+#### `useWhereOnUpdateDelete`
+
+Require a `WHERE` on `UPDATE` and `DELETE`. Recommended.
+
+### nursery
+
+#### `noSqlServerOnlySyntax`
+
+Report SQL Server-only syntax.
+
+### performance
+
+#### `noCorrelatedSubquery`
+
+Disallow a correlated subquery. Recommended.
+
+#### `noFunctionOnColumn`
+
+Disallow a function on a column in `WHERE`. Recommended.
+
+#### `noLeadingLikeWildcard`
+
+Disallow `LIKE` with a leading wildcard. Recommended.
+
+#### `noNotInSubquery`
+
+Disallow `NOT IN` with a subquery. Recommended.
+
+#### `noOpenEndedRead`
+
+Disallow a read with no `TOP` and no `WHERE`. Recommended.
+
+#### `noOrAcrossColumns`
+
+Disallow `OR` between conditions on different columns.
+
+#### `noReadInLoop`
+
+Disallow a keyed read inside a loop.
+
+#### `noRepeatedRead`
+
+Disallow reading the same record twice in one subprogram.
+
+#### `noSqlSelectStar`
+
+Disallow `SELECT *`. Recommended.
+
+#### `noUnbracketedOr`
+
+Disallow an `or` that is not grouped with parentheses. Recommended.
+
+#### `noUnguardedTrace`
+
+Disallow a trace call that runs on every pass. Has options.
+
+#### `noUnkeyedLargeRead`
+
+Disallow a `For` or `Filter` with no `Where` on a large table. Recommended. Has options.
+
+#### `noUnkeyedOrderBy`
+
+Disallow `Order By` on a read that has no key and no `Where`.
+
+#### `useSqlRowLimit`
+
+Require a row limit with `ORDER BY`.
+
+### security
+
+#### `noCrossDatabaseOrCatalog`
+
+Disallow system catalogues and names in another database. Recommended.
+
+#### `noDirectX3Write`
+
+Disallow a direct SQL write to a standard table. Recommended. Has options.
+
+#### `noDynamicEvalue`
+
+Disallow `evalue` on text that is built at run time. Recommended.
+
+#### `noDynamicTableName`
+
+Disallow a table name that is built at run time. Recommended.
+
+#### `noFilterFromInput`
+
+Disallow a filter or `Where` condition that is built from input. Recommended.
+
+#### `noHardCodedLocation`
+
+Disallow host names, URLs, folders, e-mail addresses and paths written as string literals. Recommended. Has options.
+
+#### `noHardCodedSchema`
+
+Disallow a schema or folder name written in SQL text. Recommended. Has options.
+
+#### `noQuotedInputInSql`
+
+Disallow input joined inside a quoted SQL value. Recommended.
+
+#### `noSecretInOutput`
+
+Disallow a credential that reaches a trace, a file, a URL, a table or a caller. Recommended. Has options.
+
+#### `noSqlConcatenation`
+
+Disallow input joined into SQL text. Recommended.
+
+#### `noSqlExec`
+
+Disallow `EXEC` and `sp_executesql` in SQL text. Recommended.
+
+#### `noSystemCommand`
+
+Disallow operating-system commands, and file opens on a path chosen by input. Recommended.
+
+#### `useServiceAccessCheck`
+
+Require a user, site or company check in a web-service entry that writes. Has options.
+
+### style
+
+#### `noBackupFileName`
+
+Disallow a backup or old copy kept as a script. Recommended.
+
+#### `noCommentedCode`
+
+Disallow commented-out code. Recommended.
+
+#### `noMagicMenuNumber`
+
+Disallow a menu value typed as a number in a condition.
+
+#### `noUnusedInput`
+
+Disallow an input parameter that the script never reads.
+
+#### `noUnusedLocals`
+
+Disallow a local, or a label inside a program unit, that nothing uses. Recommended.
+
+#### `useScriptNaming`
+
+Require a custom script name and a header comment.
+
+### suspicious
+
+#### `noEqualsNull`
+
+Disallow a comparison with `NULL` using `=`. Recommended.
+
+#### `noMisspelledAssignment`
+
+Disallow an assignment to an undeclared variable whose name is one or two letters off a declared one that nothing assigns. Recommended.
+
+#### `noSwallowedError`
+
+Disallow an error handler that swallows the error. Recommended.
+
+#### `noUnassembledSql`
+
+Disallow SQL text that the tokeniser could not assemble. Recommended.
+
+#### `useOnerrgo`
+
+Require an `Onerrgo` handler in a script that writes. Recommended.
+
+## Tests
+
+`tests/specs/<group>/<rule>/` holds the fixtures of each rule and `tests/suppression/` the suppression tests. The test files and the ignored corpus test are listed in [CONTRIBUTING.md](../../CONTRIBUTING.md#test-files).

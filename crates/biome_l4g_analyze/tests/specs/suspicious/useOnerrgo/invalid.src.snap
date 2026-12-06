@@ -1,0 +1,69 @@
+---
+source: crates/biome_l4g_analyze/tests/spec_test/mod.rs
+expression: invalid.src
+---
+# Input
+```src
+# should generate diagnostics
+Subprog SAMPLE
+Local File ORDER [ORD]
+Local Char PATH(200)
+Write [ORD]
+Wrseq PATH
+Call OTHERJOB(1) From LIBRARY
+End
+Subprog OTHER
+Local Char QUERY(100)
+QUERY = "delete from ORDER where CODE = 'a'"
+Execsql From "5" Sql QUERY
+End
+
+```
+
+# Diagnostics
+```
+invalid.src:5:1 lint/suspicious/useOnerrgo ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+  ! 2 write with no Onerrgo handler in SAMPLE.
+  
+    3 │ Local File ORDER [ORD]
+    4 │ Local Char PATH(200)
+  > 5 │ Write [ORD]
+      │ ^^^^^^^^^^^
+    6 │ Wrseq PATH
+    7 │ Call OTHERJOB(1) From LIBRARY
+  
+  i Another statement that can fail.
+  
+    4 │ Local Char PATH(200)
+    5 │ Write [ORD]
+  > 6 │ Wrseq PATH
+      │ ^^^^^^^^^^
+    7 │ Call OTHERJOB(1) From LIBRARY
+    8 │ End
+  
+  i The script declares no Onerrgo, so a failure is not trapped.
+  
+  i Declare a handler that logs the error and returns or rolls back.
+  
+
+```
+
+```
+invalid.src:12:1 lint/suspicious/useOnerrgo ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+  ! 1 write with no Onerrgo handler in OTHER.
+  
+    10 │ Local Char QUERY(100)
+    11 │ QUERY = "delete from ORDER where CODE = 'a'"
+  > 12 │ Execsql From "5" Sql QUERY
+       │ ^^^^^^^^^^^^^^^^^^^^^^^^^^
+    13 │ End
+    14 │ 
+  
+  i The script declares no Onerrgo, so a failure is not trapped.
+  
+  i Declare a handler that logs the error and returns or rolls back.
+  
+
+```

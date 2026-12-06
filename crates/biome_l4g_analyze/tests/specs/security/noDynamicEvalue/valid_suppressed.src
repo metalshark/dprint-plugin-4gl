@@ -1,0 +1,7 @@
+# should not generate diagnostics
+Subprog ONE(INPUTA)
+Value Char INPUTA
+Local Char OUTA(200)
+# biome-ignore lint/security/noDynamicEvalue: the text is built from constants
+OUTA = evalue("[ABC]NUM = 1" + "")
+End

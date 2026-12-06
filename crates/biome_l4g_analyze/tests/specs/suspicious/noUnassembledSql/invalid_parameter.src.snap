@@ -1,0 +1,33 @@
+---
+source: crates/biome_l4g_analyze/tests/spec_test/mod.rs
+expression: invalid_parameter.src
+---
+# Input
+```src
+# should generate diagnostics
+Subprog SAMPLE(TEXT)
+Value Char TEXT
+Execsql From "5" Sql TEXT
+End
+
+```
+
+# Diagnostics
+```
+invalid_parameter.src:4:1 lint/suspicious/noUnassembledSql ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+  ! The SQL text of this statement could not be assembled.
+  
+    2 │ Subprog SAMPLE(TEXT)
+    3 │ Value Char TEXT
+  > 4 │ Execsql From "5" Sql TEXT
+      │ ^^^^^^^^^^^^^^^^^^^^^^^^^
+    5 │ End
+    6 │ 
+  
+  i No SQL text was found: the variable is never assigned in this script, or it is a parameter.
+  
+  i The other SQL rules read this statement with less certainty. Build the text from literal SQL and variables joined with +, and close every string and parenthesis.
+  
+
+```

@@ -1,0 +1,76 @@
+---
+source: crates/biome_l4g_analyze/tests/spec_test/mod.rs
+expression: invalid.src
+---
+# Input
+```src
+# should generate diagnostics
+Subprog ONE(INPUTA)
+Value Char INPUTA
+Call ECR_TRACE("input", 0) From GESECRAN
+Call ecr_trace("again", 1) From GESECRAN
+Case INPUTA
+When "A"
+Call ECR_TRACE("a", 0) From GESECRAN
+Endcase
+End
+
+```
+
+# Diagnostics
+```
+invalid.src:4:1 lint/performance/noUnguardedTrace ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+  ! This trace is written on every call.
+  
+    2 │ Subprog ONE(INPUTA)
+    3 │ Value Char INPUTA
+  > 4 │ Call ECR_TRACE("input", 0) From GESECRAN
+      │ ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    5 │ Call ecr_trace("again", 1) From GESECRAN
+    6 │ Case INPUTA
+  
+  i An unguarded trace fills the trace folder and prints the input values on every call.
+  
+  i Put the call under an If that tests the debug switch.
+  
+
+```
+
+```
+invalid.src:5:1 lint/performance/noUnguardedTrace ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+  ! This trace is written on every call.
+  
+    3 │ Value Char INPUTA
+    4 │ Call ECR_TRACE("input", 0) From GESECRAN
+  > 5 │ Call ecr_trace("again", 1) From GESECRAN
+      │ ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    6 │ Case INPUTA
+    7 │ When "A"
+  
+  i An unguarded trace fills the trace folder and prints the input values on every call.
+  
+  i Put the call under an If that tests the debug switch.
+  
+
+```
+
+```
+invalid.src:8:1 lint/performance/noUnguardedTrace ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+  ! This trace is written on every call.
+  
+     6 │ Case INPUTA
+     7 │ When "A"
+   > 8 │ Call ECR_TRACE("a", 0) From GESECRAN
+       │ ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+     9 │ Endcase
+    10 │ End
+  
+  i An unguarded trace fills the trace folder and prints the input values on every call.
+  
+  i Put the call under an If that tests the debug switch.
+  
+
+```

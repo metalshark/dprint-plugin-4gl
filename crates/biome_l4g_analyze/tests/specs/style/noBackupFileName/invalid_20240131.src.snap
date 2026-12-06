@@ -1,0 +1,28 @@
+---
+source: crates/biome_l4g_analyze/tests/spec_test/mod.rs
+expression: invalid_20240131.src
+---
+# Input
+```src
+# should generate diagnostics
+Local Integer COUNTA
+
+```
+
+# Diagnostics
+```
+invalid_20240131.src:1:1 lint/style/noBackupFileName ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+  i The file name invalid_20240131.src looks like a backup or an old copy.
+  
+  > 1 │ # should generate diagnostics
+      │ ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    2 │ Local Integer COUNTA
+    3 │ 
+  
+  i A copy is read as live code by the next person and by tools that read the source folder.
+  
+  i Delete the copy, or move it out of the source folder if it must be kept.
+  
+
+```

@@ -1,0 +1,81 @@
+---
+source: crates/biome_l4g_analyze/tests/spec_test/mod.rs
+expression: invalid.src
+---
+# Input
+```src
+# should generate diagnostics
+Subprog SAMPLE
+Local File ORDER [ORD]
+Local Integer INDEX
+For INDEX = 1 To 3
+  Read [ORD]CODE = "a"
+Next
+While INDEX < 5
+  Look [ORD]CODE = "b"
+  INDEX += 1
+Wend
+Repeat
+  Readlock [ORD]CODE = "c"
+Until INDEX > 7
+End
+
+```
+
+# Diagnostics
+```
+invalid.src:6:3 lint/performance/noReadInLoop ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+  ! This read of ORD runs on every pass of a loop.
+  
+    4 │ Local Integer INDEX
+    5 │ For INDEX = 1 To 3
+  > 6 │   Read [ORD]CODE = "a"
+      │   ^^^^^^^^^^^^^^^^^^^^
+    7 │ Next
+    8 │ While INDEX < 5
+  
+  i A Link or one read before the loop may avoid a read per pass.
+  
+  i Read the related table once before the loop, or use Link on the key of the loop record.
+  
+
+```
+
+```
+invalid.src:9:3 lint/performance/noReadInLoop ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+  ! This look of ORD runs on every pass of a loop.
+  
+     7 │ Next
+     8 │ While INDEX < 5
+   > 9 │   Look [ORD]CODE = "b"
+       │   ^^^^^^^^^^^^^^^^^^^^
+    10 │   INDEX += 1
+    11 │ Wend
+  
+  i A Link or one read before the loop may avoid a read per pass.
+  
+  i Read the related table once before the loop, or use Link on the key of the loop record.
+  
+
+```
+
+```
+invalid.src:13:3 lint/performance/noReadInLoop ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+  ! This readlock of ORD runs on every pass of a loop.
+  
+    11 │ Wend
+    12 │ Repeat
+  > 13 │   Readlock [ORD]CODE = "c"
+       │   ^^^^^^^^^^^^^^^^^^^^^^^^
+    14 │ Until INDEX > 7
+    15 │ End
+  
+  i A Link or one read before the loop may avoid a read per pass.
+  
+  i Read the related table once before the loop, or use Link on the key of the loop record.
+  
+
+```

@@ -1,0 +1,7 @@
+# should generate diagnostics
+Subprog SAMPLE
+Local Char NAMEV(30)
+For (Char A) From "5" Sql "select a from ORDERS where b like '%X'" As [RES]
+  NAMEV = [RES]A
+Next
+End

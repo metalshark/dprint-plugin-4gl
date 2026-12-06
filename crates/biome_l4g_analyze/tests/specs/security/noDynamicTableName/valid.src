@@ -1,0 +1,7 @@
+# should not generate diagnostics
+Subprog SAMPLE(NAME)
+Value Char NAME
+Local Char QUERY(300)
+QUERY = "select a from ORDERS"
+Execsql From "5" Sql QUERY
+End

@@ -1,0 +1,8 @@
+# should generate diagnostics
+Subprog SAMPLE(CODE)
+Value Char CODE
+Local Char URL(250)
+Local Char WTOKEN(50)
+WTOKEN = CODE
+URL = "?user=a&token=" + WTOKEN
+End

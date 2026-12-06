@@ -1,0 +1,8 @@
+# should not generate diagnostics
+Subprog ONE(INPUTA)
+Value Char INPUTA
+Local Char OUTA(200)
+OUTA = evalue("SCRIPTA.FUNCA")
+OUTA = left$(INPUTA, 2)
+OUTA = evaluex(INPUTA)
+End

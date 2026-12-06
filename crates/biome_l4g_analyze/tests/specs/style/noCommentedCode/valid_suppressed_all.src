@@ -1,0 +1,4 @@
+# biome-ignore-all lint/style/noCommentedCode: kept while the migration runs
+# should not generate diagnostics
+# Call LOGGER("old", 0) From TRACER
+# WX = "a"

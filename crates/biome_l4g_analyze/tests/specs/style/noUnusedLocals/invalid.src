@@ -1,0 +1,14 @@
+# should generate diagnostics
+Subprog SAMPLE(INPUT, SPAREARG)
+Value Char INPUT
+Value Char SPAREARG
+Local Char SPARE(10)
+Local Char USED(10)
+USED = INPUT
+Gosub $WORK
+Return
+$WORK
+Return
+$IDLE
+Return
+End

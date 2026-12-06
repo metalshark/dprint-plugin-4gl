@@ -1,0 +1,153 @@
+---
+source: crates/biome_l4g_analyze/tests/spec_test/mod.rs
+expression: invalid.src
+---
+# Input
+```src
+# should generate diagnostics
+Subprog ONE(INPUTA)
+Value Char INPUTA
+Local Char TARGET(100)
+TARGET = "https://service.example.invalid/api"
+TARGET = "someone@mail.example.invalid"
+TARGET = "http://localhost:8124"
+TARGET = "192.0.2.10"
+TARGET = "C:\exports\out.txt"
+TARGET = "\\" + INPUTA + "\share"
+End
+
+```
+
+# Diagnostics
+```
+invalid.src:5:10 lint/security/noHardCodedLocation ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+  × This literal holds a hard-coded URL.
+  
+    3 │ Value Char INPUTA
+    4 │ Local Char TARGET(100)
+  > 5 │ TARGET = "https://service.example.invalid/api"
+      │          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    6 │ TARGET = "someone@mail.example.invalid"
+    7 │ TARGET = "http://localhost:8124"
+  
+  i A literal location ties the script to one environment and can leak contact details.
+  
+  i Read the value from a parameter or a table.
+  
+
+```
+
+```
+invalid.src:6:10 lint/security/noHardCodedLocation ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+  × This literal holds a hard-coded e-mail address.
+  
+    4 │ Local Char TARGET(100)
+    5 │ TARGET = "https://service.example.invalid/api"
+  > 6 │ TARGET = "someone@mail.example.invalid"
+      │          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    7 │ TARGET = "http://localhost:8124"
+    8 │ TARGET = "192.0.2.10"
+  
+  i A literal location ties the script to one environment and can leak contact details.
+  
+  i Read the value from a parameter or a table.
+  
+
+```
+
+```
+invalid.src:7:10 lint/security/noHardCodedLocation ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+  × This literal holds a hard-coded URL.
+  
+    5 │ TARGET = "https://service.example.invalid/api"
+    6 │ TARGET = "someone@mail.example.invalid"
+  > 7 │ TARGET = "http://localhost:8124"
+      │          ^^^^^^^^^^^^^^^^^^^^^^^
+    8 │ TARGET = "192.0.2.10"
+    9 │ TARGET = "C:\exports\out.txt"
+  
+  i A literal location ties the script to one environment and can leak contact details.
+  
+  i Read the value from a parameter or a table.
+  
+
+```
+
+```
+invalid.src:7:10 lint/security/noHardCodedLocation ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+  × This literal holds a hard-coded host name or IP address.
+  
+    5 │ TARGET = "https://service.example.invalid/api"
+    6 │ TARGET = "someone@mail.example.invalid"
+  > 7 │ TARGET = "http://localhost:8124"
+      │          ^^^^^^^^^^^^^^^^^^^^^^^
+    8 │ TARGET = "192.0.2.10"
+    9 │ TARGET = "C:\exports\out.txt"
+  
+  i A literal location ties the script to one environment and can leak contact details.
+  
+  i Read the value from a parameter or a table.
+  
+
+```
+
+```
+invalid.src:8:10 lint/security/noHardCodedLocation ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+  × This literal holds a hard-coded host name or IP address.
+  
+     6 │ TARGET = "someone@mail.example.invalid"
+     7 │ TARGET = "http://localhost:8124"
+   > 8 │ TARGET = "192.0.2.10"
+       │          ^^^^^^^^^^^^
+     9 │ TARGET = "C:\exports\out.txt"
+    10 │ TARGET = "\\" + INPUTA + "\share"
+  
+  i A literal location ties the script to one environment and can leak contact details.
+  
+  i Read the value from a parameter or a table.
+  
+
+```
+
+```
+invalid.src:9:10 lint/security/noHardCodedLocation ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+  × This literal holds a hard-coded file path.
+  
+     7 │ TARGET = "http://localhost:8124"
+     8 │ TARGET = "192.0.2.10"
+   > 9 │ TARGET = "C:\exports\out.txt"
+       │          ^^^^^^^^^^^^^^^^^^^^
+    10 │ TARGET = "\\" + INPUTA + "\share"
+    11 │ End
+  
+  i A literal location ties the script to one environment and can leak contact details.
+  
+  i Read the value from a parameter or a table.
+  
+
+```
+
+```
+invalid.src:10:10 lint/security/noHardCodedLocation ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+  × This literal holds a hard-coded file path.
+  
+     8 │ TARGET = "192.0.2.10"
+     9 │ TARGET = "C:\exports\out.txt"
+  > 10 │ TARGET = "\\" + INPUTA + "\share"
+       │          ^^^^
+    11 │ End
+    12 │ 
+  
+  i A literal location ties the script to one environment and can leak contact details.
+  
+  i Read the value from a parameter or a table.
+  
+
+```

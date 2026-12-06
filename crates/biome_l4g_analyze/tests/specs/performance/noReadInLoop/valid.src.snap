@@ -1,0 +1,20 @@
+---
+source: crates/biome_l4g_analyze/tests/spec_test/mod.rs
+expression: valid.src
+---
+# Input
+```src
+# should not generate diagnostics
+Subprog SAMPLE
+Local File ORDER [ORD]
+Local Integer INDEX
+Read [ORD]CODE = "a"
+If INDEX = 1
+  Read [ORD]CODE = "b"
+Endif
+For INDEX = 1 To 3
+  INDEX += 0
+Next
+End
+
+```

@@ -1,0 +1,8 @@
+# should not generate diagnostics
+Subprog SAMPLE
+Local File ABCD [ABC]
+If guser = ""
+  Return
+Endif
+Write [ABC]
+End

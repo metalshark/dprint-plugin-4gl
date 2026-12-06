@@ -1,0 +1,36 @@
+---
+source: crates/biome_l4g_analyze/tests/spec_test/mod.rs
+expression: invalid_where.src
+---
+# Input
+```src
+# should generate diagnostics
+Subprog FINDIT(CODE)
+Value Char CODE
+Local File ORDERS [ORD]
+Read [ORD]NUM = "A" Where [F:ORD]REF = "x" + CODE
+End
+
+```
+
+# Diagnostics
+```
+invalid_where.src:5:1 lint/security/noFilterFromInput ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+  × This Where clause joins input into a string.
+  
+    3 │ Value Char CODE
+    4 │ Local File ORDERS [ORD]
+  > 5 │ Read [ORD]NUM = "A" Where [F:ORD]REF = "x" + CODE
+      │ ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    6 │ End
+    7 │ 
+  
+  i The statement joins a parameter into its condition.
+  
+  i A condition assembled from input lets the caller change the selection.
+  
+  i Build the condition from fixed text and bind values through a validated list. Never join a caller value into a filter string.
+  
+
+```

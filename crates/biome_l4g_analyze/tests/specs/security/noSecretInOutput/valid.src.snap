@@ -1,0 +1,13 @@
+---
+source: crates/biome_l4g_analyze/tests/spec_test/mod.rs
+expression: valid.src
+---
+# Input
+```src
+# should not generate diagnostics
+Subprog SAMPLE(CODE)
+Value Char CODE
+Call ECR_TRACE("code " + CODE, 0) From GESECRAN
+End
+
+```

@@ -1,0 +1,18 @@
+---
+source: crates/biome_l4g_analyze/tests/spec_test/mod.rs
+expression: valid_alias_per_unit.src
+---
+# Input
+```src
+# should not generate diagnostics
+Subprog FIRST
+Local File SORDER [WID]
+For [WID]
+Next
+End
+Subprog SECOND
+Local File WIDGET [WID]
+Read [WID]KEY1 = 1
+End
+
+```

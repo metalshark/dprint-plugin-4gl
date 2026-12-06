@@ -1,0 +1,7 @@
+Subprog SAMPLE(KEY)
+Value Char KEY
+Local File ORDER [ORD]
+Local Char TEXT(20)
+Read [ORD]CODE = KEY
+TEXT = [F:ORD]NAME
+End

@@ -1,0 +1,37 @@
+---
+source: crates/biome_l4g_analyze/tests/spec_test/mod.rs
+expression: invalid.src
+---
+# Input
+```src
+# should generate diagnostics
+Subprog SAMPLE(INPUT, OTHER)
+Value Char INPUT
+Value Char OTHER
+Local Char COPY(10)
+COPY = INPUT
+If COPY = OTHER
+  COPY = ""
+Endif
+End
+
+```
+
+# Diagnostics
+```
+invalid.src:2:16 lint/correctness/useInputValidation ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+  × The input INPUT is used without a blank or validity check.
+  
+    1 │ # should generate diagnostics
+  > 2 │ Subprog SAMPLE(INPUT, OTHER)
+      │                ^^^^^
+    3 │ Value Char INPUT
+    4 │ Value Char OTHER
+  
+  i A blank or wrong input reaches a read, a write or a key and gives an empty or wrong result.
+  
+  i Test each input for blank and range at the top of the subprogram and return a status when it fails.
+  
+
+```

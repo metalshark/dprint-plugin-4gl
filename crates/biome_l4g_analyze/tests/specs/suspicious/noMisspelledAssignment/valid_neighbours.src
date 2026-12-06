@@ -1,0 +1,19 @@
+# should not generate diagnostics
+# The near names are a value parameter (filled by the caller), a local of another subprogram, and a local filled by
+# Rdseq: each assignment makes a new implicit local on purpose.
+Subprog FIRST(MSGID)
+Value Char MSGID
+Local Char WLIGNE(250)
+MSGID_M = toupper(MSGID)
+Rdseq WLIGNE Using [INP]
+WLIGNES = WLIGNE
+End
+
+Subprog SECOND
+Local Integer NBLIG
+NBLIG = 1
+End
+
+Subprog THIRD
+NBLIN = 0
+End

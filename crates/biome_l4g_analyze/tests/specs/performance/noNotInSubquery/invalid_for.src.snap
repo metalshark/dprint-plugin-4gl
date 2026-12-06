@@ -1,0 +1,35 @@
+---
+source: crates/biome_l4g_analyze/tests/spec_test/mod.rs
+expression: invalid_for.src
+---
+# Input
+```src
+# should generate diagnostics
+Subprog SAMPLE
+Local Char NAMEV(30)
+For (Char A) From "5" Sql "select a from ORDERS where b not in (select b from LINES)" As [RES]
+  NAMEV = [RES]A
+Next
+End
+
+```
+
+# Diagnostics
+```
+invalid_for.src:4:1 lint/performance/noNotInSubquery ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+  ! This SQL text uses NOT IN with a subquery.
+  
+    2 │ Subprog SAMPLE
+    3 │ Local Char NAMEV(30)
+  > 4 │ For (Char A) From "5" Sql "select a from ORDERS where b not in (select b from LINES)" As [RES]
+      │ ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    5 │   NAMEV = [RES]A
+    6 │ Next
+  
+  i A NULL in the subquery makes the result empty.
+  
+  i Use NOT EXISTS, or a LEFT JOIN with IS NULL.
+  
+
+```

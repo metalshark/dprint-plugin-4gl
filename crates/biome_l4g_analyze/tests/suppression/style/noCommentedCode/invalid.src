@@ -1,0 +1,5 @@
+Subprog SAMPLE
+Local Integer COUNT
+    # COUNT = COUNT + 1
+COUNT = 1
+End

@@ -1,0 +1,34 @@
+---
+source: crates/biome_l4g_analyze/tests/spec_test/mod.rs
+expression: invalid.src
+---
+# Input
+```src
+# should generate diagnostics
+Subprog SAMPLE
+Local Char QUERY(300)
+QUERY = "update SORDER set a = 1 where b = 2"
+Execsql From "5" Sql QUERY
+End
+
+```
+
+# Diagnostics
+```
+invalid.src:5:1 lint/security/noDirectX3Write ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+  × This SQL statement writes the standard table SORDER directly.
+  
+    3 │ Local Char QUERY(300)
+    4 │ QUERY = "update SORDER set a = 1 where b = 2"
+  > 5 │ Execsql From "5" Sql QUERY
+      │ ^^^^^^^^^^^^^^^^^^^^^^^^^^
+    6 │ End
+    7 │ 
+  
+  i A direct write skips the business rules of the product. The statement does not set the audit columns.
+  
+  i Write through the import template or the business object, which sets the audit columns. Use direct SQL only for custom tables.
+  
+
+```

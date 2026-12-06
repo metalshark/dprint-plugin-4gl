@@ -1,0 +1,10 @@
+# should not generate diagnostics
+Subprog ONE(INPUTA)
+Value Char INPUTA
+If TRACEON <> ""
+Call ECR_TRACE("input", 0) From GESECRAN
+Elsif TRACEON = "x"
+Call ECR_TRACE("input", 1) From GESECRAN
+Endif
+Call OTHERLOG("b") From LOGGER
+End

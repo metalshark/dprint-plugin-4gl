@@ -1,0 +1,12 @@
+# should not generate diagnostics
+Subprog SAMPLE
+Local Char NOTICE(100)
+Local Integer COUNTER
+NOTICE = "ready"
+COUNTER = 1
+GLOBALNAME = 2
+IMPLICIT = 4
+# Near a declared name, but that one is assigned too: a second variable, not a misspelling.
+NOTICE2 = "set"
+[L]COUNTER = 3
+End

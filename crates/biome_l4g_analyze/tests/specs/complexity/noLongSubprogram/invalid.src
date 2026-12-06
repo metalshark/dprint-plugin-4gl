@@ -1,0 +1,8 @@
+# should generate diagnostics
+Subprog ONE(INPUTA)
+Value Char INPUTA
+Local Char TEXTA(10)
+TEXTA = "a"
+TEXTA = "b"
+TEXTA = "c"
+End

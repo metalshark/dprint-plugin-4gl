@@ -1,0 +1,12 @@
+---
+source: crates/biome_l4g_analyze/tests/spec_test/mod.rs
+expression: valid_suppressed_all.src
+---
+# Input
+```src
+# biome-ignore-all lint/style/noCommentedCode: kept while the migration runs
+# should not generate diagnostics
+# Call LOGGER("old", 0) From TRACER
+# WX = "a"
+
+```

@@ -1,0 +1,35 @@
+---
+source: crates/biome_l4g_analyze/tests/spec_test/mod.rs
+expression: invalid_for.src
+---
+# Input
+```src
+# should generate diagnostics
+Subprog SAMPLE
+Local Char NAMEV(30)
+For (Char A) From "5" Sql "select a from ORDERS where b like '%X'" As [RES]
+  NAMEV = [RES]A
+Next
+End
+
+```
+
+# Diagnostics
+```
+invalid_for.src:4:1 lint/performance/noLeadingLikeWildcard ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+  ! This LIKE pattern starts with a wildcard.
+  
+    2 │ Subprog SAMPLE
+    3 │ Local Char NAMEV(30)
+  > 4 │ For (Char A) From "5" Sql "select a from ORDERS where b like '%X'" As [RES]
+      │ ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    5 │   NAMEV = [RES]A
+    6 │ Next
+  
+  i A leading wildcard scans the table.
+  
+  i Put the wildcard at the end, or search on a field that is anchored at the start.
+  
+
+```

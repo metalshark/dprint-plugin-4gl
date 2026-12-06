@@ -1,0 +1,13 @@
+# should generate diagnostics
+Subprog SAMPLE
+Local File ORDER [ORD]
+Local Char PATH(200)
+Write [ORD]
+Wrseq PATH
+Call OTHERJOB(1) From LIBRARY
+End
+Subprog OTHER
+Local Char QUERY(100)
+QUERY = "delete from ORDER where CODE = 'a'"
+Execsql From "5" Sql QUERY
+End

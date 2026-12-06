@@ -60,6 +60,15 @@ The fixtures, test files and corpus tests are described in [CONTRIBUTING.md](CON
 - The SQL text of an `Execsql` or `For ... Sql` that names a variable is assembled from the assignments to it in the same program unit written before the statement, from the last one that sets it afresh; an assignment to one element of an array adds to the text. A label outside every program unit runs in the main body's scope, so the main body's earlier assignments start its text unless the label sets the variable afresh. Assembly stops taking assignments once the text reaches 4 KiB, so that a script that appends and runs the text in turn stays linear; `noLongSqlStatement` then sees at most a little over 4 KiB.
 - The SQL tokeniser is not a SQL parser: it tracks parenthesis depth, keeps strings and comments apart from words, and reads the tables a statement names.
 
+## Lint rules
+
+`biome_l4g_analyze` has 50 rules in seven groups: `complexity` (long SQL, long subprograms), `correctness` (dead code, transactions, `fstat` checks, `WHERE` on writes), `nursery` (SQL Server-only syntax), `performance` (reads and SQL that scan or repeat), `security` (SQL built from input, dynamic `evalue`, system commands, hard-coded locations, secrets in output), `style` (naming, commented code, unused names) and `suspicious` (`= NULL`, swallowed errors, misspelt assignments, missing handlers). The crate [README](crates/biome_l4g_analyze/README.md) describes each rule in a line, under a heading that the rule's diagnostic links to. The rules read the syntax tree and the [semantic model](#semantic-model); they are not wired into the dprint plugin.
+
+- Run: `analyze(root, filter, options, emit_signal)`; `AnalysisFilter::default()` runs every rule, and `RuleFilter::Rule(group, rule)` in `enabled_rules` runs one. A script the platform generates (`is_generated`: a file name that starts with `W`, or the web-service generator's banner) gets no signal, so set the file path in the options. A rule's options are the structs in `biome_l4g_analyze::options`.
+- Suppress: `# biome-ignore lint/<group>/<rule>: reason` before a line, `# biome-ignore-all lint/<group>/<rule>: reason` at the top of a file, and `# biome-ignore-start ...` / `# biome-ignore-end ...` around a range.
+- Test: `cargo test -p biome_l4g_analyze`; the fixtures and the corpus test are in [CONTRIBUTING.md](CONTRIBUTING.md#test-files).
+- The category of each rule (`lint/<group>/<rule>`) is in the patched `biome_diagnostics_categories` under `patches/`.
+
 ## Crates
 
 | Crate | Role |
@@ -69,6 +78,7 @@ The fixtures, test files and corpus tests are described in [CONTRIBUTING.md](CON
 | `biome_l4g_parser` | lexer and parser |
 | `biome_l4g_formatter` | per-node format rules and layout |
 | `biome_l4g_semantic` | semantic model: units, names, aliases, calls, SQL, taint |
+| `biome_l4g_analyze` | lint rules, suppression comments |
 | `dprint-plugin-4gl` | dprint wasm plugin |
 | `tests_macros` | `gen_tests!`, the fixture test generator vendored from Biome |
 
@@ -79,8 +89,9 @@ These crates are a Biome-shaped language library, used by the dprint plugin. The
 What the crates give any host today:
 
 - `biome_l4g_parser::parse_l4g(source)`, returning the tree and every diagnostic (no cap), and `parse_l4g_with_cache(source, cache)` for a host that keeps a `NodeCache`. There are no parser options.
-- `biome_l4g_formatter::format_node(options, root)`, as Biome's `format_node` for its languages: it formats a whole tree and returns the `Formatted` result, whose `print()` gives the text; `format(options, root)` prints it. The options are `L4gFormatOptions` (it implements `biome_formatter::FormatOptions` and `Display`), in `pub mod context` with the option types; the crate re-exports `IndentStyle`, `IndentWidth`, `LineEnding`, `LineWidth` and `TrailingNewline` from `biome_formatter`, so a host needs no `biome_formatter` dependency to build them. The line ending and trailing newline are concrete: a host settles file-dependent choices first. `format_range` and `format_sub_tree` are not provided (the layout is planned over the whole file). There is no on-type formatting and no analyzer crate.
+- `biome_l4g_formatter::format_node(options, root)`, as Biome's `format_node` for its languages: it formats a whole tree and returns the `Formatted` result, whose `print()` gives the text; `format(options, root)` prints it. The options are `L4gFormatOptions` (it implements `biome_formatter::FormatOptions` and `Display`), in `pub mod context` with the option types; the crate re-exports `IndentStyle`, `IndentWidth`, `LineEnding`, `LineWidth` and `TrailingNewline` from `biome_formatter`, so a host needs no `biome_formatter` dependency to build them. The line ending and trailing newline are concrete: a host settles file-dependent choices first. `format_range` and `format_sub_tree` are not provided (the layout is planned over the whole file). There is no on-type formatting.
 - `biome_l4g_semantic::semantic_model(root)`, the semantic model of a parsed script (see [Semantic model](#semantic-model)).
+- `biome_l4g_analyze::analyze(root, filter, options, emit_signal)`, the lint rules (see [Lint rules](#lint-rules)).
 - `L4gLanguage` in `biome_l4g_syntax`, a `biome_rowan::Language`.
 - A file with parse errors: `format_node` formats whatever the tree holds, so the host decides, as Biome's service does with `formatWithErrors`.
 - Formatter options with no Biome counterpart: `max_blank_lines`, `keyword_case`, `function_case`, `identifier_case`, `class_case`, `align_declarations` and `split_declarations`.

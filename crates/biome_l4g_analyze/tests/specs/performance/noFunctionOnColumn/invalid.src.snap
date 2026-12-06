@@ -1,0 +1,34 @@
+---
+source: crates/biome_l4g_analyze/tests/spec_test/mod.rs
+expression: invalid.src
+---
+# Input
+```src
+# should generate diagnostics
+Subprog SAMPLE
+Local Char QUERY(300)
+QUERY = "select a from ORDERS where upper(b) = 'X'"
+Execsql From "5" Sql QUERY
+End
+
+```
+
+# Diagnostics
+```
+invalid.src:5:1 lint/performance/noFunctionOnColumn ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+  ! This WHERE clause applies a function to a column.
+  
+    3 │ Local Char QUERY(300)
+    4 │ QUERY = "select a from ORDERS where upper(b) = 'X'"
+  > 5 │ Execsql From "5" Sql QUERY
+      │ ^^^^^^^^^^^^^^^^^^^^^^^^^^
+    6 │ End
+    7 │ 
+  
+  i The column is wrapped, so the index is not used.
+  
+  i Compare the column directly, and move the function to the value side.
+  
+
+```

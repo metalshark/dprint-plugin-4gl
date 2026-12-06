@@ -1,0 +1,71 @@
+---
+source: crates/biome_l4g_analyze/tests/spec_test/mod.rs
+expression: invalid.src
+---
+# Input
+```src
+# should generate diagnostics
+Local File TABLEA [AAA]
+Filter [AAA] Order By CODEA
+For [AAA] Order By CODEA Desc
+Next
+Filter [AAA] Order By CODEA Asc; TYPEA Desc
+
+```
+
+# Diagnostics
+```
+invalid.src:3:14 lint/performance/noUnkeyedOrderBy ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+  ! This Order By has no key and no Where to narrow the read.
+  
+    1 │ # should generate diagnostics
+    2 │ Local File TABLEA [AAA]
+  > 3 │ Filter [AAA] Order By CODEA
+      │              ^^^^^^^^^^^^^^
+    4 │ For [AAA] Order By CODEA Desc
+    5 │ Next
+  
+  i Sorting a read with no key or condition sorts every row of the table.
+  
+  i Add a Where on the key, sort on an indexed field, or drop the sort.
+  
+
+```
+
+```
+invalid.src:4:11 lint/performance/noUnkeyedOrderBy ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+  ! This Order By has no key and no Where to narrow the read.
+  
+    2 │ Local File TABLEA [AAA]
+    3 │ Filter [AAA] Order By CODEA
+  > 4 │ For [AAA] Order By CODEA Desc
+      │           ^^^^^^^^^^^^^^^^^^^
+    5 │ Next
+    6 │ Filter [AAA] Order By CODEA Asc; TYPEA Desc
+  
+  i Sorting a read with no key or condition sorts every row of the table.
+  
+  i Add a Where on the key, sort on an indexed field, or drop the sort.
+  
+
+```
+
+```
+invalid.src:6:14 lint/performance/noUnkeyedOrderBy ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+  ! This Order By has no key and no Where to narrow the read.
+  
+    4 │ For [AAA] Order By CODEA Desc
+    5 │ Next
+  > 6 │ Filter [AAA] Order By CODEA Asc; TYPEA Desc
+      │              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    7 │ 
+  
+  i Sorting a read with no key or condition sorts every row of the table.
+  
+  i Add a Where on the key, sort on an indexed field, or drop the sort.
+  
+
+```

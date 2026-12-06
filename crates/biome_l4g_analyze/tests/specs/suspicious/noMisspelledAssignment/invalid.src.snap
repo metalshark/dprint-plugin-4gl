@@ -1,0 +1,55 @@
+---
+source: crates/biome_l4g_analyze/tests/spec_test/mod.rs
+expression: invalid.src
+---
+# Input
+```src
+# should generate diagnostics
+Subprog SAMPLE
+Local Char NOTICE(100)
+Local Integer COUNTER
+NOTICES = "ready"
+COUNTERX = 1
+OTHER = 2
+End
+
+```
+
+# Diagnostics
+```
+invalid.src:5:1 lint/suspicious/noMisspelledAssignment ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+  ! This assigns to NOTICES, which the script does not declare: did you mean NOTICE?
+  
+    3 │ Local Char NOTICE(100)
+    4 │ Local Integer COUNTER
+  > 5 │ NOTICES = "ready"
+      │ ^^^^^^^
+    6 │ COUNTERX = 1
+    7 │ OTHER = 2
+  
+  i Assigning an undeclared name creates a new local variable, so NOTICE is left unchanged.
+  
+  i Correct the name to the declared one, or declare the new variable.
+  
+
+```
+
+```
+invalid.src:6:1 lint/suspicious/noMisspelledAssignment ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+  ! This assigns to COUNTERX, which the script does not declare: did you mean COUNTER?
+  
+    4 │ Local Integer COUNTER
+    5 │ NOTICES = "ready"
+  > 6 │ COUNTERX = 1
+      │ ^^^^^^^^
+    7 │ OTHER = 2
+    8 │ End
+  
+  i Assigning an undeclared name creates a new local variable, so COUNTER is left unchanged.
+  
+  i Correct the name to the declared one, or declare the new variable.
+  
+
+```

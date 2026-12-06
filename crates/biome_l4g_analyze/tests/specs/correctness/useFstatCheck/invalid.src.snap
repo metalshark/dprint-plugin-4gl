@@ -1,0 +1,77 @@
+---
+source: crates/biome_l4g_analyze/tests/spec_test/mod.rs
+expression: invalid.src
+---
+# Input
+```src
+# should generate diagnostics
+Subprog SAMPLE(KEY)
+Value Char KEY
+Local File ORDER [ORD]
+Local Char TEXT(20)
+Read [ORD]CODE = KEY
+TEXT = [F:ORD]NAME
+Look [ORD]CODE = KEY
+If [F:ORD]NAME = "x"
+  TEXT = "y"
+Endif
+End
+
+```
+
+# Diagnostics
+```
+invalid.src:7:8 lint/correctness/useFstatCheck ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+  × A field of ORD is used before fstat is tested.
+  
+    5 │ Local Char TEXT(20)
+    6 │ Read [ORD]CODE = KEY
+  > 7 │ TEXT = [F:ORD]NAME
+      │        ^^^^^^^^^^^
+    8 │ Look [ORD]CODE = KEY
+    9 │ If [F:ORD]NAME = "x"
+  
+  i This read is not checked.
+  
+    4 │ Local File ORDER [ORD]
+    5 │ Local Char TEXT(20)
+  > 6 │ Read [ORD]CODE = KEY
+      │ ^^^^^^^^^^^^^^^^^^^^
+    7 │ TEXT = [F:ORD]NAME
+    8 │ Look [ORD]CODE = KEY
+  
+  i If the record does not exist, the fields still hold the values of the previous record.
+  
+  i Test fstat right after the read, and use the fields only in the branch where it succeeded.
+  
+
+```
+
+```
+invalid.src:9:4 lint/correctness/useFstatCheck ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+  × A field of ORD is used before fstat is tested.
+  
+     7 │ TEXT = [F:ORD]NAME
+     8 │ Look [ORD]CODE = KEY
+   > 9 │ If [F:ORD]NAME = "x"
+       │    ^^^^^^^^^^^
+    10 │   TEXT = "y"
+    11 │ Endif
+  
+  i This read is not checked.
+  
+     6 │ Read [ORD]CODE = KEY
+     7 │ TEXT = [F:ORD]NAME
+   > 8 │ Look [ORD]CODE = KEY
+       │ ^^^^^^^^^^^^^^^^^^^^
+     9 │ If [F:ORD]NAME = "x"
+    10 │   TEXT = "y"
+  
+  i If the record does not exist, the fields still hold the values of the previous record.
+  
+  i Test fstat right after the read, and use the fields only in the branch where it succeeded.
+  
+
+```

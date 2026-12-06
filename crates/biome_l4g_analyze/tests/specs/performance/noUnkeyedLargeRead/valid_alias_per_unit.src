@@ -1,0 +1,10 @@
+# should not generate diagnostics
+Subprog FIRST
+Local File SORDER [WID]
+For [WID]
+Next
+End
+Subprog SECOND
+Local File WIDGET [WID]
+Read [WID]KEY1 = 1
+End

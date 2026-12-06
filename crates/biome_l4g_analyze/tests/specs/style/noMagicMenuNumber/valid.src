@@ -1,0 +1,18 @@
+# should not generate diagnostics
+Local Integer MENUA
+Local Integer COUNTA
+If MENUA = 1
+MENUA = 0
+Elsif COUNTA = 5
+COUNTA = 0
+Endif
+Case MENUA
+When 1
+COUNTA = 1
+When Default
+COUNTA = 0
+Endcase
+Case COUNTA
+When 7
+COUNTA = 1
+Endcase

@@ -1,0 +1,5 @@
+Subprog ONE(INPUTA)
+Value Char INPUTA
+Local Char OUTA(200)
+OUTA = evalue(INPUTA)
+End

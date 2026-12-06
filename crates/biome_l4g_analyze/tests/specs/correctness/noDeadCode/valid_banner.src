@@ -1,0 +1,6 @@
+# should not generate diagnostics
+# Publication d'un web-service
+Subprog ONE
+Return
+TEXTA = "a"
+End

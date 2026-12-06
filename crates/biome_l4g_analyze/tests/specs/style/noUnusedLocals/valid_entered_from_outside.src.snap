@@ -1,0 +1,15 @@
+---
+source: crates/biome_l4g_analyze/tests/spec_test/mod.rs
+expression: valid_entered_from_outside.src
+---
+# Input
+```src
+# should not generate diagnostics
+Global Char SHARED(10)
+Subprog SAMPLE(SPAREARG)
+Variable Char SPAREARG
+End
+$HOOK
+Return
+
+```

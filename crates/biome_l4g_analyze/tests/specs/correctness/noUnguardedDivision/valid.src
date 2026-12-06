@@ -1,0 +1,10 @@
+# should not generate diagnostics
+Subprog SAMPLE
+Local Integer TOTAL
+Local Integer COUNT
+COUNT = 10
+TOTAL = 100 / 4
+If COUNT <> 0
+  TOTAL = 100 / COUNT
+Endif
+End

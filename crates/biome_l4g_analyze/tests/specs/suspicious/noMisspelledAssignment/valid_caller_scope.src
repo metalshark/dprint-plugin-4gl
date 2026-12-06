@@ -1,0 +1,9 @@
+# should not generate diagnostics
+# An action label runs in the supervisor's scope, which declares OK; mkstat is a system variable.
+$OUVRE
+OK = 0
+Return
+
+Subprog SAMPLE
+mkstat = 2
+End

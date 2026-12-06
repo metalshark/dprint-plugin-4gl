@@ -1,0 +1,8 @@
+# should generate diagnostics
+Subprog SAMPLE
+Local File ORDER [ORD]
+Read [ORD]CODE = "a"
+read [ORD]CODE = "a"
+Readlock [ORD]CODE = "b"
+Readlock [ORD]CODE = "B"
+End

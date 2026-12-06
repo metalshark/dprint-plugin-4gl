@@ -1,0 +1,6 @@
+# should generate diagnostics
+Subprog ONE(INPUTA)
+Value Char INPUTA
+Call WRITE_LOG("input") From LOGGER
+Call ECR_TRACE("input", 0) From GESECRAN
+End

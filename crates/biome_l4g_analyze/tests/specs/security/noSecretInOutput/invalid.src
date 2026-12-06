@@ -1,0 +1,7 @@
+# should generate diagnostics
+Subprog SAMPLE(CODE)
+Value Char CODE
+Local Char UPASS(50)
+UPASS = CODE
+Call ECR_TRACE("pass " + UPASS, 0) From GESECRAN
+End

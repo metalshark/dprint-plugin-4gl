@@ -1,0 +1,15 @@
+---
+source: crates/biome_l4g_analyze/tests/spec_test/mod.rs
+expression: valid_other_trace.src
+---
+# Input
+```src
+# should not generate diagnostics
+Subprog SAMPLE(CODE)
+Value Char CODE
+Local Char UPASS(50)
+UPASS = CODE
+Call WRITE_LOG("pass " + UPASS) From LOGGER
+End
+
+```

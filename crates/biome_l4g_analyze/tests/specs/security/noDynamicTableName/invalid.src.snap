@@ -1,0 +1,35 @@
+---
+source: crates/biome_l4g_analyze/tests/spec_test/mod.rs
+expression: invalid.src
+---
+# Input
+```src
+# should generate diagnostics
+Subprog SAMPLE(NAME)
+Value Char NAME
+Local Char QUERY(300)
+QUERY = "select a from " + NAME
+Execsql From "5" Sql QUERY
+End
+
+```
+
+# Diagnostics
+```
+invalid.src:6:1 lint/security/noDynamicTableName ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+  × The table name of this SQL statement is built at run time.
+  
+    4 │ Local Char QUERY(300)
+    5 │ QUERY = "select a from " + NAME
+  > 6 │ Execsql From "5" Sql QUERY
+      │ ^^^^^^^^^^^^^^^^^^^^^^^^^^
+    7 │ End
+    8 │ 
+  
+  i A table name taken from input lets the caller read any table the service user can see.
+  
+  i Choose the table from a fixed list in code, never from the caller.
+  
+
+```

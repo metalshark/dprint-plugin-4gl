@@ -1,0 +1,80 @@
+---
+source: crates/biome_l4g_analyze/tests/spec_test/mod.rs
+expression: invalid.src
+---
+# Input
+```src
+# should generate diagnostics
+Local Integer MENUA
+Local Integer COUNTA
+If MENUA = 3
+MENUA = 1
+Elsif MODEA >= 2
+MENUA = 0
+Endif
+Case MENUA
+When 2
+COUNTA = 1
+When 1, 4
+COUNTA = 0
+Endcase
+
+```
+
+# Diagnostics
+```
+invalid.src:4:4 lint/style/noMagicMenuNumber ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+  i The menu value 3 is written as a number.
+  
+    2 │ Local Integer MENUA
+    3 │ Local Integer COUNTA
+  > 4 │ If MENUA = 3
+      │    ^^^^^^^^^
+    5 │ MENUA = 1
+    6 │ Elsif MODEA >= 2
+  
+  i A menu number typed into the code breaks when the menu changes.
+  
+  i Declare a named Const for the value and compare the name.
+  
+
+```
+
+```
+invalid.src:6:7 lint/style/noMagicMenuNumber ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+  i The menu value 2 is written as a number.
+  
+    4 │ If MENUA = 3
+    5 │ MENUA = 1
+  > 6 │ Elsif MODEA >= 2
+      │       ^^^^^^^^^^
+    7 │ MENUA = 0
+    8 │ Endif
+  
+  i A menu number typed into the code breaks when the menu changes.
+  
+  i Declare a named Const for the value and compare the name.
+  
+
+```
+
+```
+invalid.src:10:6 lint/style/noMagicMenuNumber ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+  i The menu value 2 is written as a number.
+  
+     8 │ Endif
+     9 │ Case MENUA
+  > 10 │ When 2
+       │      ^
+    11 │ COUNTA = 1
+    12 │ When 1, 4
+  
+  i A menu number typed into the code breaks when the menu changes.
+  
+  i Declare a named Const for the value and compare the name.
+  
+
+```

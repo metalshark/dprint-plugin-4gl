@@ -1,0 +1,6 @@
+# should generate diagnostics
+Local Char TEXTA(10)
+# Call LOGGER("old", 0) From TRACER
+TEXTA = "a" # Write [AAA]
+# WX = "a"
+# Local Char OLDA(10);

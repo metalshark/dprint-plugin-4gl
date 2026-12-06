@@ -1,0 +1,34 @@
+---
+source: crates/biome_l4g_analyze/tests/spec_test/mod.rs
+expression: invalid.src
+---
+# Input
+```src
+# should generate diagnostics
+Subprog SAMPLE
+Local Char QUERY(300)
+QUERY = "select a from ORDERS where b not in (select b from LINES)"
+Execsql From "5" Sql QUERY
+End
+
+```
+
+# Diagnostics
+```
+invalid.src:5:1 lint/performance/noNotInSubquery ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+  ! This SQL text uses NOT IN with a subquery.
+  
+    3 │ Local Char QUERY(300)
+    4 │ QUERY = "select a from ORDERS where b not in (select b from LINES)"
+  > 5 │ Execsql From "5" Sql QUERY
+      │ ^^^^^^^^^^^^^^^^^^^^^^^^^^
+    6 │ End
+    7 │ 
+  
+  i A NULL in the subquery makes the result empty.
+  
+  i Use NOT EXISTS, or a LEFT JOIN with IS NULL.
+  
+
+```

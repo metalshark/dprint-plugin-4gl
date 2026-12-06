@@ -1,0 +1,8 @@
+# should generate diagnostics
+Subprog SAMPLE
+Local File ORDER [ORD]
+Return
+Trbegin [ORD]
+Write [ORD]
+Commit
+End

@@ -1,6 +1,6 @@
-//! The corpus report shared by the parser, formatter and semantic corpus tests (the other two include this file by path).
-//! It only uses `std`, so every crate can compile it. A corpus run checks every file, then fails with a summary:
-//! files scanned, pass count, counts by category, and the top causes grouped by first message with up to three
+//! The corpus report shared by the parser, formatter, semantic and analyzer corpus tests (the others include this file
+//! by path). It only uses `std`, so every crate can compile it. A corpus run checks every file, then fails with a
+//! summary: files scanned, pass count, counts by category, and the top causes grouped by first message with up to three
 //! relative paths each. The paths go to the local terminal only. `L4G_CORPUS_REPORT=<file>` also writes one
 //! tab-separated line per finding: path, category, cause, line (1-based line of the first diagnostic, if any).
 
@@ -23,10 +23,11 @@ pub enum Category {
     OutputDoesNotParse,
     OutputChanged,
     ModelPanicked,
+    AnalyzerPanicked,
 }
 
 impl Category {
-    pub const ALL: [Self; 9] = [
+    pub const ALL: [Self; 10] = [
         Self::NotUtf8,
         Self::ParseDiagnostic,
         Self::BogusNode,
@@ -36,6 +37,7 @@ impl Category {
         Self::OutputDoesNotParse,
         Self::OutputChanged,
         Self::ModelPanicked,
+        Self::AnalyzerPanicked,
     ];
 
     pub fn label(self) -> &'static str {
@@ -49,6 +51,7 @@ impl Category {
             Self::OutputDoesNotParse => "output does not parse",
             Self::OutputChanged => "output changed",
             Self::ModelPanicked => "model panicked",
+            Self::AnalyzerPanicked => "analyzer panicked",
         }
     }
 }

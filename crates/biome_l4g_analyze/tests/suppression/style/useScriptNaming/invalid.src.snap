@@ -1,0 +1,43 @@
+---
+source: crates/biome_l4g_analyze/tests/spec_test/mod.rs
+expression: invalid.src
+---
+# Input
+```src
+# Prints the report.
+Local Integer COUNT
+
+```
+
+# Diagnostics
+```
+invalid.src:1:1 lint/style/useScriptNaming  FIXABLE  ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+  i The script name invalid has no X, Y or Z prefix.
+  
+  > 1 │ # Prints the report.
+      │ ^^^^^^^^^^^^^^^^^^^^
+    2 │ Local Integer COUNT
+    3 │ 
+  
+  i Custom scripts carry a reserved prefix so that they are told apart from standard scripts.
+  
+  i Rename the script to start with X, Y or Z.
+  
+  i Safe fix: Suppress rule lint/style/useScriptNaming for this line.
+  
+    1   │ - #·Prints·the·report.
+      1 │ + #·biome-ignore·lint/style/useScriptNaming:·<explanation>
+      2 │ + #·Prints·the·report.
+    2 3 │   Local Integer COUNT
+    3 4 │   
+  
+  i Safe fix: Suppress rule lint/style/useScriptNaming for the whole file.
+  
+    1 1 │   # Prints the report.
+      2 │ + #·biome-ignore-all·lint/style/useScriptNaming:·<explanation>·
+    2 3 │   Local Integer COUNT
+    3 4 │   
+  
+
+```

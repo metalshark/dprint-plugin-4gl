@@ -1,0 +1,26 @@
+---
+source: crates/biome_l4g_analyze/tests/spec_test/mod.rs
+expression: valid.src
+---
+# Input
+```src
+# should not generate diagnostics
+Subprog SAMPLE
+Local Integer COUNT
+Local Integer RESULT
+Onerrgo $FAILED
+COUNT = 1
+Return
+$FAILED
+RESULT = 1
+Return
+End
+Subprog LOGGED
+Onerrgo $FAILED
+Return
+$FAILED
+Call ECR_TRACE("failed", 1) From GESECRAN
+Return
+End
+
+```

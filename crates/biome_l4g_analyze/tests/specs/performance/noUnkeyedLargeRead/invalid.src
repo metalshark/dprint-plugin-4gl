@@ -1,0 +1,8 @@
+# should generate diagnostics
+Subprog SAMPLE
+Local File SORDER [SOR]
+Local File ITMMASTER [ITM]
+For [SOR]
+Next
+Filter [ITM]
+End

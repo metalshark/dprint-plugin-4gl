@@ -1,0 +1,34 @@
+---
+source: crates/biome_l4g_analyze/tests/spec_test/mod.rs
+expression: invalid.src
+---
+# Input
+```src
+# should generate diagnostics
+Subprog SAMPLE
+Local Char QUERY(300)
+QUERY = "select a from ORDERS where b = 1 or c = 2"
+Execsql From "5" Sql QUERY
+End
+
+```
+
+# Diagnostics
+```
+invalid.src:5:1 lint/performance/noOrAcrossColumns ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+  ! This WHERE clause joins conditions on different columns with OR.
+  
+    3 │ Local Char QUERY(300)
+    4 │ QUERY = "select a from ORDERS where b = 1 or c = 2"
+  > 5 │ Execsql From "5" Sql QUERY
+      │ ^^^^^^^^^^^^^^^^^^^^^^^^^^
+    6 │ End
+    7 │ 
+  
+  i An OR between different columns usually needs two index reads or a scan.
+  
+  i Split the query into one per column, or use a UNION of two keyed reads.
+  
+
+```

@@ -1,0 +1,5 @@
+# should generate diagnostics
+Subprog SAMPLE(TEXT)
+Value Char TEXT
+Execsql From "5" Sql TEXT
+End

@@ -1,0 +1,20 @@
+---
+source: crates/biome_l4g_analyze/tests/spec_test/mod.rs
+expression: valid_label_check.src
+---
+# Input
+```src
+# should not generate diagnostics
+Subprog SAMPLE(INPUT)
+Value Char INPUT
+Local Char COPY(10)
+Gosub $CHECK
+COPY = INPUT
+End
+$CHECK
+If INPUT = ""
+  Return
+Endif
+Return
+
+```

@@ -1,0 +1,12 @@
+# should not generate diagnostics
+Subprog CHECKED
+Local File ABCD [ABC]
+If GUSER = ""
+  Return
+Endif
+Write [ABC]
+End
+Subprog READONLY
+Local File ABCD [ABC]
+Read [ABC]ABC0 = "x"
+End

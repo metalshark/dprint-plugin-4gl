@@ -1,0 +1,33 @@
+---
+source: crates/biome_l4g_analyze/tests/spec_test/mod.rs
+expression: invalid.src
+---
+# Input
+```src
+# should generate diagnostics
+Subprog SAMPLE(INPUT)
+Value Integer INPUT
+INPUT(1) = 5
+End
+
+```
+
+# Diagnostics
+```
+invalid.src:4:1 lint/correctness/noScalarIndexing ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+  × The parameter INPUT is indexed as an array, but it is declared without a dimension.
+  
+    2 │ Subprog SAMPLE(INPUT)
+    3 │ Value Integer INPUT
+  > 4 │ INPUT(1) = 5
+      │ ^^^^^
+    5 │ End
+    6 │ 
+  
+  i Indexing a single value reads or writes past it.
+  
+  i Declare the parameter with a dimension, or remove the index.
+  
+
+```

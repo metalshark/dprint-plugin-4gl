@@ -1,0 +1,7 @@
+# should generate diagnostics
+Local Char FILTERA(200)
+Local File TABLEA [AAA]
+FILTERA = " and [AAA]CODEA = 1 or [AAA]TYPEA = 2"
+Filter [AAA] Where [AAA]CODEA = 1 or [AAA]TYPEA = 2
+For [AAA] Where [AAA]CODEA = 1 or [AAA]TYPEA = 2
+Next

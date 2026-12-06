@@ -1,0 +1,8 @@
+# should generate diagnostics
+Subprog FINDIT(CODE)
+Value Char CODE
+Local Char TEXT(200)
+Local Char RESULT(200)
+TEXT = "[ABC]NUM" + CODE
+RESULT = evalue(TEXT)
+End

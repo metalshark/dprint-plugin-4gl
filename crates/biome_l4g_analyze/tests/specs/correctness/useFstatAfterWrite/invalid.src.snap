@@ -1,0 +1,57 @@
+---
+source: crates/biome_l4g_analyze/tests/spec_test/mod.rs
+expression: invalid.src
+---
+# Input
+```src
+# should generate diagnostics
+Subprog SAMPLE
+Local File ORDER [ORD]
+Local Char TEXT(20)
+Write [ORD]
+TEXT = "a"
+TEXT = "b"
+TEXT = "c"
+Rewrite [ORD]
+End
+
+```
+
+# Diagnostics
+```
+invalid.src:5:1 lint/correctness/useFstatAfterWrite ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+  × No test of fstat after this write.
+  
+    3 │ Local File ORDER [ORD]
+    4 │ Local Char TEXT(20)
+  > 5 │ Write [ORD]
+      │ ^^^^^^^^^^^
+    6 │ TEXT = "a"
+    7 │ TEXT = "b"
+  
+  i A failed write sets fstat; without a test the script carries on as if it had worked.
+  
+  i Test fstat straight after the write and handle the failure.
+  
+
+```
+
+```
+invalid.src:9:1 lint/correctness/useFstatAfterWrite ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+  × No test of fstat after this rewrite.
+  
+     7 │ TEXT = "b"
+     8 │ TEXT = "c"
+   > 9 │ Rewrite [ORD]
+       │ ^^^^^^^^^^^^^
+    10 │ End
+    11 │ 
+  
+  i A failed write sets fstat; without a test the script carries on as if it had worked.
+  
+  i Test fstat straight after the write and handle the failure.
+  
+
+```

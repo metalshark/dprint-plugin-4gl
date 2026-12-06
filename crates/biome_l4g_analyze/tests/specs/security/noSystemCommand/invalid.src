@@ -1,0 +1,6 @@
+# should generate diagnostics
+Subprog ONE(INPUTA)
+Value Char INPUTA
+System "ls"
+Run "ls " + INPUTA
+End

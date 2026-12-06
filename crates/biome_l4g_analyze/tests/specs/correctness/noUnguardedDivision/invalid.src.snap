@@ -1,0 +1,35 @@
+---
+source: crates/biome_l4g_analyze/tests/spec_test/mod.rs
+expression: invalid.src
+---
+# Input
+```src
+# should generate diagnostics
+Subprog SAMPLE
+Local Integer TOTAL
+Local Integer COUNT
+COUNT = 10
+TOTAL = 100 / COUNT
+End
+
+```
+
+# Diagnostics
+```
+invalid.src:6:9 lint/correctness/noUnguardedDivision ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+  × This divides by COUNT, which no condition tests.
+  
+    4 │ Local Integer COUNT
+    5 │ COUNT = 10
+  > 6 │ TOTAL = 100 / COUNT
+      │         ^^^^^^^^^^^
+    7 │ End
+    8 │ 
+  
+  i A zero divisor stops the script with a run-time error.
+  
+  i Test the divisor for zero before the division, and take a defined branch when it is zero.
+  
+
+```

@@ -1,0 +1,14 @@
+# should not generate diagnostics
+Subprog SAMPLE
+Local Integer KEEP
+KEEP = 2
+End
+
+# The supervisor enters $OUVRE, then $LATER, in its own scope: KEEP lives on between them.
+$OUVRE
+Local Integer KEEP
+Return
+
+$LATER
+KEEP = 1
+Return

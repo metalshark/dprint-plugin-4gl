@@ -1,0 +1,55 @@
+---
+source: crates/biome_l4g_analyze/tests/spec_test/mod.rs
+expression: invalid.src
+---
+# Input
+```src
+# should generate diagnostics
+Subprog SAMPLE
+Local Char TEXT(10)
+TEXT = "a"
+Return
+Delfile TEXT
+Commit
+End
+
+```
+
+# Diagnostics
+```
+invalid.src:6:1 lint/correctness/noUnreachableCleanup ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+  × This cleanup can never run.
+  
+    4 │ TEXT = "a"
+    5 │ Return
+  > 6 │ Delfile TEXT
+      │ ^^^^^^^^^^^^
+    7 │ Commit
+    8 │ End
+  
+  i It follows an End or a Return in the same block, so the file, the lock or the transaction is left open.
+  
+  i Move the cleanup before the exit, or into a label that the exit reaches.
+  
+
+```
+
+```
+invalid.src:7:1 lint/correctness/noUnreachableCleanup ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+  × This cleanup can never run.
+  
+    5 │ Return
+    6 │ Delfile TEXT
+  > 7 │ Commit
+      │ ^^^^^^
+    8 │ End
+    9 │ 
+  
+  i It follows an End or a Return in the same block, so the file, the lock or the transaction is left open.
+  
+  i Move the cleanup before the exit, or into a label that the exit reaches.
+  
+
+```

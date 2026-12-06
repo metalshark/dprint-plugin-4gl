@@ -1,0 +1,11 @@
+# should not generate diagnostics
+Subprog SAMPLE
+Local File ORDER [ORD]
+Trbegin [ORD]
+Write [ORD]
+If fstat
+  Rollback
+  Return
+Endif
+Commit
+End

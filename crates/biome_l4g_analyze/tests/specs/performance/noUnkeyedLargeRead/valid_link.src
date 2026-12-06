@@ -1,0 +1,9 @@
+# should not generate diagnostics
+Subprog SAMPLE(KEY)
+Value Char KEY
+Local File SORDER [SOR]
+Local File SORDERQ [SOQ]
+Link [SOR] With [SOQ]CODE = [SOR]CODE As [LNK] Where [F:SOR]CODE = KEY
+For [LNK]
+Next
+End

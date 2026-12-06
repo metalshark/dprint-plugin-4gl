@@ -1,0 +1,8 @@
+# should generate diagnostics
+Subprog ONE(INPUTA)
+Value Char INPUTA
+Local Char FOLDER(100)
+FOLDER = INPUTA
+Openo FOLDER, 0 Using [CHAN]
+Openi INPUTA, 0 Using [CHAN]
+End

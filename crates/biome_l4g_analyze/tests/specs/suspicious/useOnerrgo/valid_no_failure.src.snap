@@ -1,0 +1,16 @@
+---
+source: crates/biome_l4g_analyze/tests/spec_test/mod.rs
+expression: valid_no_failure.src
+---
+# Input
+```src
+# should not generate diagnostics
+Subprog SAMPLE
+Local File ORDER [ORD]
+Local Char TEXT(10)
+Read [ORD]CODE = "a"
+Call ECR_TRACE("read", 0) From GESECRAN
+TEXT = "a"
+End
+
+```

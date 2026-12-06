@@ -1,0 +1,10 @@
+# should not generate diagnostics
+Subprog SAMPLE
+Local File ORDER [ORD]
+Read [ORD]CODE = "a"
+Read [ORD]CODE = "b"
+End
+Subprog OTHER
+Local File ORDER [ORD]
+Read [ORD]CODE = "a"
+End

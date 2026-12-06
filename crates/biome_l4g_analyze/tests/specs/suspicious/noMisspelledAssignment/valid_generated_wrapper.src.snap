@@ -1,0 +1,14 @@
+---
+source: crates/biome_l4g_analyze/tests/spec_test/mod.rs
+expression: valid_generated_wrapper.src
+---
+# Input
+```src
+# should not generate diagnostics
+Subprog SAMPLE
+# Publication d'un web-service
+Local Char NOTICE(100)
+NOTICES = "ready"
+End
+
+```

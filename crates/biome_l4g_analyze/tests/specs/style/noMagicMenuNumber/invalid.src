@@ -1,0 +1,14 @@
+# should generate diagnostics
+Local Integer MENUA
+Local Integer COUNTA
+If MENUA = 3
+MENUA = 1
+Elsif MODEA >= 2
+MENUA = 0
+Endif
+Case MENUA
+When 2
+COUNTA = 1
+When 1, 4
+COUNTA = 0
+Endcase

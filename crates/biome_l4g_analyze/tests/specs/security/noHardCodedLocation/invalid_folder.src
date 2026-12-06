@@ -1,0 +1,7 @@
+# should generate diagnostics
+Subprog ONE(INPUTA)
+Value Char INPUTA
+Local Char FOLDER(20)
+FOLDER = "seedlive"
+FOLDER = "seedlivery"
+End

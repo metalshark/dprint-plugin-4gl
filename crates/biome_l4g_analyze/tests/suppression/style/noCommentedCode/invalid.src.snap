@@ -1,0 +1,13 @@
+---
+source: crates/biome_l4g_analyze/tests/spec_test/mod.rs
+expression: invalid.src
+---
+# Input
+```src
+Subprog SAMPLE
+Local Integer COUNT
+    # COUNT = COUNT + 1
+COUNT = 1
+End
+
+```

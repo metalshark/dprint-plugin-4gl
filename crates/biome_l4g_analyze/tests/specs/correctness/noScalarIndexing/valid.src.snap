@@ -1,0 +1,18 @@
+---
+source: crates/biome_l4g_analyze/tests/spec_test/mod.rs
+expression: valid.src
+---
+# Input
+```src
+# should not generate diagnostics
+Subprog SAMPLE(INPUT, LISTED, TEXT)
+Value Integer INPUT
+Value Integer LISTED(10)
+Value Char TEXT(20)
+Local Integer COUNTER
+COUNTER = INPUT
+LISTED(1) = 5
+TEXT(1) = "a"
+End
+
+```

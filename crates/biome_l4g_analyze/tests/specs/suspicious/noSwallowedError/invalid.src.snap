@@ -1,0 +1,37 @@
+---
+source: crates/biome_l4g_analyze/tests/spec_test/mod.rs
+expression: invalid.src
+---
+# Input
+```src
+# should generate diagnostics
+Subprog SAMPLE
+Local Integer COUNT
+Onerrgo $FAILED
+COUNT = 1
+Return
+$FAILED
+Return
+End
+
+```
+
+# Diagnostics
+```
+invalid.src:4:1 lint/suspicious/noSwallowedError ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+  ! The error handler FAILED swallows the error.
+  
+    2 │ Subprog SAMPLE
+    3 │ Local Integer COUNT
+  > 4 │ Onerrgo $FAILED
+      │ ^^^^^^^^^^^^^^^
+    5 │ COUNT = 1
+    6 │ Return
+  
+  i It has no ECR_TRACE, file or table write, rollback or status before its Return.
+  
+  i Log the error, roll back if a transaction is open, and return a status the caller can test.
+  
+
+```

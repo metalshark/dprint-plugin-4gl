@@ -1,0 +1,8 @@
+# should not generate diagnostics
+Subprog ONE(INPUTA)
+Value Char INPUTA
+Local Char TARGET(100)
+TARGET = filpath("TMP", "out", "txt", 0)
+TARGET = "plain text"
+TARGET = "1.5"
+End

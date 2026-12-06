@@ -1,0 +1,13 @@
+# should not generate diagnostics
+Subprog SAMPLE
+Local Char TEXT(10)
+TEXT = "a"
+If TEXT = "b"
+  Return
+Endif
+Delfile TEXT
+Return
+$CLEAN
+Delfile TEXT
+Return
+End

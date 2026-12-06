@@ -1,0 +1,6 @@
+# should not generate diagnostics
+Subprog FINDIT(CODE)
+Value Char CODE
+Local File ORDERS [ORD]
+Read [ORD]NUM = CODE
+End

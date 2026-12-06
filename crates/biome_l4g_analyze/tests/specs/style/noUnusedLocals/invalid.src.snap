@@ -1,0 +1,61 @@
+---
+source: crates/biome_l4g_analyze/tests/spec_test/mod.rs
+expression: invalid.src
+---
+# Input
+```src
+# should generate diagnostics
+Subprog SAMPLE(INPUT, SPAREARG)
+Value Char INPUT
+Value Char SPAREARG
+Local Char SPARE(10)
+Local Char USED(10)
+USED = INPUT
+Gosub $WORK
+Return
+$WORK
+Return
+$IDLE
+Return
+End
+
+```
+
+# Diagnostics
+```
+invalid.src:5:12 lint/style/noUnusedLocals ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+  i The variable SPARE is never used.
+  
+    3 │ Value Char INPUT
+    4 │ Value Char SPAREARG
+  > 5 │ Local Char SPARE(10)
+      │            ^^^^^
+    6 │ Local Char USED(10)
+    7 │ USED = INPUT
+  
+  i Unused names hide what the script really uses and mislead the next reader.
+  
+  i Delete the declaration or the label, or use the name.
+  
+
+```
+
+```
+invalid.src:12:1 lint/style/noUnusedLocals ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+  i The label IDLE is never used.
+  
+    10 │ $WORK
+    11 │ Return
+  > 12 │ $IDLE
+       │ ^^^^^
+    13 │ Return
+    14 │ End
+  
+  i Unused names hide what the script really uses and mislead the next reader.
+  
+  i Delete the declaration or the label, or use the name.
+  
+
+```

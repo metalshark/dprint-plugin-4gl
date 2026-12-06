@@ -1,0 +1,6 @@
+# The supervisor's own locals may be assigned here, but a neighbour declared in the same label marks a misspelling.
+$OUVRE
+Local Char SYMBOL2(50)
+SYMBOL = "SOH"
+Lock = SYMBOL2
+Return

@@ -1,0 +1,73 @@
+---
+source: crates/biome_l4g_analyze/tests/spec_test/mod.rs
+expression: invalid.src
+---
+# Input
+```src
+# should generate diagnostics
+Subprog SAMPLE
+Local File ORDER [ORD]
+Read [ORD]CODE = "a"
+read [ORD]CODE = "a"
+Readlock [ORD]CODE = "b"
+Readlock [ORD]CODE = "B"
+End
+
+```
+
+# Diagnostics
+```
+invalid.src:5:1 lint/performance/noRepeatedRead ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+  ! This read repeats an earlier read in the same subprogram.
+  
+    3 │ Local File ORDER [ORD]
+    4 │ Read [ORD]CODE = "a"
+  > 5 │ read [ORD]CODE = "a"
+      │ ^^^^^^^^^^^^^^^^^^^^
+    6 │ Readlock [ORD]CODE = "b"
+    7 │ Readlock [ORD]CODE = "B"
+  
+  i The same read is here.
+  
+    2 │ Subprog SAMPLE
+    3 │ Local File ORDER [ORD]
+  > 4 │ Read [ORD]CODE = "a"
+      │ ^^^^^^^^^^^^^^^^^^^^
+    5 │ read [ORD]CODE = "a"
+    6 │ Readlock [ORD]CODE = "b"
+  
+  i Reading the same record twice costs a second I/O.
+  
+  i Read once, keep the fields in a local, and reuse them.
+  
+
+```
+
+```
+invalid.src:7:1 lint/performance/noRepeatedRead ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+  ! This read repeats an earlier read in the same subprogram.
+  
+    5 │ read [ORD]CODE = "a"
+    6 │ Readlock [ORD]CODE = "b"
+  > 7 │ Readlock [ORD]CODE = "B"
+      │ ^^^^^^^^^^^^^^^^^^^^^^^^
+    8 │ End
+    9 │ 
+  
+  i The same read is here.
+  
+    4 │ Read [ORD]CODE = "a"
+    5 │ read [ORD]CODE = "a"
+  > 6 │ Readlock [ORD]CODE = "b"
+      │ ^^^^^^^^^^^^^^^^^^^^^^^^
+    7 │ Readlock [ORD]CODE = "B"
+    8 │ End
+  
+  i Reading the same record twice costs a second I/O.
+  
+  i Read once, keep the fields in a local, and reuse them.
+  
+
+```
