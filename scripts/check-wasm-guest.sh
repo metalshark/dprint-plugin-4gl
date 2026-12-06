@@ -7,16 +7,18 @@
 #   1. `wasm-tools validate`: the module is well formed for the features it uses;
 #   2. the only import is `dprint.host_has_cancelled` (no WASI, no `env`): the host's authority over the module is
 #      its import list, so a new import is a reviewed change to this script;
-#   3. every export dprint's plugin schema 4 calls is present;
+#   3. every export dprint's plugin schema 4 calls is present, and every export of the Biome lint extension the
+#      plugin offers (version 1, with the `fix_all`, `debug_tree` and `config_issues` capabilities);
 #   4. the module has one memory and no start function;
-#   5. the module is at most MAX_BYTES (about 1.0 MiB today; raise the budget on purpose, not by drift).
+#   5. the module is at most MAX_BYTES (about 2.9 MiB today, two thirds of it the lint rules and their regex
+#      engine; raise the budget on purpose, not by drift).
 # wasm-tools is downloaded from its GitHub release at the pinned version, its SHA-256 checked, and unpacked into a
 # temporary folder; nothing is installed. A version bump changes the version and every checksum together; until then
 # the script stops with exit 2 on a platform without an entry. Run it from the repository root.
 set -euo pipefail
 
 version=1.264.0
-max_bytes=$((1280 * 1024))
+max_bytes=$((3584 * 1024))
 
 case "$(uname -s)-$(uname -m)" in
   Linux-x86_64)
@@ -89,6 +91,11 @@ for name in memory dprint_plugin_version_4 get_shared_bytes_ptr clear_shared_byt
   register_config release_config get_config_diagnostics get_resolved_config get_config_file_matching \
   check_config_updates set_file_path set_override_config format format_range get_formatted_text get_error_text; do
   grep -qxF "$name" <<< "$exports" || fail "the export $name is missing"
+done
+# The Biome lint extension: the version marker, the required exports and the capabilities the plugin lists.
+for name in biome_plugin_version_1 get_lint_info set_lint_request lint get_lint_diagnostics get_debug_text \
+  fix_all get_fixed_text debug_tree get_config_issues; do
+  grep -qxF "$name" <<< "$exports" || fail "the lint extension export $name is missing"
 done
 
 # 4. One memory, no start function.

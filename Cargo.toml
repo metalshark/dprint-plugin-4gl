@@ -54,6 +54,7 @@ biome_string_case = "=0.7.3"
 biome_suppression = "=0.7.3"
 
 # This repository.
+biome_l4g_analyze = { path = "crates/biome_l4g_analyze" }
 biome_l4g_factory = { path = "crates/biome_l4g_factory" }
 biome_l4g_formatter = { path = "crates/biome_l4g_formatter" }
 biome_l4g_parser  = { path = "crates/biome_l4g_parser" }
@@ -62,6 +63,11 @@ dprint-plugin-4gl = { path = "crates/dprint-plugin-4gl" }
 biome_l4g_syntax  = { path = "crates/biome_l4g_syntax" }
 biome_ungrammar   = { path = "xtask/ungrammar" }
 tests_macros      = { path = "crates/tests_macros" }
+
+# The Biome plugin SDK and its types, vendored unmodified from the Biome fork (vendor/README.md). The SDK's
+# `formatting` feature must equal dprint-core's own: off, as the `dprint-core` line below has it.
+biome_plugin_sdk   = { path = "vendor/biome_plugin_sdk", default-features = false }
+biome_plugin_types = { path = "vendor/biome_plugin_types", default-features = false }
 
 # dprint's plugin protocol, schema 4. Upgrading `dprint-core` is a reviewed change, never a lock refresh.
 # The plugin crate turns on the `wasm` feature (its own `wasm` feature); the `formatting` arena is never linked.

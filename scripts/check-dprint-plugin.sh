@@ -159,7 +159,8 @@ done
 echo "$spec_count plugin spec cases pass through the wasm module"
 
 # Every key of schema.json is set by a spec header or by one of the cases below.
-schema_keys=$(grep -E '^    "[A-Za-z]+": \{' "$schema" | sed -E 's/^    "([A-Za-z]+)".*/\1/' | grep -vxE 'locked|associations')
+# `linter` holds Biome's lint settings, which dprint ignores: it has its own cases in step 5.
+schema_keys=$(grep -E '^    "[A-Za-z]+": \{' "$schema" | sed -E 's/^    "([A-Za-z]+)".*/\1/' | grep -vxE 'locked|associations|linter')
 for key in $schema_keys; do
   if ! grep -qE "^~~.*[ ~]$key:" "$specs"/*.txt && [ "$key" != newLineKind ]; then
     fail "no spec sets the schema key $key"
@@ -237,6 +238,15 @@ expect_error "two equal words" "(ignoreStartCommentText)"
 new_case unknown-key "" '"keywordcase":"upper"'
 printf 'a = 1\n' > "$case_dir/file.src"
 expect_error "an unknown key" "(keywordcase)"
+# The lint settings: dprint formats as before whatever the rules say (a wrong rule is Biome's to report), and only a
+# `linter` that is not an object is an error.
+new_case linter-object "" '"linter":{"rules":{"recommended":false,"style":"off","security":{"noSqlExec":"warn","noSuchRule":"on"}}}'
+printf 'a=1\n' > "$case_dir/file.src"
+(cd "$case_dir" && "$dprint" fmt --config dprint.json >/dev/null) || fail "a linter object stopped dprint"
+[ "$(cat "$case_dir/file.src")" = "a = 1" ] || fail "a linter object changed the formatting"
+new_case linter-type "" '"linter":[1]'
+printf 'a = 1\n' > "$case_dir/file.src"
+expect_error "linter given a list" "(linter)"
 echo "configuration error cases pass"
 
 # 6. File errors: parse errors (with the dropped count), bytes that are not UTF-8, and a file over the size limit.

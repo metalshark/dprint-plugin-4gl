@@ -46,7 +46,7 @@ The fixtures, test files and corpus tests are described in [CONTRIBUTING.md](CON
 - The dprint plugin formats UTF-8 files of up to 4 MiB (about 30 times the largest real script); a larger file is an error and is left unchanged, because formatting needs a few hundred bytes of wasm memory per byte of input. It formats whole files only: a range request leaves the file unchanged.
 - A `&` that ends a line whose next line starts with `&` is the logical and (real code, 63 files); the leading `&` is the continuation. A trailing `&` with no leading one on the next line is read as a continuation (no script writes it).
 - A date literal is three digit groups split by `/`, blanks allowed (`[0 / 0 / 0]`); there is no time literal. `F(1)(2)` and `1..2..3` are errors in expressions.
-- Biome cannot load this module as a third-party plugin today; use dprint (see the root README warning).
+- Released Biome cannot load this module; the Biome fork can (see the root [README](README.md#biome)). No rule has a fix yet, so `fix_all` only adds suppression comments.
 
 ## Semantic model
 
@@ -62,7 +62,7 @@ The fixtures, test files and corpus tests are described in [CONTRIBUTING.md](CON
 
 ## Lint rules
 
-`biome_l4g_analyze` has 50 rules in seven groups: `complexity` (long SQL, long subprograms), `correctness` (dead code, transactions, `fstat` checks, `WHERE` on writes), `nursery` (SQL Server-only syntax), `performance` (reads and SQL that scan or repeat), `security` (SQL built from input, dynamic `evalue`, system commands, hard-coded locations, secrets in output), `style` (naming, commented code, unused names) and `suspicious` (`= NULL`, swallowed errors, misspelt assignments, missing handlers). The crate [README](crates/biome_l4g_analyze/README.md) describes each rule in a line, under a heading that the rule's diagnostic links to. The rules read the syntax tree and the [semantic model](#semantic-model); they are not wired into the dprint plugin.
+`biome_l4g_analyze` has 50 rules in seven groups: `complexity` (long SQL, long subprograms), `correctness` (dead code, transactions, `fstat` checks, `WHERE` on writes), `nursery` (SQL Server-only syntax), `performance` (reads and SQL that scan or repeat), `security` (SQL built from input, dynamic `evalue`, system commands, hard-coded locations, secrets in output), `style` (naming, commented code, unused names) and `suspicious` (`= NULL`, swallowed errors, misspelt assignments, missing handlers). The crate [README](crates/biome_l4g_analyze/README.md) describes each rule in a line, under a heading that the rule's diagnostic links to. The rules read the syntax tree and the [semantic model](#semantic-model). dprint does not lint; the plugin offers the rules to the Biome fork through the lint extension (`lint`, `fix_all`), configured by the `linter` key (see the root [README](README.md#biome)).
 
 - Run: `analyze(root, filter, options, emit_signal)`; `AnalysisFilter::default()` runs every rule, and `RuleFilter::Rule(group, rule)` in `enabled_rules` runs one. A script the platform generates (`is_generated`: a file name that starts with `W`, or the web-service generator's banner) gets no signal, so set the file path in the options. A rule's options are the structs in `biome_l4g_analyze::options`.
 - Suppress: `# biome-ignore lint/<group>/<rule>: reason` before a line, `# biome-ignore-all lint/<group>/<rule>: reason` at the top of a file, and `# biome-ignore-start ...` / `# biome-ignore-end ...` around a range.
@@ -79,12 +79,12 @@ The fixtures, test files and corpus tests are described in [CONTRIBUTING.md](CON
 | `biome_l4g_formatter` | per-node format rules and layout |
 | `biome_l4g_semantic` | semantic model: units, names, aliases, calls, SQL, taint |
 | `biome_l4g_analyze` | lint rules, suppression comments |
-| `dprint-plugin-4gl` | dprint wasm plugin |
+| `dprint-plugin-4gl` | the wasm plugin: dprint's formatter and the Biome fork's language plugin |
 | `tests_macros` | `gen_tests!`, the fixture test generator vendored from Biome |
 
 ## Biome integration contract
 
-These crates are a Biome-shaped language library, used by the dprint plugin. They follow the layout of `biome_graphql_*`, but Biome does not use them: `biome_service` has no 4GL language, and Biome's released plugin loader loads only lint plugins. Loading a third-party language in Biome is work on Biome itself, not on this repository. The crates are pinned to the Biome 0.7.3 crates.
+These crates are a Biome-shaped language library, used by the plugin. They follow the layout of `biome_graphql_*`. Released Biome does not use them: `biome_service` has no 4GL language, and its plugin loader loads only lint plugins. The [Biome fork](https://github.com/metalshark/biome) loads WebAssembly language plugins through its plugin host; this plugin speaks the fork's lint extension with the fork's SDK (vendored in `vendor/`), so the fork formats and lints 4GL with the same `plugin.wasm` dprint runs. The crates are pinned to the Biome 0.7.3 crates.
 
 What the crates give any host today:
 
@@ -94,4 +94,5 @@ What the crates give any host today:
 - `biome_l4g_analyze::analyze(root, filter, options, emit_signal)`, the lint rules (see [Lint rules](#lint-rules)).
 - `L4gLanguage` in `biome_l4g_syntax`, a `biome_rowan::Language`.
 - A file with parse errors: `format_node` formats whatever the tree holds, so the host decides, as Biome's service does with `formatWithErrors`.
+- What the lint extension gives the fork: `get_lint_info` (language `l4g`, every rule with its group, default severity, recommended flag, fix kind and documentation link, and the memory factors for analysis and formatting), `lint` (syntax errors as category `parse` and rule diagnostics as `lint/<group>/<rule>`, with suppression actions on request), `fix_all`, `debug_tree` and `get_config_issues` for the `linter` key.
 - Formatter options with no Biome counterpart: `max_blank_lines`, `keyword_case`, `function_case`, `identifier_case`, `class_case`, `align_declarations` and `split_declarations`.

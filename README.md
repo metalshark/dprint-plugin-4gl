@@ -1,13 +1,13 @@
 # dprint-plugin-4gl
 
-A [dprint](https://dprint.dev/) plugin that formats Sage X3 4GL (`l4g`): one WebAssembly module (`wasm32-unknown-unknown`, dprint plugin schema 4), used like any other dprint plugin.
+A [dprint](https://dprint.dev/) plugin that formats Sage X3 4GL (`l4g`): one WebAssembly module (`wasm32-unknown-unknown`, dprint plugin schema 4), used like any other dprint plugin. The same module is a language plugin for [our Biome fork](https://github.com/metalshark/biome), which formats with it and runs its lint rules (see [Biome](#biome)).
 
 > [!WARNING]
 > **Early and experimental.** There is no release yet, and options and output may change before 1.0.
 >
-> **Use it with dprint only.** Biome cannot load third-party language plugins today, so the Biome-shaped crates here are a library, not a Biome plugin; nothing is endorsed by the Biome or dprint maintainers. See [L4G.md](L4G.md#biome-integration-contract).
+> **Biome means the fork.** Released Biome loads only lint plugins, not language plugins; the fork's plugin host and SDK load this module. Nothing here is endorsed by the Biome or dprint maintainers. See [L4G.md](L4G.md#biome-integration-contract).
 
-The repository holds the 4GL syntax, factory, parser and formatter crates, the plugin crate (`crates/dprint-plugin-4gl`), the grammar and formatter stub generators and test macros vendored from Biome, and the repository tooling in `xtask`. The plugin is built and tested on every change; releases are published by GitHub Actions.
+The repository holds the 4GL syntax, factory, parser, formatter, semantic model and analyzer crates, the plugin crate (`crates/dprint-plugin-4gl`), the fork's plugin SDK in `vendor/`, the grammar and formatter stub generators and test macros vendored from Biome, and the repository tooling in `xtask`. The plugin is built and tested on every change; releases are published by GitHub Actions.
 
 ## Install
 
@@ -62,12 +62,51 @@ To change the defaults, add an `l4g` section to your dprint.json, as above. The 
 | `ignoreEndCommentText` | one word | `dprint-ignore-end` | The word of the comment that ends that region. |
 | `maxBlankLines` | a number, 0 to 100 | 1 | The largest run of blank lines kept; 0 removes every blank line the formatter does not add itself (before entries, between declaration groups). |
 | `formatWithErrors` | `true`, `false` | `false` | Format a file that has parse errors. When `false`, such a file is reported as an error and left unchanged: the error gives the number of parse errors, then the line, column and message of the first ten, one per line. |
+| `linter` | an object | none | The lint rules Biome runs (see [Biome](#biome)). dprint does not lint: it only checks that the value is an object, and the formatting is the same with or without it. It is not in the resolved configuration dprint prints. |
 
 A global dprint key counts only when you set it; otherwise dprint's recommended value applies, as in dprint's own plugins. A key in the `l4g` section wins over the global one. An unknown key or an invalid value is reported as a configuration diagnostic and the default stays. A number outside its range is not clamped: the diagnostic is reported and the default is used. A bad global value is reported as the global key.
 
 The three ignore words are each one word of letters, digits, `_` and `-`, and all different; a word the formatter could never match is reported and its default stays. `# dprint-ignore` above a statement keeps it as written, and `# dprint-ignore-start` and `# dprint-ignore-end` keep a region; the comment must start its line. There is no whole-file ignore. `ignoreNodeCommentText` is dprint-plugin-json's key; the start and end keys follow the same naming.
 
 A statement with more than 200 binary operators in one chain, and nesting deeper than 200 levels, are parse errors: see [Known limits](L4G.md#known-limits).
+
+## Biome
+
+The fork of Biome at <https://github.com/metalshark/biome> loads the same `plugin.wasm` as a language plugin: `biome format` formats `.src` files with the keys above, `biome lint` runs the rules of `biome_l4g_analyze` and reports syntax errors, and `biome lint --write` (or `check --write`) applies fixes or, with `--suppress`, adds suppression comments. Add the module to `plugins` in `biome.json`; the formatter keys and `linter` go under `options`:
+
+```json
+{
+  "plugins": [
+    {
+      "path": "./plugins/plugin.wasm",
+      "checksum": "<sha256 of plugin.wasm>",
+      "options": {
+        "keywordCase": "title",
+        "linter": {
+          "rules": {
+            "recommended": true,
+            "style": { "noCommentedCode": "off" },
+            "security": {
+              "noSqlExec": "error",
+              "noHardCodedLocation": { "level": "warn", "options": { "folderNames": ["DATA"] } }
+            },
+            "complexity": {
+              "noLongSubprogram": { "level": "info", "options": { "maxStatements": 200, "maxDepth": 6 } }
+            }
+          }
+        }
+      }
+    }
+  ]
+}
+```
+
+- `linter.rules` has Biome's shape. `recommended` (default `true`) runs the rules marked recommended; a group (`complexity`, `correctness`, `nursery`, `performance`, `security`, `style`, `suspicious`) takes a level for all its rules or an object of rules, with its own `recommended`; a rule takes a level, or `{ "level": ..., "options": { ... } }`. The levels are `off`, `on` (the rule's own severity), `info`, `warn` and `error`. A rule set by name wins over its group, and a group set to a level wins over `recommended`.
+- The rules, their groups, which are recommended, and the options of the rules that have any are in the [analyzer README](crates/biome_l4g_analyze/README.md); each diagnostic links to its rule there. Suppression comments are Biome's: `# biome-ignore lint/<group>/<rule>: reason`, with `biome-ignore-all` and `biome-ignore-start` / `biome-ignore-end`.
+- A wrong key, level or option inside `linter` does not stop the plugin: that part is left out and Biome is told through the plugin's configuration issues, which name the path and the keys that are known there. A `linter` that is not an object is a configuration error, as any bad formatter key is.
+- `plugins[].linter.enabled`, `formatter.enabled` and `assist.enabled` switch the plugin's tools in Biome; the plugin has no assist actions. No rule has a fix yet, so fixing only adds suppression comments.
+- A script the platform generates (a file name starting with `W`, or the web-service generator's banner) gets no rule diagnostics; its syntax errors are still reported.
+- Syntax errors are diagnostics of category `parse`. The 4 MiB limit, the UTF-8 requirement and cancellation between phases apply to linting as to formatting; a failure is an error for the file, never a crash of the run. Under the fork's 256 MiB limit per call, Biome formats files of up to about 2.4 MiB and lints files of up to 4 MiB of ordinary code; code made only of very short statements reaches the limit sooner, at about 0.75 MiB for formatting (see [Lint memory](CONTRIBUTING.md#lint-memory)).
 
 ## Distribution
 

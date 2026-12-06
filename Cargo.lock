@@ -271,6 +271,24 @@ dependencies = [
 ]
 
 [[package]]
+name = "biome_plugin_sdk"
+version = "0.7.3"
+dependencies = [
+ "biome_plugin_types",
+ "dprint-core",
+ "serde",
+ "serde_json",
+]
+
+[[package]]
+name = "biome_plugin_types"
+version = "0.7.3"
+dependencies = [
+ "serde",
+ "serde_json",
+]
+
+[[package]]
 name = "biome_rowan"
 version = "0.7.3"
 source = "registry+https://github.com/rust-lang/crates.io-index"
@@ -487,9 +505,16 @@ dependencies = [
 name = "dprint-plugin-4gl"
 version = "0.0.0"
 dependencies = [
+ "biome_analyze",
+ "biome_console",
  "biome_diagnostics",
+ "biome_l4g_analyze",
  "biome_l4g_formatter",
  "biome_l4g_parser",
+ "biome_l4g_syntax",
+ "biome_plugin_sdk",
+ "biome_plugin_types",
+ "biome_rowan",
  "dprint-core",
  "dprint-development",
  "serde",

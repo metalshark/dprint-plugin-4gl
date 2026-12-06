@@ -1,9 +1,15 @@
-//! The dprint plugin handler: plugin information, configuration resolution and `format`.
+//! The plugin handler: dprint's plugin information, configuration resolution and `format`, and the Biome lint
+//! extension (`lint`, `fix_all`, `debug_tree` and `get_config_issues`), whose exports come from the vendored
+//! `biome_plugin_sdk`.
 //!
-//! The handler is stateless: each call parses and formats from scratch, and nothing is kept between files.
+//! The handler is stateless: each call parses from scratch, and nothing is kept between files.
 
 use crate::configuration::{Configuration, resolve_config};
 use crate::format_text::{FormatFailure, decode, format_text};
+use crate::lint::{LintInput, debug_tree, fix_text, lint_info, lint_text};
+use crate::linter::linter_issues;
+use biome_plugin_sdk::{AnalysisInput, FixOutcome, LintHandler};
+use biome_plugin_types::{Analysis, ConfigIssue, LintInfo, LintInfoRequest, LintRequest};
 use dprint_core::configuration::{ConfigKeyMap, GlobalConfiguration};
 use dprint_core::plugins::{
   CheckConfigUpdatesMessage, ConfigChange, FileMatchingInfo, FormatError, FormatResult, PluginInfo,
@@ -91,8 +97,50 @@ impl SyncPluginHandler<Configuration> for L4gPluginHandler {
   }
 }
 
-#[cfg(all(target_arch = "wasm32", target_os = "unknown"))]
-dprint_core::generate_plugin_code!(L4gPluginHandler, L4gPluginHandler);
+/// Runs `action` on the file of an analysis call, with the lint settings of its configuration and the host's
+/// cancellation token.
+fn with_input<R>(input: &AnalysisInput<'_, Configuration>, action: impl FnOnce(&LintInput<'_>) -> R) -> R {
+  let path = input.path.to_string_lossy();
+  let token = input.token;
+  action(&LintInput {
+    text: input.text,
+    path: &path,
+    settings: &input.config.linter,
+    is_cancelled: &|| token.is_cancelled(),
+  })
+}
+
+impl LintHandler<Configuration> for L4gPluginHandler {
+  fn lint_info(&mut self, _request: &LintInfoRequest) -> LintInfo {
+    lint_info()
+  }
+
+  fn lint(&mut self, request: &LintRequest, input: AnalysisInput<'_, Configuration>) -> Result<Analysis, String> {
+    with_input(&input, |input| lint_text(request, input))
+  }
+
+  fn fix_all(&mut self, request: &LintRequest, input: AnalysisInput<'_, Configuration>) -> Result<FixOutcome, String> {
+    let (text, analysis) = with_input(&input, |input| fix_text(request, input))?;
+    Ok(FixOutcome { text, analysis })
+  }
+
+  fn debug_tree(&mut self, input: AnalysisInput<'_, Configuration>) -> Result<String, String> {
+    with_input(&input, debug_tree)
+  }
+
+  /// The problems in the `linter` key. The formatter keys are checked by `resolve_config`, whose diagnostics dprint
+  /// and Biome already show.
+  fn config_issues(
+    &mut self,
+    raw: &ConfigKeyMap,
+    _global: &GlobalConfiguration,
+    _config: &Configuration,
+  ) -> Vec<ConfigIssue> {
+    linter_issues(raw)
+  }
+}
+
+biome_plugin_sdk::generate_plugin_code!(L4gPluginHandler, L4gPluginHandler, Configuration; fix_all, debug_tree, config_issues);
 
 #[cfg(test)]
 mod tests {
@@ -182,5 +230,559 @@ mod tests {
     assert!(text.contains("Apache License"), "Apache text");
     assert!(text.contains("Third-party notices"), "THIRD_PARTY_NOTICES");
     assert!(text.contains("dprint-core"), "the dprint-core notice");
+  }
+}
+
+/// The lint extension through the handler, as the SDK's exports call it.
+#[cfg(test)]
+mod lint_tests {
+  use super::L4gPluginHandler;
+  use crate::configuration::{Configuration, resolve_config};
+  use crate::format_text::MAX_FILE_BYTES;
+  use biome_plugin_sdk::{AnalysisInput, LINT_VERSION, LintHandler};
+  use biome_plugin_types::{
+    Analysis, AnalysisCategory, ByteRange, FixKind, FixMode, LintInfoRequest, LintRequest, RuleKind, Severity,
+  };
+  use dprint_core::configuration::{ConfigKeyMap, GlobalConfiguration};
+  use dprint_core::plugins::{CancellationToken, NullCancellationToken};
+  use std::path::Path;
+
+  /// `= null` in SQL text: one `noEqualsNull` diagnostic (recommended).
+  const EQUALS_NULL: &str = "Subprog SAMPLE\nLocal Char QUERY(300)\nQUERY = \"select a from ORDERS where b = null\"\nExecsql From \"5\" Sql QUERY\nEnd\n";
+  /// Five statements in one subprogram: a `noLongSubprogram` diagnostic (not recommended) at `maxStatements: 4`.
+  const LONG: &str = "Subprog ONE(INPUTA)\nValue Char INPUTA\nLocal Char TEXTA(10)\nTEXTA = \"a\"\nTEXTA = \"b\"\nTEXTA = \"c\"\nTEXTA = INPUTA\nEnd\n";
+  /// A parse error: `If` without `Endif`.
+  const BROKEN: &str = "If 1\nA = 1\n";
+
+  fn config(json: &str) -> Configuration {
+    let map: ConfigKeyMap = serde_json::from_str(json).expect("JSON");
+    let resolved = resolve_config(map, &GlobalConfiguration::default());
+    assert!(resolved.diagnostics.is_empty(), "{:?}", resolved.diagnostics);
+    resolved.config
+  }
+
+  fn input<'a>(
+    text: &'a str,
+    config: &'a Configuration,
+    token: &'a dyn CancellationToken,
+  ) -> AnalysisInput<'a, Configuration> {
+    AnalysisInput {
+      path: Path::new("SAMPLE.src"),
+      text,
+      config,
+      token,
+    }
+  }
+
+  fn lint_with(text: &str, config: &Configuration, request: &LintRequest) -> Result<Analysis, String> {
+    L4gPluginHandler.lint(request, input(text, config, &NullCancellationToken))
+  }
+
+  fn lint(text: &str, request: &LintRequest) -> Analysis {
+    lint_with(text, &Configuration::default(), request).expect("lint")
+  }
+
+  fn request() -> LintRequest {
+    LintRequest::new(LINT_VERSION)
+  }
+
+  fn categories(analysis: &Analysis) -> Vec<&str> {
+    analysis
+      .diagnostics()
+      .iter()
+      .map(|diagnostic| diagnostic.category().unwrap_or("-"))
+      .collect()
+  }
+
+  fn slice(text: &str, range: ByteRange) -> &str {
+    &text[range.start() as usize..range.end() as usize]
+  }
+
+  #[test]
+  fn lint_info_describes_the_language_and_every_rule() {
+    let info = L4gPluginHandler.lint_info(&LintInfoRequest::new(LINT_VERSION));
+    assert_eq!(info.language_id(), "l4g");
+    assert_eq!(info.display_name(), "Sage X3 4GL");
+    assert_eq!(info.rules().len(), crate::linter::rules().len());
+    assert_eq!(info.memory_per_input_byte(), crate::lint::MEMORY_PER_INPUT_BYTE);
+    assert_eq!(
+      info.format_memory_per_input_byte(),
+      crate::lint::FORMAT_MEMORY_PER_INPUT_BYTE
+    );
+    assert_eq!(info.shadow_stack_bytes(), Some(1024 * 1024));
+    assert_eq!(
+      info.report_url(),
+      Some("https://github.com/metalshark/dprint-plugin-4gl/issues")
+    );
+    let rule = info
+      .rules()
+      .iter()
+      .find(|rule| rule.name() == "noUnusedLocals")
+      .expect("noUnusedLocals");
+    assert_eq!(rule.kind(), RuleKind::Lint);
+    assert_eq!(rule.group(), "style");
+    assert_eq!(rule.severity(), Severity::Information);
+    assert!(rule.recommended());
+    assert_eq!(rule.fix(), FixKind::None);
+    assert_eq!(rule.version(), env!("CARGO_PKG_VERSION"));
+    assert_eq!(rule.summary(), "Disallow a local or a label that nothing uses.");
+    assert_eq!(
+      rule.docs_link(),
+      Some(
+        "https://github.com/metalshark/dprint-plugin-4gl/blob/main/crates/biome_l4g_analyze/README.md#nounusedlocals"
+      )
+    );
+    let recommended = info.rules().iter().filter(|rule| rule.recommended()).count();
+    assert!((30..info.rules().len()).contains(&recommended), "{recommended}");
+    // The JSON the host reads is camelCase.
+    let json = serde_json::to_value(&info).unwrap();
+    assert_eq!(json["languageId"], "l4g");
+    assert_eq!(
+      json["rules"][0]["docsLink"]
+        .as_str()
+        .map(|link| link.contains("README.md#")),
+      Some(true)
+    );
+  }
+
+  #[test]
+  fn lint_reports_rule_diagnostics_with_category_range_and_link() {
+    let analysis = lint(EQUALS_NULL, &request());
+    assert!(!analysis.has_errors());
+    assert_eq!(categories(&analysis), ["lint/suspicious/noEqualsNull"]);
+    let diagnostic = &analysis.diagnostics()[0];
+    let range = diagnostic.range().expect("a range");
+    assert_eq!(slice(EQUALS_NULL, range), "Execsql From \"5\" Sql QUERY");
+    assert!(diagnostic.link().unwrap().ends_with("README.md#noequalsnull"));
+    assert!(!diagnostic.message().is_empty());
+    assert!(diagnostic.message().iter().all(|span| !span.text().contains('\n')));
+    assert!(diagnostic.actions().is_empty(), "actions only when asked for");
+  }
+
+  /// The analyzer skips a script the platform generates, which it tells by the file name; the path is passed to it.
+  #[test]
+  fn a_generated_script_has_no_rule_diagnostics_but_keeps_its_parse_errors() {
+    let config = Configuration::default();
+    let generated = |text| {
+      let input = AnalysisInput {
+        path: Path::new("src/WSAMPLE.src"),
+        text,
+        config: &config,
+        token: &NullCancellationToken,
+      };
+      L4gPluginHandler.lint(&request(), input).expect("lint")
+    };
+    assert!(!lint(EQUALS_NULL, &request()).diagnostics().is_empty());
+    assert!(generated(EQUALS_NULL).diagnostics().is_empty());
+    let broken = generated(BROKEN);
+    assert!(broken.has_errors());
+    assert!(!broken.diagnostics().is_empty());
+    assert!(categories(&broken).iter().all(|category| *category == "parse"));
+  }
+
+  #[test]
+  fn the_syntax_category_alone_gives_the_parse_errors_only() {
+    let syntax = request().with_categories(vec![AnalysisCategory::Syntax]);
+    let analysis = lint(BROKEN, &syntax);
+    assert!(analysis.has_errors());
+    assert!(!analysis.diagnostics().is_empty());
+    assert!(categories(&analysis).iter().all(|category| *category == "parse"));
+    assert!(analysis.diagnostics().iter().all(|d| d.severity() == Severity::Error));
+    // The SDK routes a syntax-only request to `syntax_diagnostics`, which gives the same.
+    let routed = L4gPluginHandler
+      .syntax_diagnostics(input(BROKEN, &Configuration::default(), &NullCancellationToken))
+      .unwrap();
+    assert_eq!(routed, analysis);
+    // And no rule runs.
+    assert!(lint(EQUALS_NULL, &syntax).diagnostics().is_empty());
+  }
+
+  #[test]
+  fn the_lint_category_alone_leaves_the_parse_errors_out_but_still_says_the_file_has_errors() {
+    let analysis = lint(BROKEN, &request().with_categories(vec![AnalysisCategory::Lint]));
+    assert!(analysis.has_errors());
+    assert!(!categories(&analysis).contains(&"parse"));
+    let analysis = lint(BROKEN, &request());
+    assert!(categories(&analysis).contains(&"parse"));
+    // The plugin has no assist actions.
+    let assist = lint(EQUALS_NULL, &request().with_categories(vec![AnalysisCategory::Assist]));
+    assert_eq!(assist, Analysis::new());
+  }
+
+  #[test]
+  fn only_runs_the_rules_it_names_whatever_their_level_and_skip_leaves_them_out() {
+    // `noLongSubprogram` is not recommended, so it does not run by default.
+    let options = config(
+      r#"{"linter": {"rules": {"complexity": {"noLongSubprogram": {"level": "off", "options": {"maxStatements": 4}}}}}}"#,
+    );
+    assert!(lint_with(LONG, &options, &request()).unwrap().diagnostics().is_empty());
+    let only = request().with_only(vec!["complexity/noLongSubprogram".to_string()]);
+    let analysis = lint_with(LONG, &options, &only).unwrap();
+    assert_eq!(categories(&analysis), ["lint/complexity/noLongSubprogram"]);
+    // A group selects all of its rules.
+    let group = request().with_only(vec!["suspicious".to_string()]);
+    assert_eq!(categories(&lint(EQUALS_NULL, &group)), ["lint/suspicious/noEqualsNull"]);
+    for skip in ["suspicious", "suspicious/noEqualsNull"] {
+      let skipped = request().with_skip(vec![skip.to_string()]);
+      assert!(lint(EQUALS_NULL, &skipped).diagnostics().is_empty(), "{skip}");
+    }
+    let unknown = request().with_only(vec!["suspicious/noSuchRule".to_string()]);
+    let error = lint_with(EQUALS_NULL, &Configuration::default(), &unknown).unwrap_err();
+    assert!(error.contains("suspicious/noSuchRule"), "{error}");
+  }
+
+  #[test]
+  fn rule_levels_and_options_come_from_the_linter_key() {
+    let options = config(
+      r#"{"linter": {"rules": {"complexity": {"noLongSubprogram": {"level": "error", "options": {"maxStatements": 4}}}}}}"#,
+    );
+    let analysis = lint_with(LONG, &options, &request()).unwrap();
+    let long: Vec<_> = analysis
+      .diagnostics()
+      .iter()
+      .filter(|d| d.category() == Some("lint/complexity/noLongSubprogram"))
+      .collect();
+    assert_eq!(long.len(), 1);
+    assert_eq!(long[0].severity(), Severity::Error);
+    // The default `maxStatements` is 150.
+    let on = config(r#"{"linter": {"rules": {"complexity": {"noLongSubprogram": "on"}}}}"#);
+    let analysis = lint_with(LONG, &on, &request()).unwrap();
+    assert!(!categories(&analysis).contains(&"lint/complexity/noLongSubprogram"));
+    // A level overrides the rule's severity, and `off` turns it off.
+    let warn = config(r#"{"linter": {"rules": {"suspicious": {"noEqualsNull": "info"}}}}"#);
+    assert_eq!(
+      lint_with(EQUALS_NULL, &warn, &request()).unwrap().diagnostics()[0].severity(),
+      Severity::Information
+    );
+    let off = config(r#"{"linter": {"rules": {"suspicious": "off"}}}"#);
+    assert!(
+      lint_with(EQUALS_NULL, &off, &request())
+        .unwrap()
+        .diagnostics()
+        .is_empty()
+    );
+    let none = config(r#"{"linter": {"rules": {"recommended": false}}}"#);
+    assert!(
+      lint_with(EQUALS_NULL, &none, &request())
+        .unwrap()
+        .diagnostics()
+        .is_empty()
+    );
+  }
+
+  #[test]
+  fn ranges_keep_the_diagnostics_that_touch_them() {
+    let start = EQUALS_NULL.find("Sql QUERY").unwrap() as u32;
+    let inside = request().with_ranges(vec![ByteRange::new(start, start + 3).unwrap()]);
+    assert_eq!(lint(EQUALS_NULL, &inside).diagnostics().len(), 1);
+    let outside = request().with_ranges(vec![ByteRange::new(0, 5).unwrap()]);
+    assert!(lint(EQUALS_NULL, &outside).diagnostics().is_empty());
+  }
+
+  #[test]
+  fn ranges_are_on_character_boundaries() {
+    let text = "# é ü ñ\nIf 'éé' )\nSubprog SAMPLE\nLocal Char QUERY(300)\nQUERY = \"select 'é' from ORDERS where b = null\"\nExecsql From \"5\" Sql QUERY\nEnd\n";
+    let analysis = lint(text, &request().with_actions(true));
+    assert!(analysis.diagnostics().len() >= 2, "{:?}", categories(&analysis));
+    let mut ranges = Vec::new();
+    for diagnostic in analysis.diagnostics() {
+      ranges.extend(diagnostic.range());
+      for action in diagnostic.actions() {
+        ranges.extend(action.edits().iter().map(|edit| edit.range()));
+      }
+    }
+    for range in ranges {
+      assert!(
+        text.is_char_boundary(range.start() as usize) && text.is_char_boundary(range.end() as usize),
+        "{range:?}"
+      );
+    }
+  }
+
+  #[test]
+  fn actions_are_suppressions_with_sorted_edits_that_suppress_the_diagnostic() {
+    let analysis = lint(
+      EQUALS_NULL,
+      &request().with_actions(true).with_suppression_reason("checked by hand"),
+    );
+    let diagnostic = &analysis.diagnostics()[0];
+    let inline = diagnostic
+      .actions()
+      .iter()
+      .find(|action| action.category().kind() == "quickFix.suppressRule.inline")
+      .expect("an inline suppression");
+    assert_eq!(inline.rule(), Some("suspicious/noEqualsNull"));
+    assert!(diagnostic.actions().iter().all(|action| {
+      action
+        .edits()
+        .windows(2)
+        .all(|pair| pair[0].range().end() <= pair[1].range().start())
+    }));
+    let mut fixed = EQUALS_NULL.to_string();
+    for edit in inline.edits().iter().rev() {
+      fixed.replace_range(
+        edit.range().start() as usize..edit.range().end() as usize,
+        edit.replacement(),
+      );
+    }
+    assert!(
+      fixed.contains("# biome-ignore lint/suspicious/noEqualsNull: checked by hand\n"),
+      "{fixed}"
+    );
+    assert!(lint(&fixed, &request()).diagnostics().is_empty(), "{fixed}");
+  }
+
+  /// Past the host's `maxDiagnostics`, diagnostics are still reported, without the actions it would drop.
+  #[test]
+  fn only_the_diagnostics_the_host_keeps_carry_actions() {
+    let text = EQUALS_NULL.replace("End\n", "Execsql From \"5\" Sql QUERY\nEnd\n");
+    let analysis = lint(&text, &request().with_actions(true).with_max_diagnostics(1));
+    let diagnostics = analysis.diagnostics();
+    assert_eq!(categories(&analysis), ["lint/suspicious/noEqualsNull"; 2]);
+    assert!(!diagnostics[0].actions().is_empty());
+    assert!(diagnostics[1].actions().is_empty());
+    let unlimited = lint(&text, &request().with_actions(true));
+    assert!(unlimited.diagnostics().iter().all(|d| !d.actions().is_empty()));
+  }
+
+  fn fix_with(text: &str, config: &Configuration, request: &LintRequest) -> biome_plugin_sdk::FixOutcome {
+    L4gPluginHandler
+      .fix_all(request, input(text, config, &NullCancellationToken))
+      .expect("fix_all")
+  }
+
+  fn fix(text: &str, request: &LintRequest) -> biome_plugin_sdk::FixOutcome {
+    fix_with(text, &Configuration::default(), request)
+  }
+
+  /// No rule has a fix yet, so the safe and unsafe modes change nothing and report what remains.
+  #[test]
+  fn fix_all_with_fixes_changes_nothing_and_reports_the_diagnostics() {
+    for mode in [FixMode::Safe, FixMode::SafeAndUnsafe] {
+      let outcome = fix(EQUALS_NULL, &request().with_fix_mode(mode));
+      assert_eq!(outcome.text, None);
+      assert_eq!(categories(&outcome.analysis), ["lint/suspicious/noEqualsNull"]);
+    }
+  }
+
+  #[test]
+  fn fix_all_with_suppressions_suppresses_every_diagnostic() {
+    // Diagnostics of two rules: `= null`, and a subprogram over `maxStatements`.
+    let text = format!("{EQUALS_NULL}{LONG}");
+    let config = config(
+      r#"{"linter": {"rules": {"complexity": {"noLongSubprogram": {"level": "warn", "options": {"maxStatements": 4}}}}}}"#,
+    );
+    let suppress = request()
+      .with_fix_mode(FixMode::Suppressions)
+      .with_suppression_reason("legacy")
+      .with_only(vec!["suspicious/noEqualsNull".to_string(), "complexity".to_string()]);
+    let before = lint_with(&text, &config, &suppress).unwrap();
+    assert!(before.diagnostics().len() >= 2, "{:?}", categories(&before));
+    let outcome = fix_with(&text, &config, &suppress);
+    let fixed = outcome.text.expect("suppression comments");
+    assert!(
+      fixed.contains("# biome-ignore lint/suspicious/noEqualsNull: legacy\n"),
+      "{fixed}"
+    );
+    assert!(
+      fixed.contains("# biome-ignore lint/complexity/noLongSubprogram: legacy\n"),
+      "{fixed}"
+    );
+    assert!(
+      outcome.analysis.diagnostics().is_empty(),
+      "{:?}\n{fixed}",
+      outcome.analysis
+    );
+    assert!(!biome_l4g_parser::parse_l4g(&fixed).has_errors(), "{fixed}");
+    // Fixing the fixed text again changes nothing.
+    assert_eq!(fix_with(&fixed, &config, &suppress).text, None);
+  }
+
+  /// Each diagnostic gets one suppression comment, however many passes `fix_all` may make: the script's name and the
+  /// subprogram's both break `useScriptNaming`, and their comments go on the same token.
+  #[test]
+  fn fix_all_adds_one_suppression_comment_per_diagnostic() {
+    let suppress = request()
+      .with_fix_mode(FixMode::Suppressions)
+      .with_suppression_reason("legacy")
+      .with_only(vec!["style/useScriptNaming".to_string()]);
+    let before = lint(EQUALS_NULL, &suppress);
+    assert_eq!(categories(&before), ["lint/style/useScriptNaming"; 2]);
+    let outcome = fix(EQUALS_NULL, &suppress);
+    let fixed = outcome.text.expect("suppression comments");
+    assert_eq!(fixed.matches("biome-ignore").count(), 1, "{fixed}");
+    assert!(outcome.analysis.diagnostics().is_empty(), "{:?}", outcome.analysis);
+  }
+
+  /// The comment goes after the first line's indentation, and the whole-file diagnostic starts there too, so the
+  /// comment covers it. A file with no code has nothing below a comment for it to cover: the pass that added one is
+  /// undone, and the file is left as it was.
+  #[test]
+  fn fix_all_suppresses_a_whole_file_diagnostic_on_an_indented_first_line() {
+    let config = config(r#"{"linter": {"rules": {"style": {"useScriptNaming": "on"}}}}"#);
+    let suppress = request()
+      .with_fix_mode(FixMode::Suppressions)
+      .with_suppression_reason("legacy")
+      .with_only(vec!["style/useScriptNaming".to_string()]);
+    let text = "  Local Integer COUNT\n";
+    assert_eq!(categories(&lint_with(text, &config, &suppress).unwrap()).len(), 2);
+    let outcome = fix_with(text, &config, &suppress);
+    let fixed = outcome.text.expect("a suppression comment");
+    assert_eq!(
+      fixed,
+      "  # biome-ignore lint/style/useScriptNaming: legacy\n  Local Integer COUNT\n"
+    );
+    assert!(outcome.analysis.diagnostics().is_empty(), "{:?}", outcome.analysis);
+    let blank = fix_with(" ", &config, &suppress);
+    assert_eq!(blank.text, None);
+    assert_eq!(categories(&blank.analysis), ["lint/style/useScriptNaming"; 2]);
+  }
+
+  /// Every rule fixture, with every group on: one `fix_all` with suppressions silences every rule diagnostic, leaves
+  /// no comment that silences nothing, and a second changes nothing.
+  #[test]
+  fn fix_all_with_suppressions_settles_in_one_run_on_every_fixture() {
+    let groups = [
+      "complexity",
+      "correctness",
+      "nursery",
+      "performance",
+      "security",
+      "style",
+      "suspicious",
+    ];
+    let rules: Vec<_> = groups.iter().map(|group| format!("\"{group}\": \"on\"")).collect();
+    let config = config(&format!(r#"{{"linter": {{"rules": {{{}}}}}}}"#, rules.join(", ")));
+    let suppress = request()
+      .with_fix_mode(FixMode::Suppressions)
+      .with_suppression_reason("checked");
+    let fix_at = |path: &Path, text: &str| {
+      let input = AnalysisInput {
+        path,
+        text,
+        config: &config,
+        token: &NullCancellationToken,
+      };
+      L4gPluginHandler.fix_all(&suppress, input).expect("fix_all")
+    };
+    let specs = Path::new(env!("CARGO_MANIFEST_DIR")).join("../biome_l4g_analyze/tests/specs");
+    let mut files = Vec::new();
+    let mut folders = vec![specs];
+    while let Some(folder) = folders.pop() {
+      for entry in std::fs::read_dir(folder).unwrap() {
+        let path = entry.unwrap().path();
+        if path.is_dir() {
+          folders.push(path);
+        } else if path.extension().is_some_and(|extension| extension == "src") {
+          files.push(path);
+        }
+      }
+    }
+    assert!(files.len() > 100, "{}", files.len());
+    let mut fixed_files = 0;
+    for path in files {
+      let text = std::fs::read_to_string(&path).unwrap();
+      let path = Path::new(path.file_name().unwrap());
+      let outcome = fix_at(path, &text);
+      let left: Vec<_> = outcome
+        .analysis
+        .diagnostics()
+        .iter()
+        .filter(|diagnostic| {
+          diagnostic
+            .category()
+            .is_none_or(|category| category.starts_with("lint/"))
+        })
+        .map(|diagnostic| (diagnostic.category(), diagnostic.range(), diagnostic.message()))
+        .collect();
+      let fixed = outcome.text.unwrap_or(text);
+      assert!(left.is_empty(), "{}: {left:?}\n{fixed}", path.display());
+      assert_eq!(
+        fix_at(path, &fixed).text,
+        None,
+        "{}: a second run changed\n{fixed}",
+        path.display()
+      );
+      fixed_files += 1;
+    }
+    assert!(fixed_files > 100);
+  }
+
+  #[test]
+  fn config_issues_name_the_wrong_linter_keys() {
+    let raw: ConfigKeyMap = serde_json::from_str(
+      r#"{"keywordCase": "upper", "linter": {"rules": {"style": {"noCommentedCod": "off"},
+          "complexity": {"noLongSubprogram": {"options": {"maxStatement": 4}}}}}}"#,
+    )
+    .unwrap();
+    let resolved = resolve_config(raw.clone(), &GlobalConfiguration::default());
+    // dprint sees no problem: the linter key is an object.
+    assert!(resolved.diagnostics.is_empty(), "{:?}", resolved.diagnostics);
+    let issues = L4gPluginHandler.config_issues(&raw, &GlobalConfiguration::default(), &resolved.config);
+    let paths: Vec<_> = issues.iter().map(|issue| issue.path().join(".")).collect();
+    assert_eq!(
+      paths,
+      ["linter.rules.style", "linter.rules.complexity.noLongSubprogram.options"]
+    );
+    assert!(issues[0].known_keys().iter().any(|key| key == "noCommentedCode"));
+    assert_eq!(issues[1].known_keys(), ["maxStatements", "maxDepth"]);
+    assert!(issues.iter().all(|issue| issue.severity() == Severity::Error));
+    // A configuration without a linter key has no issue.
+    let config = Configuration::default();
+    assert!(
+      L4gPluginHandler
+        .config_issues(&ConfigKeyMap::new(), &GlobalConfiguration::default(), &config)
+        .is_empty()
+    );
+  }
+
+  #[test]
+  fn a_linter_key_that_is_not_an_object_is_a_dprint_diagnostic_and_an_issue() {
+    let raw: ConfigKeyMap = serde_json::from_str(r#"{"linter": true}"#).unwrap();
+    let resolved = resolve_config(raw.clone(), &GlobalConfiguration::default());
+    let names: Vec<_> = resolved.diagnostics.iter().map(|d| d.property_name.as_str()).collect();
+    assert_eq!(names, ["linter"]);
+    let issues = L4gPluginHandler.config_issues(&raw, &GlobalConfiguration::default(), &resolved.config);
+    assert_eq!(issues[0].path(), ["linter"]);
+  }
+
+  #[derive(Debug)]
+  struct Cancelled;
+
+  impl CancellationToken for Cancelled {
+    fn is_cancelled(&self) -> bool {
+      true
+    }
+  }
+
+  #[test]
+  fn an_oversized_file_and_a_cancelled_call_are_errors_not_traps() {
+    let config = Configuration::default();
+    let big = "a".repeat(MAX_FILE_BYTES + 1);
+    let error = L4gPluginHandler
+      .lint(&request(), input(&big, &config, &NullCancellationToken))
+      .unwrap_err();
+    assert!(error.contains("(4 MiB)"), "{error}");
+    let error = L4gPluginHandler
+      .fix_all(&request(), input(&big, &config, &NullCancellationToken))
+      .unwrap_err();
+    assert!(error.contains("(4 MiB)"), "{error}");
+    let error = L4gPluginHandler
+      .lint(&request(), input(EQUALS_NULL, &config, &Cancelled))
+      .unwrap_err();
+    assert!(error.contains("cancelled"), "{error}");
+    let error = L4gPluginHandler
+      .fix_all(&request(), input(EQUALS_NULL, &config, &Cancelled))
+      .unwrap_err();
+    assert!(error.contains("cancelled"), "{error}");
+  }
+
+  #[test]
+  fn debug_tree_prints_the_syntax_tree() {
+    let config = Configuration::default();
+    let tree = L4gPluginHandler
+      .debug_tree(input("A = 1\n", &config, &NullCancellationToken))
+      .unwrap();
+    assert!(tree.starts_with("0: L4G_ROOT@0..6"), "{tree}");
   }
 }

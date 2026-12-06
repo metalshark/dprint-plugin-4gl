@@ -16,18 +16,26 @@ publish.workspace      = true
 crate-type = ["lib", "cdylib"]
 
 [features]
-wasm = ["dprint-core/wasm"]
+# The handler and its exports: dprint's schema 4 and the Biome lint extension, through the vendored SDK.
+wasm = ["dprint-core/wasm", "dep:biome_plugin_sdk"]
 
 [dependencies]
+biome_analyze       = { workspace = true }
+biome_console       = { workspace = true }
 biome_diagnostics   = { workspace = true }
+biome_l4g_analyze   = { workspace = true }
 biome_l4g_formatter = { workspace = true }
 biome_l4g_parser    = { workspace = true }
+biome_l4g_syntax    = { workspace = true }
+biome_plugin_sdk    = { workspace = true, optional = true }
+biome_plugin_types  = { workspace = true }
+biome_rowan         = { workspace = true }
 dprint-core         = { workspace = true }
 serde               = { workspace = true }
+serde_json          = { workspace = true }
 
 [dev-dependencies]
 dprint-development = { workspace = true }
-serde_json         = { workspace = true }
 
 [lints]
 workspace = true

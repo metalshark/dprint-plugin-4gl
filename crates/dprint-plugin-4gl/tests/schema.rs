@@ -1,18 +1,23 @@
 //! `schema.json` is written by hand, as in dprint's own plugins. These tests tie it to `resolve_config`: the schema
 //! and the plugin name the same keys, each key's type, default, bounds and choices are the ones the code has, and a
-//! value the schema allows is accepted while one it does not is reported.
+//! value the schema allows is accepted while one it does not is reported. The `linter` key, which only Biome reads,
+//! names every group and rule of the analyzer.
 
 use biome_l4g_formatter::{IndentWidth, LineWidth};
 use dprint_core::configuration::{ConfigKeyMap, ConfigKeyValue, GlobalConfiguration};
 use dprint_plugin_4gl::configuration::{MAX_BLANK_LINES, resolve_config};
 use serde_json::{Map, Value};
 
-/// Keys dprint reads itself and removes before the plugin sees its section.
-const HOST_KEYS: [&str; 2] = ["locked", "associations"];
+/// Keys dprint reads itself and removes before the plugin sees its section, and the lint settings, which are not
+/// part of the resolved formatting configuration (they are tested on their own below).
+const HOST_KEYS: [&str; 3] = ["locked", "associations", "linter"];
+
+fn schema() -> Value {
+  serde_json::from_str(include_str!("../../../schema.json")).expect("schema.json is JSON")
+}
 
 fn schema_properties() -> Map<String, Value> {
-  let schema: Value = serde_json::from_str(include_str!("../../../schema.json")).expect("schema.json is JSON");
-  let mut properties = schema["properties"]
+  let mut properties = schema()["properties"]
     .as_object()
     .expect("schema.json has properties")
     .clone();
@@ -112,4 +117,55 @@ fn the_numeric_bounds_in_the_schema_are_the_codes() {
       assert_eq!(diagnostics, [key], "{key} = {rejected}");
     }
   }
+}
+
+#[test]
+fn the_linter_key_names_every_group_and_rule_and_the_rules_with_options() {
+  let schema = schema();
+  let linter = &schema["properties"]["linter"];
+  let rules = linter["properties"]["rules"]["properties"]
+    .as_object()
+    .expect("linter.rules has properties");
+  let mut groups: Vec<_> = rules
+    .keys()
+    .filter(|key| *key != "recommended")
+    .map(String::as_str)
+    .collect();
+  groups.sort_unstable();
+  assert_eq!(groups, dprint_plugin_4gl::linter::groups());
+  for group in dprint_plugin_4gl::linter::groups() {
+    let properties = rules[group]["anyOf"][1]["properties"]
+      .as_object()
+      .unwrap_or_else(|| panic!("{group} lists its rules"));
+    let mut names: Vec<_> = properties
+      .keys()
+      .filter(|key| *key != "recommended")
+      .map(String::as_str)
+      .collect();
+    names.sort_unstable();
+    let mut expected: Vec<_> = dprint_plugin_4gl::linter::rules()
+      .iter()
+      .filter(|rule| rule.group == group)
+      .map(|rule| rule.name)
+      .collect();
+    expected.sort_unstable();
+    assert_eq!(names, expected, "{group}");
+    for name in expected {
+      let has_options = dprint_plugin_4gl::linter::rule_options(name, &Value::Object(Map::new())).is_some();
+      let reference = if has_options { "ruleWithOptions" } else { "rule" };
+      assert_eq!(
+        properties[name]["$ref"],
+        format!("#/properties/linter/definitions/{reference}"),
+        "{group}/{name}"
+      );
+    }
+  }
+  // The levels are the ones the plugin reads.
+  let levels: Vec<_> = linter["definitions"]["level"]["oneOf"]
+    .as_array()
+    .unwrap()
+    .iter()
+    .map(|choice| choice["const"].as_str().unwrap())
+    .collect();
+  assert_eq!(levels, dprint_plugin_4gl::linter::Level::NAMES);
 }
