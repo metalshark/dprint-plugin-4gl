@@ -1,0 +1,14 @@
+---
+source: crates/biome_l4g_analyze/tests/spec_test/mod.rs
+expression: valid_banner.src
+---
+# Input
+```src
+# should not generate diagnostics
+# Publication d'un web-service
+Subprog ONE
+Return
+TEXTA = "a"
+End
+
+```

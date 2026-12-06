@@ -1,0 +1,23 @@
+---
+source: crates/biome_l4g_analyze/tests/spec_test/mod.rs
+expression: valid_shared_helper.src
+---
+# Input
+```src
+# should not generate diagnostics
+# $COMPUTE reads the WTOTAL of whichever code jumps to it: $ENTRY's as well as PRINT's.
+$ENTRY
+Local Decimal WTOTAL
+Gosub COMPUTE
+Return
+
+$COMPUTE
+WTOTAL += 1
+Return
+
+Subprog PRINT
+Local Decimal WTOTAL
+Gosub COMPUTE
+End
+
+```

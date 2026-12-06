@@ -1,0 +1,15 @@
+# should generate diagnostics
+Subprog SAMPLE
+Local File ORDER [ORD]
+Local Integer INDEX
+For INDEX = 1 To 3
+  Read [ORD]CODE = "a"
+Next
+While INDEX < 5
+  Look [ORD]CODE = "b"
+  INDEX += 1
+Wend
+Repeat
+  Readlock [ORD]CODE = "c"
+Until INDEX > 7
+End

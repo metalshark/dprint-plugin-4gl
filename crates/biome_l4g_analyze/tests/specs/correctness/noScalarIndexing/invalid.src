@@ -1,0 +1,5 @@
+# should generate diagnostics
+Subprog SAMPLE(INPUT)
+Value Integer INPUT
+INPUT(1) = 5
+End

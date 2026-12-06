@@ -1,0 +1,6 @@
+# should not generate diagnostics
+Subprog FINDIT(CODE)
+Value Char CODE
+Local Char CLAUSE(200)
+CLAUSE = " and CODE = 'FIXED'"
+End

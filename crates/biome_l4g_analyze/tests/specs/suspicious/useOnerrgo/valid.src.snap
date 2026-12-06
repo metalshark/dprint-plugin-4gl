@@ -1,0 +1,17 @@
+---
+source: crates/biome_l4g_analyze/tests/spec_test/mod.rs
+expression: valid.src
+---
+# Input
+```src
+# should not generate diagnostics
+Subprog SAMPLE
+Local File ORDER [ORD]
+Onerrgo $FAILED
+Write [ORD]
+Return
+$FAILED
+Return
+End
+
+```

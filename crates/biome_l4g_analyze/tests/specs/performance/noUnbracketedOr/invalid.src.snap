@@ -1,0 +1,73 @@
+---
+source: crates/biome_l4g_analyze/tests/spec_test/mod.rs
+expression: invalid.src
+---
+# Input
+```src
+# should generate diagnostics
+Local Char FILTERA(200)
+Local File TABLEA [AAA]
+FILTERA = " and [AAA]CODEA = 1 or [AAA]TYPEA = 2"
+Filter [AAA] Where [AAA]CODEA = 1 or [AAA]TYPEA = 2
+For [AAA] Where [AAA]CODEA = 1 or [AAA]TYPEA = 2
+Next
+
+```
+
+# Diagnostics
+```
+invalid.src:4:1 lint/performance/noUnbracketedOr ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+  ! This condition string has an or after an and that is not grouped.
+  
+    2 │ Local Char FILTERA(200)
+    3 │ Local File TABLEA [AAA]
+  > 4 │ FILTERA = " and [AAA]CODEA = 1 or [AAA]TYPEA = 2"
+      │ ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    5 │ Filter [AAA] Where [AAA]CODEA = 1 or [AAA]TYPEA = 2
+    6 │ For [AAA] Where [AAA]CODEA = 1 or [AAA]TYPEA = 2
+  
+  i An ungrouped or mixes key and non-key tests, so the index cannot narrow the read.
+  
+  i Group the or with parentheses and keep the key test in its own and branch.
+  
+
+```
+
+```
+invalid.src:5:14 lint/performance/noUnbracketedOr ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+  ! This or joins tests on different fields without parentheses.
+  
+    3 │ Local File TABLEA [AAA]
+    4 │ FILTERA = " and [AAA]CODEA = 1 or [AAA]TYPEA = 2"
+  > 5 │ Filter [AAA] Where [AAA]CODEA = 1 or [AAA]TYPEA = 2
+      │              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    6 │ For [AAA] Where [AAA]CODEA = 1 or [AAA]TYPEA = 2
+    7 │ Next
+  
+  i An ungrouped or mixes key and non-key tests, so the index cannot narrow the read.
+  
+  i Group the or with parentheses and keep the key test in its own and branch.
+  
+
+```
+
+```
+invalid.src:6:11 lint/performance/noUnbracketedOr ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+  ! This or joins tests on different fields without parentheses.
+  
+    4 │ FILTERA = " and [AAA]CODEA = 1 or [AAA]TYPEA = 2"
+    5 │ Filter [AAA] Where [AAA]CODEA = 1 or [AAA]TYPEA = 2
+  > 6 │ For [AAA] Where [AAA]CODEA = 1 or [AAA]TYPEA = 2
+      │           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    7 │ Next
+    8 │ 
+  
+  i An ungrouped or mixes key and non-key tests, so the index cannot narrow the read.
+  
+  i Group the or with parentheses and keep the key test in its own and branch.
+  
+
+```

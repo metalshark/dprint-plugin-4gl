@@ -1,0 +1,34 @@
+---
+source: crates/biome_l4g_analyze/tests/spec_test/mod.rs
+expression: invalid_option.src
+---
+# Input
+```src
+# should generate diagnostics
+Subprog SAMPLE
+Local Char QUERY(300)
+QUERY = "select a from SEEDLIVE.dbo.ORDERS"
+Execsql From "5" Sql QUERY
+End
+
+```
+
+# Diagnostics
+```
+invalid_option.src:5:1 lint/security/noHardCodedSchema ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+  × A schema or folder name is written in this SQL text.
+  
+    3 │ Local Char QUERY(300)
+    4 │ QUERY = "select a from SEEDLIVE.dbo.ORDERS"
+  > 5 │ Execsql From "5" Sql QUERY
+      │ ^^^^^^^^^^^^^^^^^^^^^^^^^^
+    6 │ End
+    7 │ 
+  
+  i A literal schema or folder name ties the statement to one environment.
+  
+  i Take the schema or folder from the folder variable of the platform, not from a literal.
+  
+
+```

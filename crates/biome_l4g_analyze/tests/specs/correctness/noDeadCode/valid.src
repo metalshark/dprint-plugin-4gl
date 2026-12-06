@@ -1,0 +1,16 @@
+# should not generate diagnostics
+Subprog ONE(INPUTA)
+Value Char INPUTA
+Local Char TEXTA(10)
+If INPUTA = "a"
+Return
+Endif
+TEXTA = "a"
+Return
+$LABELA
+TEXTA = "b"
+Return
+End
+Subprog TWO
+Return
+End

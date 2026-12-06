@@ -1,0 +1,6 @@
+# should generate diagnostics
+Subprog SAMPLE
+Local Char QUERY(300)
+QUERY = "insert into SORDER (a) values (1)"
+Execsql From "5" Sql QUERY
+End

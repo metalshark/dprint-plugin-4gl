@@ -1,0 +1,26 @@
+---
+source: crates/biome_l4g_analyze/tests/spec_test/mod.rs
+expression: valid.src
+---
+# Input
+```src
+# should not generate diagnostics
+Subprog SAMPLE
+Local File ORDER [ORD]
+Local Char TEXT(20)
+Write [ORD]
+If fstat
+  Return
+Endif
+Repeat
+  Rewrite [ORD]
+Until fstat = 0
+TEXT = "a"
+Delete [ORD]
+TEXT = "b"
+If fstat
+  Return
+Endif
+End
+
+```

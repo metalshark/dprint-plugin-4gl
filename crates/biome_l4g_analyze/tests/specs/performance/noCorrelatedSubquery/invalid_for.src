@@ -1,0 +1,7 @@
+# should generate diagnostics
+Subprog SAMPLE
+Local Char NAMEV(30)
+For (Char A) From "5" Sql "select a from ORDERS o where exists (select 1 from LINES l where l.b = o.b)" As [RES]
+  NAMEV = [RES]A
+Next
+End

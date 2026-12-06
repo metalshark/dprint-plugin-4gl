@@ -1,0 +1,8 @@
+# should not generate diagnostics
+Subprog SAMPLE(INPUT, OTHER)
+Value Char INPUT
+Variable Char OTHER
+Local Char RESULT(10)
+RESULT = INPUT
+OTHER = "x"
+End

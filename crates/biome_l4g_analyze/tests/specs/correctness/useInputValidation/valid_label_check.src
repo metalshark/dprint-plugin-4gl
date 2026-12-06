@@ -1,0 +1,12 @@
+# should not generate diagnostics
+Subprog SAMPLE(INPUT)
+Value Char INPUT
+Local Char COPY(10)
+Gosub $CHECK
+COPY = INPUT
+End
+$CHECK
+If INPUT = ""
+  Return
+Endif
+Return

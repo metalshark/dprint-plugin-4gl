@@ -1,0 +1,71 @@
+---
+source: crates/biome_l4g_analyze/tests/spec_test/mod.rs
+expression: invalid.src
+---
+# Input
+```src
+# should generate diagnostics
+Local Char TEXTA(10)
+# Call LOGGER("old", 0) From TRACER
+TEXTA = "a" # Write [AAA]
+# WX = "a"
+# Local Char OLDA(10);
+
+```
+
+# Diagnostics
+```
+invalid.src:3:1 lint/style/noCommentedCode ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+  i This comment holds commented-out code.
+  
+    1 │ # should generate diagnostics
+    2 │ Local Char TEXTA(10)
+  > 3 │ # Call LOGGER("old", 0) From TRACER
+      │ ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    4 │ TEXTA = "a" # Write [AAA]
+    5 │ # WX = "a"
+  
+  i Code kept in a comment is read as live logic and goes stale.
+  
+  i Delete the commented code. The version history keeps the old text.
+  
+
+```
+
+```
+invalid.src:5:1 lint/style/noCommentedCode ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+  i This comment holds commented-out code.
+  
+    3 │ # Call LOGGER("old", 0) From TRACER
+    4 │ TEXTA = "a" # Write [AAA]
+  > 5 │ # WX = "a"
+      │ ^^^^^^^^^^
+    6 │ # Local Char OLDA(10);
+    7 │ 
+  
+  i Code kept in a comment is read as live logic and goes stale.
+  
+  i Delete the commented code. The version history keeps the old text.
+  
+
+```
+
+```
+invalid.src:6:1 lint/style/noCommentedCode ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+  i This comment holds commented-out code.
+  
+    4 │ TEXTA = "a" # Write [AAA]
+    5 │ # WX = "a"
+  > 6 │ # Local Char OLDA(10);
+      │ ^^^^^^^^^^^^^^^^^^^^^^
+    7 │ 
+  
+  i Code kept in a comment is read as live logic and goes stale.
+  
+  i Delete the commented code. The version history keeps the old text.
+  
+
+```

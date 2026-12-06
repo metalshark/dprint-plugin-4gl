@@ -1,0 +1,55 @@
+---
+source: crates/biome_l4g_analyze/tests/spec_test/mod.rs
+expression: invalid.src
+---
+# Input
+```src
+# should generate diagnostics
+Subprog SAMPLE
+Local File SORDER [SOR]
+Local File ITMMASTER [ITM]
+For [SOR]
+Next
+Filter [ITM]
+End
+
+```
+
+# Diagnostics
+```
+invalid.src:5:1 lint/performance/noUnkeyedLargeRead ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+  ! For on the large table SORDER with no Where.
+  
+    3 │ Local File SORDER [SOR]
+    4 │ Local File ITMMASTER [ITM]
+  > 5 │ For [SOR]
+      │ ^^^^^^^^^
+    6 │ Next
+    7 │ Filter [ITM]
+  
+  i Every row of the table is read.
+  
+  i Add a Where on the key, or read through the key with Read or Link.
+  
+
+```
+
+```
+invalid.src:7:1 lint/performance/noUnkeyedLargeRead ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+  ! Filter on the large table ITMMASTER with no Where.
+  
+    5 │ For [SOR]
+    6 │ Next
+  > 7 │ Filter [ITM]
+      │ ^^^^^^^^^^^^
+    8 │ End
+    9 │ 
+  
+  i Every row of the table is read.
+  
+  i Add a Where on the key, or read through the key with Read or Link.
+  
+
+```

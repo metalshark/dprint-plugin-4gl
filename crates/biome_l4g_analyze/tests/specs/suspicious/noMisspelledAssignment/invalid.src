@@ -1,0 +1,8 @@
+# should generate diagnostics
+Subprog SAMPLE
+Local Char NOTICE(100)
+Local Integer COUNTER
+NOTICES = "ready"
+COUNTERX = 1
+OTHER = 2
+End

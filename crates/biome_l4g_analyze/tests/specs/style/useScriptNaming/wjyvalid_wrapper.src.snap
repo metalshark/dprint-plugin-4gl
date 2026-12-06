@@ -1,0 +1,10 @@
+---
+source: crates/biome_l4g_analyze/tests/spec_test/mod.rs
+expression: wjyvalid_wrapper.src
+---
+# Input
+```src
+# should not generate diagnostics
+Local Integer COUNTA
+
+```

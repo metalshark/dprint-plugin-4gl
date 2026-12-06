@@ -1,0 +1,32 @@
+---
+source: crates/biome_l4g_analyze/tests/spec_test/mod.rs
+expression: invalid.src
+---
+# Input
+```src
+# should generate diagnostics
+Subprog SAMPLE
+Local File ABCD [ABC]
+Write [ABC]
+End
+
+```
+
+# Diagnostics
+```
+invalid.src:2:9 lint/security/useServiceAccessCheck ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+  × The entry SAMPLE writes with no user, site or company check.
+  
+    1 │ # should generate diagnostics
+  > 2 │ Subprog SAMPLE
+      │         ^^^^^^
+    3 │ Local File ABCD [ABC]
+    4 │ Write [ABC]
+  
+  i A subprogram called by a web-service wrapper runs as the service user, so without a check it writes for any site or company.
+  
+  i Check the caller (for example GUSER), the site and the company before the write, or refuse the call.
+  
+
+```

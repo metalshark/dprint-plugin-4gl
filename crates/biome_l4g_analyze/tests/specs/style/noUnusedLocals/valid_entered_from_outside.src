@@ -1,0 +1,7 @@
+# should not generate diagnostics
+Global Char SHARED(10)
+Subprog SAMPLE(SPAREARG)
+Variable Char SPAREARG
+End
+$HOOK
+Return

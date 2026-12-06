@@ -1,0 +1,16 @@
+---
+source: crates/biome_l4g_analyze/tests/spec_test/mod.rs
+expression: valid.src
+---
+# Input
+```src
+# should not generate diagnostics
+Subprog ONE(INPUTA)
+Value Char INPUTA
+Local Char FOLDER(100)
+FOLDER = "REPORTS"
+Openo FOLDER, 0 Using [CHAN]
+Openo "fixed.txt", 0 Using [CHAN]
+End
+
+```

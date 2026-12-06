@@ -1,0 +1,8 @@
+# should not generate diagnostics
+Subprog SAMPLE
+Local File ORDER [ORD]
+Local Char TEXT(10)
+Read [ORD]CODE = "a"
+Call ECR_TRACE("read", 0) From GESECRAN
+TEXT = "a"
+End

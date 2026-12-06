@@ -1,0 +1,6 @@
+# should generate diagnostics
+Subprog SAMPLE
+Local Char QUERY(300)
+QUERY = "select a from ORDERS o where exists (select 1 from LINES l where l.b = o.b)"
+Execsql From "5" Sql QUERY
+End

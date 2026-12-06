@@ -1,0 +1,21 @@
+---
+source: crates/biome_l4g_analyze/tests/spec_test/mod.rs
+expression: valid.src
+---
+# Input
+```src
+# should not generate diagnostics
+Subprog SAMPLE(KEY)
+Value Char KEY
+Local File SORDER [SOR]
+Local File ITMMASTER [ITM]
+Local File WIDGET [WID]
+For [SOR] Where [F:SOR]CODE = KEY
+Next
+Filter [ITM] Where [F:ITM]CODE = KEY
+Filter [ITM]
+For [WID]
+Next
+End
+
+```

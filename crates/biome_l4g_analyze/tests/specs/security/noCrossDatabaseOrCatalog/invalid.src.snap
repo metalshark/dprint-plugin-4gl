@@ -1,0 +1,34 @@
+---
+source: crates/biome_l4g_analyze/tests/spec_test/mod.rs
+expression: invalid.src
+---
+# Input
+```src
+# should generate diagnostics
+Subprog SAMPLE
+Local Char QUERY(300)
+QUERY = "select a from db1.dbo.orders"
+Execsql From "5" Sql QUERY
+End
+
+```
+
+# Diagnostics
+```
+invalid.src:5:1 lint/security/noCrossDatabaseOrCatalog ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+  × This SQL text reads a system catalogue or a table in another database.
+  
+    3 │ Local Char QUERY(300)
+    4 │ QUERY = "select a from db1.dbo.orders"
+  > 5 │ Execsql From "5" Sql QUERY
+      │ ^^^^^^^^^^^^^^^^^^^^^^^^^^
+    6 │ End
+    7 │ 
+  
+  i A three-part name or a system catalogue reaches beyond the tables of the folder.
+  
+  i Read only the tables of the folder. If the catalogue is needed, use a documented route instead.
+  
+
+```

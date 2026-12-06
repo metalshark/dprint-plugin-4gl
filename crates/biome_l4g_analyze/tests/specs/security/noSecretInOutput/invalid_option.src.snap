@@ -1,0 +1,35 @@
+---
+source: crates/biome_l4g_analyze/tests/spec_test/mod.rs
+expression: invalid_option.src
+---
+# Input
+```src
+# should generate diagnostics
+Subprog SAMPLE(CODE)
+Value Char CODE
+Local Char UPASS(50)
+UPASS = CODE
+Call WRITE_LOG("pass " + UPASS) From LOGGER
+End
+
+```
+
+# Diagnostics
+```
+invalid_option.src:6:1 lint/security/noSecretInOutput ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+  × The credential UPASS reaches a trace.
+  
+    4 │ Local Char UPASS(50)
+    5 │ UPASS = CODE
+  > 6 │ Call WRITE_LOG("pass " + UPASS) From LOGGER
+      │ ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    7 │ End
+    8 │ 
+  
+  i A password or a token must not reach a trace, a file, a URL, a table or a caller.
+  
+  i Remove the credential from the output. Pass it to the one call that needs it, and keep it out of URLs and globals.
+  
+
+```

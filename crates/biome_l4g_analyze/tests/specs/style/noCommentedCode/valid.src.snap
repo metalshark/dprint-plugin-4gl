@@ -1,0 +1,13 @@
+---
+source: crates/biome_l4g_analyze/tests/spec_test/mod.rs
+expression: valid.src
+---
+# Input
+```src
+# should not generate diagnostics
+Local Char TEXTA(10)
+# checked by the caller before this point
+# If the caller passes nothing, stop
+TEXTA = "a"
+
+```

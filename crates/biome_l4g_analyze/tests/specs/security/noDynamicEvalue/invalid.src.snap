@@ -1,0 +1,74 @@
+---
+source: crates/biome_l4g_analyze/tests/spec_test/mod.rs
+expression: invalid.src
+---
+# Input
+```src
+# should generate diagnostics
+Subprog ONE(INPUTA)
+Value Char INPUTA
+Local Char OUTA(200)
+OUTA = evalue("[ABC]NUM = '" + INPUTA + "'")
+OUTA = evalue(INPUTA)
+OUTA = evalue("SCRIPTA.FUNCA" + INPUTA)
+End
+
+```
+
+# Diagnostics
+```
+invalid.src:5:8 lint/security/noDynamicEvalue ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+  × This evalue call evaluates text that is built at run time.
+  
+    3 │ Value Char INPUTA
+    4 │ Local Char OUTA(200)
+  > 5 │ OUTA = evalue("[ABC]NUM = '" + INPUTA + "'")
+      │        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    6 │ OUTA = evalue(INPUTA)
+    7 │ OUTA = evalue("SCRIPTA.FUNCA" + INPUTA)
+  
+  i A value joined into the text can rewrite the expression that runs.
+  
+  i Name the variables in a fixed expression, call the function with func, or check the value for quotes and operators first.
+  
+
+```
+
+```
+invalid.src:6:8 lint/security/noDynamicEvalue ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+  × This evalue call evaluates text that is built at run time.
+  
+    4 │ Local Char OUTA(200)
+    5 │ OUTA = evalue("[ABC]NUM = '" + INPUTA + "'")
+  > 6 │ OUTA = evalue(INPUTA)
+      │        ^^^^^^^^^^^^^^
+    7 │ OUTA = evalue("SCRIPTA.FUNCA" + INPUTA)
+    8 │ End
+  
+  i A value joined into the text can rewrite the expression that runs.
+  
+  i Name the variables in a fixed expression, call the function with func, or check the value for quotes and operators first.
+  
+
+```
+
+```
+invalid.src:7:8 lint/security/noDynamicEvalue ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+  × This evalue call evaluates text that is built at run time.
+  
+    5 │ OUTA = evalue("[ABC]NUM = '" + INPUTA + "'")
+    6 │ OUTA = evalue(INPUTA)
+  > 7 │ OUTA = evalue("SCRIPTA.FUNCA" + INPUTA)
+      │        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    8 │ End
+    9 │ 
+  
+  i A value joined into the text can rewrite the expression that runs.
+  
+  i Name the variables in a fixed expression, call the function with func, or check the value for quotes and operators first.
+  
+
+```

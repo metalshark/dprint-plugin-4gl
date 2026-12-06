@@ -1,0 +1,9 @@
+# should generate diagnostics
+Subprog SAMPLE
+Local Integer COUNT
+Onerrgo $FAILED
+COUNT = 1
+Return
+$FAILED
+Return
+End

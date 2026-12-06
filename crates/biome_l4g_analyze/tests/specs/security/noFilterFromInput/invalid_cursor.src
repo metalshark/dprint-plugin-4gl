@@ -1,0 +1,7 @@
+Subprog MODIFIED(UPDDATTIM)
+   Value Char UPDDATTIM
+   Local Char QTEXT(250)
+   QTEXT = "SELECT TOP 1000 [A_0] FROM [B] WHERE [C_0] > '" + UPDDATTIM + "'"
+   For (Char COLNUM(20)) From "5" Sql QTEXT As [ALIASX]
+   Next
+End

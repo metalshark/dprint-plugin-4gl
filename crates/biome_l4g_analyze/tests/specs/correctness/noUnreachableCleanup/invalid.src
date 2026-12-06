@@ -1,0 +1,8 @@
+# should generate diagnostics
+Subprog SAMPLE
+Local Char TEXT(10)
+TEXT = "a"
+Return
+Delfile TEXT
+Commit
+End

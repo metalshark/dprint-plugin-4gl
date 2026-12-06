@@ -1,0 +1,35 @@
+---
+source: crates/biome_l4g_analyze/tests/spec_test/mod.rs
+expression: invalid_folder.src
+---
+# Input
+```src
+# should generate diagnostics
+Subprog ONE(INPUTA)
+Value Char INPUTA
+Local Char FOLDER(20)
+FOLDER = "seedlive"
+FOLDER = "seedlivery"
+End
+
+```
+
+# Diagnostics
+```
+invalid_folder.src:5:10 lint/security/noHardCodedLocation ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+  × This literal holds a hard-coded folder name.
+  
+    3 │ Value Char INPUTA
+    4 │ Local Char FOLDER(20)
+  > 5 │ FOLDER = "seedlive"
+      │          ^^^^^^^^^^
+    6 │ FOLDER = "seedlivery"
+    7 │ End
+  
+  i A literal location ties the script to one environment and can leak contact details.
+  
+  i Read the value from a parameter or a table.
+  
+
+```

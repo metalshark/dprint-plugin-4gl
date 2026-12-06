@@ -1,0 +1,10 @@
+# should generate diagnostics
+Subprog ONE(INPUTA)
+Value Char INPUTA
+Call ECR_TRACE("input", 0) From GESECRAN
+Call ecr_trace("again", 1) From GESECRAN
+Case INPUTA
+When "A"
+Call ECR_TRACE("a", 0) From GESECRAN
+Endcase
+End

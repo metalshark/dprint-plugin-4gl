@@ -1,0 +1,8 @@
+# should not generate diagnostics
+Local File TABLEA [AAA]
+Filter [AAA] Where [AAA]CODEA = 1 Order By CODEA
+Filter [AAA] Where [AAA]CODEA = 1
+Filter [AAA]CODEA = 1 Order By TYPEA
+For [AAA]CODEA = 1 Order By TYPEA
+Next
+Filter [AAA] Order By Key KEY1

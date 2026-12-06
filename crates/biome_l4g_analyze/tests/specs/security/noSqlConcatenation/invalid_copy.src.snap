@@ -1,0 +1,37 @@
+---
+source: crates/biome_l4g_analyze/tests/spec_test/mod.rs
+expression: invalid_copy.src
+---
+# Input
+```src
+# should generate diagnostics
+Subprog FINDIT(CODE)
+Value Char CODE
+Local Char QUERY(300)
+Local Char TEXT(100)
+TEXT = CODE
+QUERY = "select a from ORDERS where b = " + TEXT
+Execsql From "5" Sql QUERY
+End
+
+```
+
+# Diagnostics
+```
+invalid_copy.src:8:1 lint/security/noSqlConcatenation ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+  × This SQL text is built from input (TEXT) and executed.
+  
+     6 │ TEXT = CODE
+     7 │ QUERY = "select a from ORDERS where b = " + TEXT
+   > 8 │ Execsql From "5" Sql QUERY
+       │ ^^^^^^^^^^^^^^^^^^^^^^^^^^
+     9 │ End
+    10 │ 
+  
+  i A parameter joined into the SQL text runs as T-SQL with the rights of the database user.
+  
+  i Do not join the input into the SQL. Validate it strictly (a date pattern, a length, no quote) and reject anything else, or move the read to a GraphQL or REST route.
+  
+
+```

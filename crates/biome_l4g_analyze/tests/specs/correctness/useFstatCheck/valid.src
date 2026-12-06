@@ -1,0 +1,16 @@
+# should not generate diagnostics
+Subprog SAMPLE(KEY)
+Value Char KEY
+Local File ORDER [ORD]
+Local File CUSTOMER [CUS]
+Local Char TEXT(20)
+Read [ORD]CODE = KEY
+If fstat
+  TEXT = [F:ORD]NAME
+Endif
+Read [CUS]CODE = KEY
+TEXT = [F:ORD]NAME
+For [ORD]
+  TEXT = [F:ORD]NAME
+Next
+End

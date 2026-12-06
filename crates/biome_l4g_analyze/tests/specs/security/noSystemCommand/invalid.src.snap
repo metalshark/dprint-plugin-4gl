@@ -1,0 +1,53 @@
+---
+source: crates/biome_l4g_analyze/tests/spec_test/mod.rs
+expression: invalid.src
+---
+# Input
+```src
+# should generate diagnostics
+Subprog ONE(INPUTA)
+Value Char INPUTA
+System "ls"
+Run "ls " + INPUTA
+End
+
+```
+
+# Diagnostics
+```
+invalid.src:4:1 lint/security/noSystemCommand ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+  × The system command runs an operating-system command.
+  
+    2 │ Subprog ONE(INPUTA)
+    3 │ Value Char INPUTA
+  > 4 │ System "ls"
+      │ ^^^^^^^^^^^
+    5 │ Run "ls " + INPUTA
+    6 │ End
+  
+  i A command line that includes input lets the caller run what they choose.
+  
+  i Remove the command, or run only a fixed command and pass no input to it.
+  
+
+```
+
+```
+invalid.src:5:1 lint/security/noSystemCommand ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+  × The run command runs an operating-system command.
+  
+    3 │ Value Char INPUTA
+    4 │ System "ls"
+  > 5 │ Run "ls " + INPUTA
+      │ ^^^^^^^^^^^^^^^^^^
+    6 │ End
+    7 │ 
+  
+  i A command line that includes input lets the caller run what they choose.
+  
+  i Remove the command, or run only a fixed command and pass no input to it.
+  
+
+```

@@ -1,0 +1,36 @@
+---
+source: crates/biome_l4g_analyze/tests/spec_test/mod.rs
+expression: invalid.src
+---
+# Input
+```src
+# should generate diagnostics
+Subprog SAMPLE
+Local Char QUERY(300)
+QUERY = "select top 5 a from ORDERS with (nolock)"
+Execsql From "5" Sql QUERY
+End
+
+```
+
+# Diagnostics
+```
+invalid.src:5:1 lint/nursery/noSqlServerOnlySyntax ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+  i This SQL text uses syntax that only SQL Server has.
+  
+    3 │ Local Char QUERY(300)
+    4 │ QUERY = "select top 5 a from ORDERS with (nolock)"
+  > 5 │ Execsql From "5" Sql QUERY
+      │ ^^^^^^^^^^^^^^^^^^^^^^^^^^
+    6 │ End
+    7 │ 
+  
+  i The statement uses T-SQL features another database may lack.
+  
+  i Keep it if the folder stays on SQL Server, and note the dependency in the source documentation.
+  
+  i This rule belongs to the nursery group, which means it is not yet stable and may change in the future. Visit https://biomejs.dev/linter/#nursery for more information.
+  
+
+```

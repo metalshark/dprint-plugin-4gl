@@ -1,0 +1,16 @@
+---
+source: crates/biome_l4g_analyze/tests/spec_test/mod.rs
+expression: valid.src
+---
+# Input
+```src
+# should not generate diagnostics
+Local Char FILTERA(200)
+Local File TABLEA [AAA]
+FILTERA = " and ([AAA]CODEA = 1 or [AAA]TYPEA = 2)"
+FILTERA = " or [AAA]CODEA = 1"
+Filter [AAA] Where ([AAA]CODEA = 1 or [AAA]TYPEA = 2)
+Filter [AAA] Where [AAA]CODEA = 1 or [AAA]CODEA = 2
+Filter [AAA] Where [AAA]CODEA = 1 and [AAA]TYPEA = 2
+
+```

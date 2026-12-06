@@ -1,0 +1,36 @@
+---
+source: crates/biome_l4g_analyze/tests/spec_test/mod.rs
+expression: invalid_transaction.src
+---
+# Input
+```src
+# should generate diagnostics
+Subprog SAMPLE
+Local File ORDER [ORD]
+Return
+Trbegin [ORD]
+Write [ORD]
+Commit
+End
+
+```
+
+# Diagnostics
+```
+invalid_transaction.src:7:1 lint/correctness/noUnreachableCleanup ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+  × This cleanup can never run.
+  
+    5 │ Trbegin [ORD]
+    6 │ Write [ORD]
+  > 7 │ Commit
+      │ ^^^^^^
+    8 │ End
+    9 │ 
+  
+  i It follows an End or a Return in the same block, so the file, the lock or the transaction is left open.
+  
+  i Move the cleanup before the exit, or into a label that the exit reaches.
+  
+
+```

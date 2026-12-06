@@ -1,0 +1,10 @@
+# should generate diagnostics
+Subprog SAMPLE(INPUT, OTHER)
+Value Char INPUT
+Value Char OTHER
+Local Char COPY(10)
+COPY = INPUT
+If COPY = OTHER
+  COPY = ""
+Endif
+End

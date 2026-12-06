@@ -1,0 +1,14 @@
+# should generate diagnostics
+Subprog SAMPLE
+Local File ORDER [ORD]
+Local Char TEXT(10)
+Gosub LABELA
+Trbegin [ORD]
+Write [ORD]
+Return
+Commit
+$LABELA
+TEXT = "a"
+Return
+TEXT = "b"
+End

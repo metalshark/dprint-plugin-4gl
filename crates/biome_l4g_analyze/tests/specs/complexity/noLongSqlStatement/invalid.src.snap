@@ -1,0 +1,34 @@
+---
+source: crates/biome_l4g_analyze/tests/spec_test/mod.rs
+expression: invalid.src
+---
+# Input
+```src
+# should generate diagnostics
+Subprog SAMPLE
+Local Char QUERY(300)
+QUERY = "select a from ORDERS where b = 1 and c = 2"
+Execsql From "5" Sql QUERY
+End
+
+```
+
+# Diagnostics
+```
+invalid.src:5:1 lint/complexity/noLongSqlStatement ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+  i This SQL statement is 42 characters long. The limit is 30.
+  
+    3 │ Local Char QUERY(300)
+    4 │ QUERY = "select a from ORDERS where b = 1 and c = 2"
+  > 5 │ Execsql From "5" Sql QUERY
+      │ ^^^^^^^^^^^^^^^^^^^^^^^^^^
+    6 │ End
+    7 │ 
+  
+  i A very long statement is hard to review and often hides a concatenated input.
+  
+  i Split the statement into named parts, or move the logic into a view or a GraphQL query.
+  
+
+```

@@ -1,0 +1,12 @@
+# should generate diagnostics
+Subprog SAMPLE(KEY)
+Value Char KEY
+Local File ORDER [ORD]
+Local Char TEXT(20)
+Read [ORD]CODE = KEY
+TEXT = [F:ORD]NAME
+Look [ORD]CODE = KEY
+If [F:ORD]NAME = "x"
+  TEXT = "y"
+Endif
+End

@@ -1,0 +1,36 @@
+---
+source: crates/biome_l4g_analyze/tests/spec_test/mod.rs
+expression: invalid_url.src
+---
+# Input
+```src
+# should generate diagnostics
+Subprog SAMPLE(CODE)
+Value Char CODE
+Local Char URL(250)
+Local Char WTOKEN(50)
+WTOKEN = CODE
+URL = "?user=a&token=" + WTOKEN
+End
+
+```
+
+# Diagnostics
+```
+invalid_url.src:7:1 lint/security/noSecretInOutput ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+  × The credential WTOKEN reaches a URL.
+  
+    5 │ Local Char WTOKEN(50)
+    6 │ WTOKEN = CODE
+  > 7 │ URL = "?user=a&token=" + WTOKEN
+      │ ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    8 │ End
+    9 │ 
+  
+  i A password or a token must not reach a trace, a file, a URL, a table or a caller.
+  
+  i Remove the credential from the output. Pass it to the one call that needs it, and keep it out of URLs and globals.
+  
+
+```

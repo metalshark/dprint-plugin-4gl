@@ -1,0 +1,8 @@
+# should not generate diagnostics
+Subprog SAMPLE
+Local File ABCD [ABC]
+If SITECHECK = ""
+  Return
+Endif
+Write [ABC]
+End

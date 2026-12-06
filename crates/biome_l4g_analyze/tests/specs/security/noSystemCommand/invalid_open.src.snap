@@ -1,0 +1,55 @@
+---
+source: crates/biome_l4g_analyze/tests/spec_test/mod.rs
+expression: invalid_open.src
+---
+# Input
+```src
+# should generate diagnostics
+Subprog ONE(INPUTA)
+Value Char INPUTA
+Local Char FOLDER(100)
+FOLDER = INPUTA
+Openo FOLDER, 0 Using [CHAN]
+Openi INPUTA, 0 Using [CHAN]
+End
+
+```
+
+# Diagnostics
+```
+invalid_open.src:6:1 lint/security/noSystemCommand ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+  × The openo command opens a file on a path built from input.
+  
+    4 │ Local Char FOLDER(100)
+    5 │ FOLDER = INPUTA
+  > 6 │ Openo FOLDER, 0 Using [CHAN]
+      │ ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    7 │ Openi INPUTA, 0 Using [CHAN]
+    8 │ End
+  
+  i The caller picks which file is opened.
+  
+  i Build the path from a fixed folder and a validated name only.
+  
+
+```
+
+```
+invalid_open.src:7:1 lint/security/noSystemCommand ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+  × The openi command opens a file on a path built from input.
+  
+    5 │ FOLDER = INPUTA
+    6 │ Openo FOLDER, 0 Using [CHAN]
+  > 7 │ Openi INPUTA, 0 Using [CHAN]
+      │ ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    8 │ End
+    9 │ 
+  
+  i The caller picks which file is opened.
+  
+  i Build the path from a fixed folder and a validated name only.
+  
+
+```

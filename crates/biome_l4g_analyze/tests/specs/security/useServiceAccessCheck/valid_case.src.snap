@@ -1,0 +1,16 @@
+---
+source: crates/biome_l4g_analyze/tests/spec_test/mod.rs
+expression: valid_case.src
+---
+# Input
+```src
+# should not generate diagnostics
+Subprog SAMPLE
+Local File ABCD [ABC]
+If guser = ""
+  Return
+Endif
+Write [ABC]
+End
+
+```

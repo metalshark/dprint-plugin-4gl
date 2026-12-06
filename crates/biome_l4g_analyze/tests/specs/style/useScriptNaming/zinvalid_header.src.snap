@@ -1,0 +1,30 @@
+---
+source: crates/biome_l4g_analyze/tests/spec_test/mod.rs
+expression: zinvalid_header.src
+---
+# Input
+```src
+Local Integer COUNTA
+Local Integer COUNTB
+Local Integer COUNTC
+# should generate diagnostics
+
+```
+
+# Diagnostics
+```
+zinvalid_header.src:1:1 lint/style/useScriptNaming ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+  i This script has no header comment in its first three lines.
+  
+  > 1 │ Local Integer COUNTA
+      │ ^^^^^^^^^^^^^^^^^^^^
+    2 │ Local Integer COUNTB
+    3 │ Local Integer COUNTC
+  
+  i A header says what the script is for.
+  
+  i Add a comment on one of the first three lines.
+  
+
+```

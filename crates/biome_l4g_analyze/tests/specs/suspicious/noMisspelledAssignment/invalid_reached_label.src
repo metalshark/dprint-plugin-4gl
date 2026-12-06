@@ -1,0 +1,8 @@
+Subprog SAMPLE
+Local Char NOTICE(100)
+Gosub SHOW
+End
+
+$SHOW
+NOTICES = "ready"
+Return

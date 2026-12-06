@@ -1,0 +1,8 @@
+# should generate diagnostics
+Subprog ONE(INPUTA)
+Value Char INPUTA
+Local Char OUTA(200)
+OUTA = evalue("[ABC]NUM = '" + INPUTA + "'")
+OUTA = evalue(INPUTA)
+OUTA = evalue("SCRIPTA.FUNCA" + INPUTA)
+End

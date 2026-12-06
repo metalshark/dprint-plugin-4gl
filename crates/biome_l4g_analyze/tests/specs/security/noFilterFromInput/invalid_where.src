@@ -1,0 +1,6 @@
+# should generate diagnostics
+Subprog FINDIT(CODE)
+Value Char CODE
+Local File ORDERS [ORD]
+Read [ORD]NUM = "A" Where [F:ORD]REF = "x" + CODE
+End

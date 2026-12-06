@@ -9,7 +9,8 @@
 //! corpus folder) that are expected to fail; they are reported but do not fail the test.
 //!
 //! Every file is checked, then the test fails with a summary (counts by category, top causes with example paths);
-//! `L4G_CORPUS_REPORT=<file>` also writes the per-file TSV. The report module is shared with the formatter test.
+//! `L4G_CORPUS_REPORT=<file>` also writes the per-file TSV. The report module is shared with the formatter, semantic
+//! and analyzer tests.
 
 mod fixtures;
 mod invariants;

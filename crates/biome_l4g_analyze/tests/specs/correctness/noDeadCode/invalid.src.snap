@@ -1,0 +1,81 @@
+---
+source: crates/biome_l4g_analyze/tests/spec_test/mod.rs
+expression: invalid.src
+---
+# Input
+```src
+# should generate diagnostics
+Subprog ONE(INPUTA)
+Value Char INPUTA
+Local Char TEXTA(10)
+Return
+TEXTA = "a"
+TEXTA = "b"
+End
+Subprog TWO
+If 1 = 1
+Return
+TEXTA = "c"
+Endif
+End
+TEXTA = "d"
+
+```
+
+# Diagnostics
+```
+invalid.src:6:1 lint/correctness/noDeadCode ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+  × This statement can never run.
+  
+    4 │ Local Char TEXTA(10)
+    5 │ Return
+  > 6 │ TEXTA = "a"
+      │ ^^^^^^^^^^^
+    7 │ TEXTA = "b"
+    8 │ End
+  
+  i It follows an End or a Return in the same block.
+  
+  i Delete the unreachable statements, or move them before the exit.
+  
+
+```
+
+```
+invalid.src:7:1 lint/correctness/noDeadCode ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+  × This statement can never run.
+  
+    5 │ Return
+    6 │ TEXTA = "a"
+  > 7 │ TEXTA = "b"
+      │ ^^^^^^^^^^^
+    8 │ End
+    9 │ Subprog TWO
+  
+  i It follows an End or a Return in the same block.
+  
+  i Delete the unreachable statements, or move them before the exit.
+  
+
+```
+
+```
+invalid.src:12:1 lint/correctness/noDeadCode ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+  × This statement can never run.
+  
+    10 │ If 1 = 1
+    11 │ Return
+  > 12 │ TEXTA = "c"
+       │ ^^^^^^^^^^^
+    13 │ Endif
+    14 │ End
+  
+  i It follows an End or a Return in the same block.
+  
+  i Delete the unreachable statements, or move them before the exit.
+  
+
+```

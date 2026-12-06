@@ -1,0 +1,10 @@
+# should generate diagnostics
+Subprog SAMPLE
+Local File ORDER [ORD]
+Local Char TEXT(20)
+Write [ORD]
+TEXT = "a"
+TEXT = "b"
+TEXT = "c"
+Rewrite [ORD]
+End

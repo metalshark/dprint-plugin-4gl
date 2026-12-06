@@ -341,7 +341,7 @@ impl FormatLanguage for L4gFormatLanguage {
         source_map: Option<TransformSourceMap>,
         _delegate_fmt_embedded_nodes: bool,
     ) -> Self::Context {
-        let comments = Comments::from_node(root, &L4gCommentStyle, source_map.as_ref());
+        let comments = Comments::from_node(root, &L4gCommentStyle::default(), source_map.as_ref());
         let facts = Facts::read(&self.options, root);
         let plans = Plans::read(root, &self.options, &comments, &facts);
         L4gFormatContext::new(self.options, comments, facts, plans)

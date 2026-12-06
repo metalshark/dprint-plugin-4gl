@@ -1,0 +1,15 @@
+---
+source: crates/biome_l4g_analyze/tests/spec_test/mod.rs
+expression: wjvalid_generated.src
+---
+# Input
+```src
+# should not generate diagnostics
+Subprog SAMPLE
+Onerrgo $FAILED
+Return
+$FAILED
+Return
+End
+
+```

@@ -1,0 +1,6 @@
+# should not generate diagnostics
+Subprog SAMPLE
+Local Char QUERY(300)
+QUERY = "select a from ORDERS where b in (select c from dbo.LINES)"
+Execsql From "5" Sql QUERY
+End

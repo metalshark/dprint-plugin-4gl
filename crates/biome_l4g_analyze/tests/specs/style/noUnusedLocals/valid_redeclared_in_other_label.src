@@ -1,0 +1,17 @@
+# should not generate diagnostics
+Subprog SAMPLE(CODE, OTHER)
+Value Char CODE
+Value Char OTHER
+Gosub $RUN
+End
+$RUN
+Local Char RESULT(10)
+RESULT = CODE + OTHER
+Return
+$ACTION
+Local Char CODE(20)
+Local Char OTHER(20)
+CODE = "a"
+OTHER = "b"
+RESULT = CODE + OTHER
+Return

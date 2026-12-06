@@ -1,0 +1,14 @@
+---
+source: crates/biome_l4g_analyze/tests/spec_test/mod.rs
+expression: valid_builtin_name.src
+---
+# Input
+```src
+# should not generate diagnostics
+# An array may be named like a built-in function.
+Subprog SAMPLE
+Local Decimal MAX(1..20)
+MAX(1) = 0
+End
+
+```

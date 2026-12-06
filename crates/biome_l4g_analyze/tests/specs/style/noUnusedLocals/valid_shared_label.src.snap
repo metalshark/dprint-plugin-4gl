@@ -1,0 +1,23 @@
+---
+source: crates/biome_l4g_analyze/tests/spec_test/mod.rs
+expression: valid_shared_label.src
+---
+# Input
+```src
+# should not generate diagnostics
+Subprog FIRST(INPUT)
+Value Char INPUT
+Gosub $SHOW
+End
+Subprog SECOND(INPUT)
+Value Char INPUT
+Gosub $SHOW
+End
+$SHOW
+Local Char COPY(10)
+COPY = INPUT
+Return
+$ACTION
+Return
+
+```

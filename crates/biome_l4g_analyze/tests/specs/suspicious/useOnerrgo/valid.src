@@ -1,0 +1,9 @@
+# should not generate diagnostics
+Subprog SAMPLE
+Local File ORDER [ORD]
+Onerrgo $FAILED
+Write [ORD]
+Return
+$FAILED
+Return
+End

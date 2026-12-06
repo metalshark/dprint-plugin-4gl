@@ -1,0 +1,36 @@
+---
+source: crates/biome_l4g_analyze/tests/spec_test/mod.rs
+expression: invalid_depth.src
+---
+# Input
+```src
+# should generate diagnostics
+Subprog ONE(INPUTA)
+Value Char INPUTA
+If INPUTA = "a"
+While INPUTA = "b"
+INPUTA = "c"
+Wend
+Endif
+End
+
+```
+
+# Diagnostics
+```
+invalid_depth.src:2:9 lint/complexity/noLongSubprogram ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+  i The subprogram ONE is nested 2 levels deep. The limit is 1.
+  
+    1 │ # should generate diagnostics
+  > 2 │ Subprog ONE(INPUTA)
+      │         ^^^
+    3 │ Value Char INPUTA
+    4 │ If INPUTA = "a"
+  
+  i A long or deeply nested subprogram is hard to review, and defects collect there.
+  
+  i Split it into named subprograms, one per step.
+  
+
+```

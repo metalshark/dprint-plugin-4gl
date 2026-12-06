@@ -1,0 +1,38 @@
+---
+source: crates/biome_l4g_analyze/tests/spec_test/mod.rs
+expression: invalid.src
+---
+# Input
+```src
+# should generate diagnostics
+Subprog SAMPLE
+Local File ORDER [ORD]
+Trbegin [ORD]
+Write [ORD]
+Commit
+Trbegin [ORD]
+Rewrite [ORD]
+Commit
+End
+
+```
+
+# Diagnostics
+```
+invalid.src:4:1 lint/correctness/useRollbackOnTrbegin ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+  × This Trbegin has no Rollback in the script.
+  
+    2 │ Subprog SAMPLE
+    3 │ Local File ORDER [ORD]
+  > 4 │ Trbegin [ORD]
+      │ ^^^^^^^^^^^^^
+    5 │ Write [ORD]
+    6 │ Commit
+  
+  i An error path can leave the transaction open or half done.
+  
+  i Add a Rollback on each error path that follows a Trbegin.
+  
+
+```

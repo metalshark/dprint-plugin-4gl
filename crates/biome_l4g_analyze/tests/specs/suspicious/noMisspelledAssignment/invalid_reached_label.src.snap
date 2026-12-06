@@ -1,0 +1,35 @@
+---
+source: crates/biome_l4g_analyze/tests/spec_test/mod.rs
+expression: invalid_reached_label.src
+---
+# Input
+```src
+Subprog SAMPLE
+Local Char NOTICE(100)
+Gosub SHOW
+End
+
+$SHOW
+NOTICES = "ready"
+Return
+
+```
+
+# Diagnostics
+```
+invalid_reached_label.src:7:1 lint/suspicious/noMisspelledAssignment ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+  ! This assigns to NOTICES, which the script does not declare: did you mean NOTICE?
+  
+    6 │ $SHOW
+  > 7 │ NOTICES = "ready"
+      │ ^^^^^^^
+    8 │ Return
+    9 │ 
+  
+  i Assigning an undeclared name creates a new local variable, so NOTICE is left unchanged.
+  
+  i Correct the name to the declared one, or declare the new variable.
+  
+
+```

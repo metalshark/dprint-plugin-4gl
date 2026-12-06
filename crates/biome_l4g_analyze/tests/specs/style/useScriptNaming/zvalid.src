@@ -1,0 +1,3 @@
+# Header comment.
+# should not generate diagnostics
+Local Integer COUNTA

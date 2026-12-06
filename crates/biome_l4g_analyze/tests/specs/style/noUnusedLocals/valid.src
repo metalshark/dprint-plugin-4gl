@@ -1,0 +1,11 @@
+# should not generate diagnostics
+Subprog SAMPLE(INPUT)
+Value Char INPUT
+Local Char USED(10)
+USED = INPUT
+Gosub $WORK
+Return
+$WORK
+USED = "a"
+Return
+End

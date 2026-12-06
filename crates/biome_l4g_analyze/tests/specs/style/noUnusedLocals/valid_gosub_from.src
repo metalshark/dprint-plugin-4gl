@@ -1,0 +1,6 @@
+# should not generate diagnostics
+# Gosub ... From shares the caller's locals with the other script, which may read them.
+Subprog SAMPLE
+Local Char WTXT(100)
+Gosub TRAITE From TOOLS
+End

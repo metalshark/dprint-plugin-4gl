@@ -1,0 +1,4 @@
+# should not generate diagnostics
+Subprog SAMPLE
+Call OTHERJOB(1) From LIBRARY
+End

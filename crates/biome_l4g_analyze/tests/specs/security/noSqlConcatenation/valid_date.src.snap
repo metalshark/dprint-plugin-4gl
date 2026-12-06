@@ -1,0 +1,15 @@
+---
+source: crates/biome_l4g_analyze/tests/spec_test/mod.rs
+expression: valid_date.src
+---
+# Input
+```src
+# should not generate diagnostics
+Subprog FINDIT(STAMP)
+Value Date STAMP
+Local Char QUERY(300)
+QUERY = "select a from ORDERS where b = " + num$(STAMP)
+Execsql From "5" Sql QUERY
+End
+
+```

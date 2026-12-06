@@ -1,0 +1,14 @@
+---
+source: crates/biome_l4g_analyze/tests/spec_test/mod.rs
+expression: valid.src
+---
+# Input
+```src
+# should not generate diagnostics
+Subprog FINDIT(CODE)
+Value Char CODE
+Local Char CLAUSE(200)
+CLAUSE = " and CODE = 'FIXED'"
+End
+
+```

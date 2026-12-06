@@ -185,6 +185,417 @@
       "description": "Whether to format a file that has parse errors. When false, such a file is reported as an error and left unchanged.",
       "type": "boolean",
       "default": false
+    },
+    "linter": {
+      "description": "The lint rules Biome runs with this plugin (see the README's Biome section); dprint does not lint and ignores this key. The shape is Biome's `linter` settings.",
+      "type": "object",
+      "additionalProperties": false,
+      "definitions": {
+        "level": {
+          "description": "A rule level, as in Biome.",
+          "type": "string",
+          "oneOf": [
+            {
+              "const": "off",
+              "description": "Turn the rule off."
+            },
+            {
+              "const": "on",
+              "description": "Run the rule at its own severity."
+            },
+            {
+              "const": "info",
+              "description": "Run the rule; its diagnostics are information."
+            },
+            {
+              "const": "warn",
+              "description": "Run the rule; its diagnostics are warnings."
+            },
+            {
+              "const": "error",
+              "description": "Run the rule; its diagnostics are errors."
+            }
+          ]
+        },
+        "rule": {
+          "description": "A rule's level, or its level in an object.",
+          "anyOf": [
+            {
+              "$ref": "#/properties/linter/definitions/level"
+            },
+            {
+              "type": "object",
+              "additionalProperties": false,
+              "properties": {
+                "level": {
+                  "$ref": "#/properties/linter/definitions/level"
+                }
+              }
+            }
+          ]
+        },
+        "ruleWithOptions": {
+          "description": "A rule's level, or its level and options in an object.",
+          "anyOf": [
+            {
+              "$ref": "#/properties/linter/definitions/level"
+            },
+            {
+              "type": "object",
+              "additionalProperties": false,
+              "properties": {
+                "level": {
+                  "$ref": "#/properties/linter/definitions/level"
+                },
+                "options": {
+                  "description": "The rule's options, as in the analyzer README.",
+                  "type": "object"
+                }
+              }
+            }
+          ]
+        }
+      },
+      "properties": {
+        "rules": {
+          "description": "Which rules run, by group and by rule.",
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "recommended": {
+              "description": "Whether the recommended rules run when neither the rule nor its group is set.",
+              "type": "boolean",
+              "default": true
+            },
+            "complexity": {
+              "description": "The rules of the `complexity` group, or one level for all of them.",
+              "anyOf": [
+                {
+                  "$ref": "#/properties/linter/definitions/level"
+                },
+                {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "properties": {
+                    "recommended": {
+                      "description": "Whether the recommended rules of `complexity` run when the rule is not set.",
+                      "type": "boolean"
+                    },
+                    "noLongSqlStatement": {
+                      "description": "Disallow a very long SQL statement. Has options.",
+                      "$ref": "#/properties/linter/definitions/ruleWithOptions"
+                    },
+                    "noLongSubprogram": {
+                      "description": "Disallow a subprogram that is too long or too deeply nested. Has options.",
+                      "$ref": "#/properties/linter/definitions/ruleWithOptions"
+                    }
+                  }
+                }
+              ]
+            },
+            "correctness": {
+              "description": "The rules of the `correctness` group, or one level for all of them.",
+              "anyOf": [
+                {
+                  "$ref": "#/properties/linter/definitions/level"
+                },
+                {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "properties": {
+                    "recommended": {
+                      "description": "Whether the recommended rules of `correctness` run when the rule is not set.",
+                      "type": "boolean"
+                    },
+                    "noDeadCode": {
+                      "description": "Disallow statements after an unconditional `End` or `Return`. Recommended.",
+                      "$ref": "#/properties/linter/definitions/rule"
+                    },
+                    "noScalarIndexing": {
+                      "description": "Disallow indexing a parameter that is declared without a dimension. Recommended.",
+                      "$ref": "#/properties/linter/definitions/rule"
+                    },
+                    "noUnguardedDivision": {
+                      "description": "Disallow dividing by a variable that is never tested. Recommended.",
+                      "$ref": "#/properties/linter/definitions/rule"
+                    },
+                    "noUnreachableCleanup": {
+                      "description": "Disallow cleanup that can never run. Recommended.",
+                      "$ref": "#/properties/linter/definitions/rule"
+                    },
+                    "useFstatAfterWrite": {
+                      "description": "Require `fstat` to be tested after a write. Recommended.",
+                      "$ref": "#/properties/linter/definitions/rule"
+                    },
+                    "useFstatCheck": {
+                      "description": "Require `fstat` to be tested before the fields of a record that was just read are used. Recommended.",
+                      "$ref": "#/properties/linter/definitions/rule"
+                    },
+                    "useInputValidation": {
+                      "description": "Require a test of each input before the script uses it.",
+                      "$ref": "#/properties/linter/definitions/rule"
+                    },
+                    "useRollbackOnTrbegin": {
+                      "description": "Require a `Rollback` in a script that opens a transaction. Recommended.",
+                      "$ref": "#/properties/linter/definitions/rule"
+                    },
+                    "useWhereOnUpdateDelete": {
+                      "description": "Require a `WHERE` on `UPDATE` and `DELETE`. Recommended.",
+                      "$ref": "#/properties/linter/definitions/rule"
+                    }
+                  }
+                }
+              ]
+            },
+            "nursery": {
+              "description": "The rules of the `nursery` group, or one level for all of them.",
+              "anyOf": [
+                {
+                  "$ref": "#/properties/linter/definitions/level"
+                },
+                {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "properties": {
+                    "recommended": {
+                      "description": "Whether the recommended rules of `nursery` run when the rule is not set.",
+                      "type": "boolean"
+                    },
+                    "noSqlServerOnlySyntax": {
+                      "description": "Report SQL Server-only syntax.",
+                      "$ref": "#/properties/linter/definitions/rule"
+                    }
+                  }
+                }
+              ]
+            },
+            "performance": {
+              "description": "The rules of the `performance` group, or one level for all of them.",
+              "anyOf": [
+                {
+                  "$ref": "#/properties/linter/definitions/level"
+                },
+                {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "properties": {
+                    "recommended": {
+                      "description": "Whether the recommended rules of `performance` run when the rule is not set.",
+                      "type": "boolean"
+                    },
+                    "noCorrelatedSubquery": {
+                      "description": "Disallow a correlated subquery. Recommended.",
+                      "$ref": "#/properties/linter/definitions/rule"
+                    },
+                    "noFunctionOnColumn": {
+                      "description": "Disallow a function on a column in `WHERE`. Recommended.",
+                      "$ref": "#/properties/linter/definitions/rule"
+                    },
+                    "noLeadingLikeWildcard": {
+                      "description": "Disallow `LIKE` with a leading wildcard. Recommended.",
+                      "$ref": "#/properties/linter/definitions/rule"
+                    },
+                    "noNotInSubquery": {
+                      "description": "Disallow `NOT IN` with a subquery. Recommended.",
+                      "$ref": "#/properties/linter/definitions/rule"
+                    },
+                    "noOpenEndedRead": {
+                      "description": "Disallow a read with no `TOP` and no `WHERE`. Recommended.",
+                      "$ref": "#/properties/linter/definitions/rule"
+                    },
+                    "noOrAcrossColumns": {
+                      "description": "Disallow `OR` between conditions on different columns.",
+                      "$ref": "#/properties/linter/definitions/rule"
+                    },
+                    "noReadInLoop": {
+                      "description": "Disallow a keyed read inside a loop.",
+                      "$ref": "#/properties/linter/definitions/rule"
+                    },
+                    "noRepeatedRead": {
+                      "description": "Disallow reading the same record twice in one subprogram.",
+                      "$ref": "#/properties/linter/definitions/rule"
+                    },
+                    "noSqlSelectStar": {
+                      "description": "Disallow `SELECT *`. Recommended.",
+                      "$ref": "#/properties/linter/definitions/rule"
+                    },
+                    "noUnbracketedOr": {
+                      "description": "Disallow an `or` that is not grouped with parentheses. Recommended.",
+                      "$ref": "#/properties/linter/definitions/rule"
+                    },
+                    "noUnguardedTrace": {
+                      "description": "Disallow a trace call that runs on every pass. Has options.",
+                      "$ref": "#/properties/linter/definitions/ruleWithOptions"
+                    },
+                    "noUnkeyedLargeRead": {
+                      "description": "Disallow a `For` or `Filter` with no `Where` on a large table. Recommended. Has options.",
+                      "$ref": "#/properties/linter/definitions/ruleWithOptions"
+                    },
+                    "noUnkeyedOrderBy": {
+                      "description": "Disallow `Order By` on a read that has no key and no `Where`.",
+                      "$ref": "#/properties/linter/definitions/rule"
+                    },
+                    "useSqlRowLimit": {
+                      "description": "Require a row limit with `ORDER BY`.",
+                      "$ref": "#/properties/linter/definitions/rule"
+                    }
+                  }
+                }
+              ]
+            },
+            "security": {
+              "description": "The rules of the `security` group, or one level for all of them.",
+              "anyOf": [
+                {
+                  "$ref": "#/properties/linter/definitions/level"
+                },
+                {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "properties": {
+                    "recommended": {
+                      "description": "Whether the recommended rules of `security` run when the rule is not set.",
+                      "type": "boolean"
+                    },
+                    "noCrossDatabaseOrCatalog": {
+                      "description": "Disallow system catalogues and names in another database. Recommended.",
+                      "$ref": "#/properties/linter/definitions/rule"
+                    },
+                    "noDirectX3Write": {
+                      "description": "Disallow a direct SQL write to a standard table. Recommended. Has options.",
+                      "$ref": "#/properties/linter/definitions/ruleWithOptions"
+                    },
+                    "noDynamicEvalue": {
+                      "description": "Disallow `evalue` on text that is built at run time. Recommended.",
+                      "$ref": "#/properties/linter/definitions/rule"
+                    },
+                    "noDynamicTableName": {
+                      "description": "Disallow a table name that is built at run time. Recommended.",
+                      "$ref": "#/properties/linter/definitions/rule"
+                    },
+                    "noFilterFromInput": {
+                      "description": "Disallow a filter or `Where` condition that is built from input. Recommended.",
+                      "$ref": "#/properties/linter/definitions/rule"
+                    },
+                    "noHardCodedLocation": {
+                      "description": "Disallow host names, URLs, folders, e-mail addresses and paths written as string literals. Recommended. Has options.",
+                      "$ref": "#/properties/linter/definitions/ruleWithOptions"
+                    },
+                    "noHardCodedSchema": {
+                      "description": "Disallow a schema or folder name written in SQL text. Recommended. Has options.",
+                      "$ref": "#/properties/linter/definitions/ruleWithOptions"
+                    },
+                    "noQuotedInputInSql": {
+                      "description": "Disallow input joined inside a quoted SQL value. Recommended.",
+                      "$ref": "#/properties/linter/definitions/rule"
+                    },
+                    "noSecretInOutput": {
+                      "description": "Disallow a credential that reaches a trace, a file, a URL, a table or a caller. Recommended. Has options.",
+                      "$ref": "#/properties/linter/definitions/ruleWithOptions"
+                    },
+                    "noSqlConcatenation": {
+                      "description": "Disallow input joined into SQL text. Recommended.",
+                      "$ref": "#/properties/linter/definitions/rule"
+                    },
+                    "noSqlExec": {
+                      "description": "Disallow `EXEC` and `sp_executesql` in SQL text. Recommended.",
+                      "$ref": "#/properties/linter/definitions/rule"
+                    },
+                    "noSystemCommand": {
+                      "description": "Disallow operating-system commands, and file opens on a path chosen by input. Recommended.",
+                      "$ref": "#/properties/linter/definitions/rule"
+                    },
+                    "useServiceAccessCheck": {
+                      "description": "Require a user, site or company check in a web-service entry that writes. Has options.",
+                      "$ref": "#/properties/linter/definitions/ruleWithOptions"
+                    }
+                  }
+                }
+              ]
+            },
+            "style": {
+              "description": "The rules of the `style` group, or one level for all of them.",
+              "anyOf": [
+                {
+                  "$ref": "#/properties/linter/definitions/level"
+                },
+                {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "properties": {
+                    "recommended": {
+                      "description": "Whether the recommended rules of `style` run when the rule is not set.",
+                      "type": "boolean"
+                    },
+                    "noBackupFileName": {
+                      "description": "Disallow a backup or old copy kept as a script. Recommended.",
+                      "$ref": "#/properties/linter/definitions/rule"
+                    },
+                    "noCommentedCode": {
+                      "description": "Disallow commented-out code. Recommended.",
+                      "$ref": "#/properties/linter/definitions/rule"
+                    },
+                    "noMagicMenuNumber": {
+                      "description": "Disallow a menu value typed as a number in a condition.",
+                      "$ref": "#/properties/linter/definitions/rule"
+                    },
+                    "noUnusedInput": {
+                      "description": "Disallow an input parameter that the script never reads.",
+                      "$ref": "#/properties/linter/definitions/rule"
+                    },
+                    "noUnusedLocals": {
+                      "description": "Disallow a local, or a label inside a program unit, that nothing uses. Recommended.",
+                      "$ref": "#/properties/linter/definitions/rule"
+                    },
+                    "useScriptNaming": {
+                      "description": "Require a custom script name and a header comment.",
+                      "$ref": "#/properties/linter/definitions/rule"
+                    }
+                  }
+                }
+              ]
+            },
+            "suspicious": {
+              "description": "The rules of the `suspicious` group, or one level for all of them.",
+              "anyOf": [
+                {
+                  "$ref": "#/properties/linter/definitions/level"
+                },
+                {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "properties": {
+                    "recommended": {
+                      "description": "Whether the recommended rules of `suspicious` run when the rule is not set.",
+                      "type": "boolean"
+                    },
+                    "noEqualsNull": {
+                      "description": "Disallow a comparison with `NULL` using `=`. Recommended.",
+                      "$ref": "#/properties/linter/definitions/rule"
+                    },
+                    "noMisspelledAssignment": {
+                      "description": "Disallow an assignment to an undeclared variable whose name is one or two letters off a declared one that nothing assigns. Recommended.",
+                      "$ref": "#/properties/linter/definitions/rule"
+                    },
+                    "noSwallowedError": {
+                      "description": "Disallow an error handler that swallows the error. Recommended.",
+                      "$ref": "#/properties/linter/definitions/rule"
+                    },
+                    "noUnassembledSql": {
+                      "description": "Disallow SQL text that the tokeniser could not assemble. Recommended.",
+                      "$ref": "#/properties/linter/definitions/rule"
+                    },
+                    "useOnerrgo": {
+                      "description": "Require an `Onerrgo` handler in a script that writes. Recommended.",
+                      "$ref": "#/properties/linter/definitions/rule"
+                    }
+                  }
+                }
+              ]
+            }
+          }
+        }
+      }
     }
   }
 }

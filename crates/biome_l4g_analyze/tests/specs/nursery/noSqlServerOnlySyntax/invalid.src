@@ -1,0 +1,6 @@
+# should generate diagnostics
+Subprog SAMPLE
+Local Char QUERY(300)
+QUERY = "select top 5 a from ORDERS with (nolock)"
+Execsql From "5" Sql QUERY
+End

@@ -1,0 +1,38 @@
+---
+source: crates/biome_l4g_analyze/tests/spec_test/mod.rs
+expression: invalid_evalue.src
+---
+# Input
+```src
+# should generate diagnostics
+Subprog FINDIT(CODE)
+Value Char CODE
+Local Char TEXT(200)
+Local Char RESULT(200)
+TEXT = "[ABC]NUM" + CODE
+RESULT = evalue(TEXT)
+End
+
+```
+
+# Diagnostics
+```
+invalid_evalue.src:6:1 lint/security/noFilterFromInput ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+  × The condition text TEXT is built from an input parameter.
+  
+    4 │ Local Char TEXT(200)
+    5 │ Local Char RESULT(200)
+  > 6 │ TEXT = "[ABC]NUM" + CODE
+      │ ^^^^^^^^^^^^^^^^^^^^^^^^
+    7 │ RESULT = evalue(TEXT)
+    8 │ End
+  
+  i The text is later run by evalue.
+  
+  i A condition assembled from input lets the caller change the selection.
+  
+  i Build the condition from fixed text and bind values through a validated list. Never join a caller value into a filter string.
+  
+
+```

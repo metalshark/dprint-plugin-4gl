@@ -1,0 +1,34 @@
+---
+source: crates/biome_l4g_analyze/tests/spec_test/mod.rs
+expression: invalid_option.src
+---
+# Input
+```src
+# should generate diagnostics
+Subprog ONE(INPUTA)
+Value Char INPUTA
+Call WRITE_LOG("input") From LOGGER
+Call ECR_TRACE("input", 0) From GESECRAN
+End
+
+```
+
+# Diagnostics
+```
+invalid_option.src:4:1 lint/performance/noUnguardedTrace ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+  ! This trace is written on every call.
+  
+    2 │ Subprog ONE(INPUTA)
+    3 │ Value Char INPUTA
+  > 4 │ Call WRITE_LOG("input") From LOGGER
+      │ ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    5 │ Call ECR_TRACE("input", 0) From GESECRAN
+    6 │ End
+  
+  i An unguarded trace fills the trace folder and prints the input values on every call.
+  
+  i Put the call under an If that tests the debug switch.
+  
+
+```

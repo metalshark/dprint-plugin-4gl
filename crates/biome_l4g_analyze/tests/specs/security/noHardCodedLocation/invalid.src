@@ -1,0 +1,11 @@
+# should generate diagnostics
+Subprog ONE(INPUTA)
+Value Char INPUTA
+Local Char TARGET(100)
+TARGET = "https://service.example.invalid/api"
+TARGET = "someone@mail.example.invalid"
+TARGET = "http://localhost:8124"
+TARGET = "192.0.2.10"
+TARGET = "C:\exports\out.txt"
+TARGET = "\\" + INPUTA + "\share"
+End

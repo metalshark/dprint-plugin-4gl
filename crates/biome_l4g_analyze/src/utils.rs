@@ -1,0 +1,262 @@
+//! Helpers shared by the rules.
+
+use biome_l4g_syntax::{L4gRoot, L4gSyntaxKind, L4gSyntaxNode};
+use biome_rowan::{AstNode, Direction, TextRange, TextSize};
+use biome_string_case::StrLikeExtension;
+use camino::Utf8Path;
+
+/// The number of leading bytes of a script that carry the banner of a generated web-service wrapper (a copy of one may
+/// have another name).
+const GENERATED_BANNER_BYTES: usize = 800;
+
+/// The banner the vendor's web-service generator writes at the top of a wrapper, in lower case.
+const GENERATED_BANNER: &str = "publication d'un web-service";
+
+/// A comment in the source, with the line it starts on.
+pub(crate) struct CommentText {
+    /// The text after the `#`, trimmed.
+    pub text: String,
+    /// The range of the comment, `#` included.
+    pub range: TextRange,
+    /// The 1-based line the comment starts on, counting `\n`.
+    pub line: usize,
+}
+
+/// The comments of the script in source order, read as the iterator advances.
+///
+/// A comment is trivia: it hangs on the token that follows it (or, on a line with code, the token before it).
+/// Suppression comments are left out, and so are their lines in the line count, so that the comments the suppression
+/// fix adds change no rule's view of the script.
+pub(crate) fn comments(root: &L4gRoot) -> impl Iterator<Item = CommentText> {
+    let mut line = 1;
+    // After a suppression comment, the line end that closes its line.
+    let mut in_suppression = false;
+    root.syntax()
+        .descendants_tokens(Direction::Next)
+        .flat_map(move |token| {
+            let mut out = Vec::new();
+            let mut visit = |text: &str, range: TextRange, is_comment: bool| {
+                if is_comment && is_suppression_comment(text) {
+                    in_suppression = true;
+                    return;
+                }
+                let mut breaks = text.bytes().filter(|b| *b == b'\n').count();
+                if in_suppression && breaks > 0 {
+                    in_suppression = false;
+                    breaks -= 1;
+                }
+                if is_comment {
+                    out.push(CommentText {
+                        text: text.strip_prefix('#').unwrap_or(text).trim().to_string(),
+                        range,
+                        line,
+                    });
+                }
+                line += breaks;
+            };
+            for piece in token.leading_trivia().pieces() {
+                visit(piece.text(), piece.text_range(), piece.is_comments());
+            }
+            visit(token.text_trimmed(), token.text_trimmed_range(), false);
+            for piece in token.trailing_trivia().pieces() {
+                visit(piece.text(), piece.text_range(), piece.is_comments());
+            }
+            out
+        })
+}
+
+/// The text of `node` read as code: its tokens joined by one space, every string literal emptied to `""` and the comments left out.
+pub(crate) fn code_text(node: &L4gSyntaxNode) -> String {
+    let mut out = String::new();
+    for token in node.descendants_tokens(Direction::Next) {
+        if !out.is_empty() {
+            out.push(' ');
+        }
+        if token.kind() == L4gSyntaxKind::L4G_STRING_LITERAL {
+            out.push_str("\"\"");
+        } else {
+            out.push_str(token.text_trimmed());
+        }
+    }
+    out
+}
+
+/// `true` for a script the platform generates: a file whose name starts with `W`, or one that opens with the
+/// web-service generator's banner.
+///
+/// The platform writes the scripts it generates from the dictionary under names that start with `W`: masks (`W0`, `W1`,
+/// …), windows (`WG`), objects (`WO`), classes (`WM`), import and export templates (`WW`), web services (`WJ`), price
+/// rules and more. Each carries a generator's banner. A custom script starts with `X`, `Y` or `Z`, so it never matches.
+pub fn is_generated(path: &Utf8Path, root: &L4gRoot) -> bool {
+    if path
+        .file_name()
+        .is_some_and(|name| name.get(..1).is_some_and(|p| p.eq_ignore_ascii_case("W")))
+    {
+        return true;
+    }
+    let mut head = String::new();
+    for token in root.syntax().descendants_tokens(Direction::Next) {
+        if head.len() >= GENERATED_BANNER_BYTES {
+            break;
+        }
+        head.push_str(&token.to_string());
+    }
+    let mut end = head.len().min(GENERATED_BANNER_BYTES);
+    while !head.is_char_boundary(end) {
+        end -= 1;
+    }
+    head[..end]
+        .to_ascii_lowercase_cow()
+        .contains(GENERATED_BANNER)
+}
+
+/// Whether a comment (`#` included) is a suppression comment: `# biome-ignore`, `-all`, `-start` or `-end`.
+pub(crate) fn is_suppression_comment(text: &str) -> bool {
+    text.trim_start()
+        .strip_prefix('#')
+        .is_some_and(|rest| rest.trim_start().starts_with("biome-ignore"))
+}
+
+/// The range a whole-file diagnostic points at: the first line of the script after any suppression comments, from its
+/// first character after the indentation to the line end, excluded. A suppression comment goes directly above the line
+/// a diagnostic starts on, so the comments the suppression fix adds for these diagnostics stack above that line and do
+/// not move it.
+pub(crate) fn file_start_range(root: &L4gRoot) -> TextRange {
+    let mut text = String::new();
+    let mut line_start = 0;
+    let mut tokens = root.syntax().descendants_tokens(Direction::Next);
+    let line_end = loop {
+        match text[line_start..].find('\n') {
+            Some(index) if is_suppression_comment(&text[line_start..line_start + index]) => {
+                line_start += index + 1;
+            }
+            Some(index) => break line_start + index,
+            None => match tokens.next() {
+                Some(token) => text.push_str(&token.to_string()),
+                None => break text.len(),
+            },
+        }
+    };
+    let line = &text[line_start..line_end];
+    let start = line_start + line.len() - line.trim_start_matches([' ', '\t']).len();
+    let file_end = root.syntax().text_range_with_trivia().end();
+    let size = |length: usize| TextSize::try_from(length).unwrap_or_default().min(file_end);
+    TextRange::new(size(start), size(line_end.max(start + 1)))
+}
+
+/// The Levenshtein distance between two names.
+pub(crate) fn edit_distance(a: &str, b: &str) -> usize {
+    let b: Vec<char> = b.chars().collect();
+    let mut row: Vec<usize> = (0..=b.len()).collect();
+    for (i, ca) in a.chars().enumerate() {
+        let mut previous = row[0];
+        row[0] = i + 1;
+        for (j, cb) in b.iter().enumerate() {
+            let held = row[j + 1];
+            row[j + 1] = (row[j + 1] + 1)
+                .min(row[j] + 1)
+                .min(previous + usize::from(ca != *cb));
+            previous = held;
+        }
+    }
+    row[b.len()]
+}
+
+/// `true` when the token that follows the name at `range` is an opening parenthesis.
+pub(crate) fn followed_by_paren(root: &L4gRoot, range: TextRange) -> bool {
+    root.syntax()
+        .token_at_offset(range.end())
+        .left_biased()
+        .and_then(|token| token.next_token())
+        .is_some_and(|next| next.kind() == L4gSyntaxKind::L_PAREN)
+}
+
+/// The SQL statements of `Execsql` and `For ... Sql` that `test` accepts, as the ranges of the statements.
+pub(crate) fn sql_findings(
+    model: &biome_l4g_semantic::SemanticModel,
+    test: impl Fn(&biome_l4g_semantic::assembly::SqlStatement, &crate::sql_checks::SqlView) -> bool,
+) -> Box<[TextRange]> {
+    model
+        .sql_statements()
+        .iter()
+        .filter(|s| test(s, &crate::sql_checks::SqlView::new(&s.text, &s.tokens)))
+        .map(|s| s.range)
+        .collect()
+}
+
+/// The names that carry input into the text of `statement`: the names read by its marked pieces that hold input text.
+pub(crate) fn marked_names(
+    model: &biome_l4g_semantic::SemanticModel,
+    statement: &biome_l4g_semantic::assembly::SqlStatement,
+) -> Vec<String> {
+    let mut names: Vec<String> = Vec::new();
+    for piece in statement.pieces.iter().filter(|p| p.marked) {
+        if let biome_l4g_semantic::assembly::SqlPieceKind::Placeholder { names: read } = &piece.kind
+        {
+            for name in read {
+                if model.taint().is_marked_text(name) && !names.contains(name) {
+                    names.push(name.clone());
+                }
+            }
+        }
+    }
+    names
+}
+
+/// The identifiers of a statement's text outside string literals, upper case: keywords, names and the names inside
+/// brackets.
+pub(crate) fn identifiers(text: &str) -> Vec<String> {
+    let mut out = Vec::new();
+    let mut quoted = false;
+    let mut current = String::new();
+    for c in text.chars() {
+        let part = c.is_ascii_alphanumeric() || c == '_';
+        if c == '"' || !part || quoted {
+            if !current.is_empty() {
+                out.push(current.to_ascii_uppercase());
+                current.clear();
+            }
+            if c == '"' {
+                quoted = !quoted;
+            }
+        } else if !current.is_empty() || !c.is_ascii_digit() {
+            current.push(c);
+        }
+    }
+    if !current.is_empty() {
+        out.push(current.to_ascii_uppercase());
+    }
+    out
+}
+
+/// The text after the first `=` that is outside quotes and brackets: the right-hand side of an assignment.
+pub(crate) fn assignment_rhs(text: &str) -> &str {
+    let mut depth = 0i32;
+    let mut quoted = false;
+    for (i, c) in text.char_indices() {
+        if c == '"' {
+            quoted = !quoted;
+        } else if !quoted {
+            if c == '(' || c == '[' {
+                depth += 1;
+            } else if c == ')' || c == ']' {
+                depth -= 1;
+            } else if c == '=' && depth == 0 {
+                return text[i + 1..].trim();
+            }
+        }
+    }
+    ""
+}
+
+/// The values of the double-quoted string literals in `node`, with `""` read as one quote.
+pub(crate) fn string_literals(node: &L4gSyntaxNode) -> Vec<String> {
+    node.descendants_tokens(Direction::Next)
+        .filter(|t| t.kind() == L4gSyntaxKind::L4G_STRING_LITERAL)
+        .filter_map(|t| {
+            let text = t.text_trimmed();
+            let inner = text.strip_prefix('"')?.strip_suffix('"')?;
+            Some(inner.replace("\"\"", "\""))
+        })
+        .collect()
+}

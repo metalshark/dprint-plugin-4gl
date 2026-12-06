@@ -1,0 +1,35 @@
+---
+source: crates/biome_l4g_analyze/tests/spec_test/mod.rs
+expression: invalid.src
+---
+# Input
+```src
+# should generate diagnostics
+Subprog SAMPLE(INPUT, OTHER)
+Value Char INPUT
+Value Char OTHER
+Local Char RESULT(10)
+RESULT = INPUT
+OTHER = "x"
+End
+
+```
+
+# Diagnostics
+```
+invalid.src:2:23 lint/style/noUnusedInput ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+  i The input OTHER is never read.
+  
+    1 │ # should generate diagnostics
+  > 2 │ Subprog SAMPLE(INPUT, OTHER)
+      │                       ^^^^^
+    3 │ Value Char INPUT
+    4 │ Value Char OTHER
+  
+  i A parameter the script never reads is dead interface: the caller sends a value that does nothing.
+  
+  i Remove the parameter from the header and from the publication, or use it.
+  
+
+```

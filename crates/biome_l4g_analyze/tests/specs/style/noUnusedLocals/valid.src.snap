@@ -1,0 +1,19 @@
+---
+source: crates/biome_l4g_analyze/tests/spec_test/mod.rs
+expression: valid.src
+---
+# Input
+```src
+# should not generate diagnostics
+Subprog SAMPLE(INPUT)
+Value Char INPUT
+Local Char USED(10)
+USED = INPUT
+Gosub $WORK
+Return
+$WORK
+USED = "a"
+Return
+End
+
+```

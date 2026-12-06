@@ -14,12 +14,14 @@
 //! The three ignore comment words are the plugin's policy: it checks them here, and the formatter only matches
 //! the words it is given.
 
+use crate::linter::{LINTER_KEY, LinterSettings, parse_linter};
 use biome_l4g_formatter::{
   IndentStyle, IndentWidth, L4gFormatOptions, L4gIgnoreComments, LineEnding, LineWidth, TrailingNewline,
 };
 use dprint_core::configuration::{
-  ConfigKeyMap, ConfigurationDiagnostic, GlobalConfiguration, NewLineKind, RECOMMENDED_GLOBAL_CONFIGURATION,
-  ResolveConfigurationResult, get_nullable_value, get_unknown_property_diagnostics, get_value, resolve_new_line_kind,
+  ConfigKeyMap, ConfigKeyValue, ConfigurationDiagnostic, GlobalConfiguration, NewLineKind,
+  RECOMMENDED_GLOBAL_CONFIGURATION, ResolveConfigurationResult, get_nullable_value, get_unknown_property_diagnostics,
+  get_value, resolve_new_line_kind,
 };
 use serde::Serialize;
 use std::fmt;
@@ -41,6 +43,8 @@ pub struct Configuration {
   pub eof_new_line: EofNewLineKind,
   /// Whether a file with parse errors is formatted (the tree it has, bogus nodes as written) or reported.
   pub format_with_errors: bool,
+  /// The lint settings (the `linter` key). They do not change the formatted text, so they are not serialised.
+  pub linter: LinterSettings,
 }
 
 impl Configuration {
@@ -305,6 +309,17 @@ pub fn resolve_config(
     d.push(out_of_range("maxBlankLines", max_blank_lines, 0, MAX_BLANK_LINES));
   }
   let format_with_errors = get_value(&mut config, "formatWithErrors", false, d);
+  let linter = match config.shift_remove(LINTER_KEY) {
+    None => LinterSettings::default(),
+    Some(value @ ConfigKeyValue::Object(_)) => parse_linter(&value).0,
+    Some(_) => {
+      d.push(ConfigurationDiagnostic {
+        property_name: LINTER_KEY.to_string(),
+        message: "expected an object of lint settings, such as {\"rules\": {\"style\": \"off\"}}".to_string(),
+      });
+      LinterSettings::default()
+    }
+  };
   diagnostics.extend(get_unknown_property_diagnostics(config));
   ResolveConfigurationResult {
     config: Configuration {
@@ -312,6 +327,7 @@ pub fn resolve_config(
       new_line_kind,
       eof_new_line,
       format_with_errors,
+      linter,
     },
     diagnostics,
   }

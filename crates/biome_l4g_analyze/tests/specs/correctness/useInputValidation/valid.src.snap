@@ -1,0 +1,18 @@
+---
+source: crates/biome_l4g_analyze/tests/spec_test/mod.rs
+expression: valid.src
+---
+# Input
+```src
+# should not generate diagnostics
+Subprog SAMPLE(INPUT, UNUSED)
+Value Char INPUT
+Value Char UNUSED
+Local Char COPY(10)
+If INPUT = ""
+  Return
+Endif
+COPY = INPUT
+End
+
+```

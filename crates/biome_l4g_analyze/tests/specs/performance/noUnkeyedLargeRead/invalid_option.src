@@ -1,0 +1,9 @@
+# should generate diagnostics
+Subprog SAMPLE
+Local File WIDGET [WID]
+Local File SORDER [SOR]
+For [WID]
+Next
+For [SOR]
+Next
+End
