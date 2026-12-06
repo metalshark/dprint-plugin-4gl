@@ -1,0 +1,143 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "LintRequest",
+  "description": "The parameters of the next `lint`, `fix_all` or `debug_*` call, sent with\n`set_lint_request`.",
+  "type": "object",
+  "properties": {
+    "actions": {
+      "description": "Whether diagnostics include their code actions.",
+      "type": "boolean",
+      "default": false
+    },
+    "categories": {
+      "description": "The kinds of analysis to run. Empty means every kind.",
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/AnalysisCategory"
+      }
+    },
+    "fixMode": {
+      "description": "The fixes that `fix_all` applies. Missing means `safe`.",
+      "anyOf": [
+        {
+          "$ref": "#/$defs/FixMode"
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "maxDiagnostics": {
+      "description": "The most diagnostics the host keeps for the file; it drops the rest.\nA guest may stop reporting diagnostics, and computing their actions,\npast this count. It caps only what is reported: `fix_all` still\napplies every fix its fix mode selects. Missing means no limit.",
+      "type": [
+        "integer",
+        "null"
+      ],
+      "format": "uint32",
+      "minimum": 0
+    },
+    "only": {
+      "description": "Rules or groups to run, as `<group>` or `<group>/<rule>`. Empty means\nevery enabled rule.",
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    },
+    "ranges": {
+      "description": "The ranges to analyze. Empty means the whole file.",
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/ByteRange"
+      }
+    },
+    "skip": {
+      "description": "Rules or groups to skip, as `<group>` or `<group>/<rule>`.",
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    },
+    "suppressionReason": {
+      "description": "The reason written into suppression comments that actions add.",
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "version": {
+      "description": "The extension version of the request. A guest treats a missing\nversion as the lowest version it exports.",
+      "type": [
+        "integer",
+        "null"
+      ],
+      "format": "uint32",
+      "minimum": 0
+    }
+  },
+  "$defs": {
+    "AnalysisCategory": {
+      "description": "A kind of analysis that a `LintRequest` asks for.",
+      "oneOf": [
+        {
+          "description": "Parse the file and report syntax errors only.",
+          "type": "string",
+          "const": "syntax"
+        },
+        {
+          "description": "Run lint rules.",
+          "type": "string",
+          "const": "lint"
+        },
+        {
+          "description": "Run assist actions.",
+          "type": "string",
+          "const": "assist"
+        }
+      ]
+    },
+    "ByteRange": {
+      "description": "A range of UTF-8 byte offsets into the text of one call, from `start`\n(inclusive) to `end` (exclusive). `start` is never after `end`.\n\nThe host also rejects a range whose `end` is past the end of the text.",
+      "type": "object",
+      "properties": {
+        "end": {
+          "description": "The offset just past the last byte in the range.",
+          "type": "integer",
+          "format": "uint32",
+          "maximum": 4294967295,
+          "minimum": 0
+        },
+        "start": {
+          "description": "The offset of the first byte in the range.",
+          "type": "integer",
+          "format": "uint32",
+          "maximum": 4294967295,
+          "minimum": 0
+        }
+      },
+      "required": [
+        "start",
+        "end"
+      ]
+    },
+    "FixMode": {
+      "description": "The fixes that `fix_all` applies.",
+      "oneOf": [
+        {
+          "description": "Safe fixes only.",
+          "type": "string",
+          "const": "safe"
+        },
+        {
+          "description": "Safe and unsafe fixes.",
+          "type": "string",
+          "const": "safeAndUnsafe"
+        },
+        {
+          "description": "Suppression comments for every diagnostic instead of fixes.",
+          "type": "string",
+          "const": "suppressions"
+        }
+      ]
+    }
+  }
+}

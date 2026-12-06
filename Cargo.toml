@@ -25,6 +25,9 @@ default-members = [
   "crates/dprint-plugin-4gl",
   "crates/biome_l4g_syntax",
 ]
+# The vendored Biome plugin SDK and types (see vendor/README.md) are path dependencies of the plugin crate, not
+# members: `vendor/Cargo.toml` is their own workspace, as upstream, so this workspace's lints and tests skip them.
+exclude         = ["vendor"]
 
 [workspace.package]
 version      = "0.0.0"

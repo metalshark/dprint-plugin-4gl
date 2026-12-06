@@ -37,10 +37,22 @@ Copyright (c) 2023-present Biome Developers and Contributors.
 Copyright (c) 2020-2023 Rome Tools is Rome Tools, Inc. and its affiliates.
 ```
 
+## Biome plugin SDK (the Biome fork)
+
+- Source: <https://github.com/metalshark/biome>, the fork of Biome that loads WebAssembly language plugins, at commit `c537ad09e8346f907a5a5f21f5ee28e046a5698c`: the folders `crates/biome_plugin_sdk` and `crates/biome_plugin_types`.
+- Used in: `vendor/biome_plugin_sdk` and `vendor/biome_plugin_types`, copies that a refresh replaces whole, with no deviation from upstream; `vendor/Cargo.toml` gives `biome_plugin_types` the workspace values of the fork's root `Cargo.toml` (see `vendor/README.md`). `crates/dprint-plugin-4gl` links both into `plugin.wasm`: the SDK writes the module's exports, dprint's schema 4 and the Biome lint extension.
+- `biome_plugin_sdk/src/state.rs` follows `dprint_core::plugins::wasm::WasmPluginState` of dprint-core 0.80.0 (MIT, Copyright (c) 2019 David Sherret; the dprint-core notice below, and `vendor/biome_plugin_sdk/LICENSE-dprint-core`).
+- Licence: MIT OR Apache-2.0, as Biome (the full texts are in `LICENSE-MIT` and `LICENSE-APACHE` in each folder).
+
+```text
+Copyright (c) 2023-present Biome Developers and Contributors.
+Copyright (c) 2020-2023 Rome Tools is Rome Tools, Inc. and its affiliates.
+```
+
 ## dprint-core
 
 - Source: <https://crates.io/crates/dprint-core> version `=0.80.0` (<https://github.com/dprint/dprint>).
-- Used in: `crates/dprint-plugin-4gl`, which links it (the `wasm` feature: the plugin protocol of schema version 4) into `plugin.wasm`.
+- Used in: `crates/dprint-plugin-4gl`, which links it (the `wasm` feature: the plugin protocol of schema version 4) into `plugin.wasm`, and adapted in `vendor/biome_plugin_sdk/src/state.rs` (see above).
 - Licence: MIT
 
 ```text
