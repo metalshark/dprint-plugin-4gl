@@ -48,6 +48,18 @@ The fixtures, test files and corpus tests are described in [CONTRIBUTING.md](CON
 - A date literal is three digit groups split by `/`, blanks allowed (`[0 / 0 / 0]`); there is no time literal. `F(1)(2)` and `1..2..3` are errors in expressions.
 - Biome cannot load this module as a third-party plugin today; use dprint (see the root README warning).
 
+## Semantic model
+
+`biome_l4g_semantic` reads a parsed script into units (the main body, each label block, and each `Subprog`, `Funprog`, `Fmethod` and `Method`), the names each unit declares and reads, file aliases and the tables behind them, the statements that read and write those tables, labels, calls and jumps, the SQL text of `Execsql` and `For ... Sql`, and the names that hold input (unit parameters and what is assigned from them) or credentials. The per-node questions it asks (what a bracket names, which alias a statement uses) are helpers in `biome_l4g_syntax::syntax_ext`; how a script splits into units and where a call goes are answered in the semantic crate.
+
+- Name resolution is lenient: a name the main body declares is visible in every unit, and a label outside every program unit sees the names of the program units that jump to it. Jumps are followed as groups, not paths: the program units and labels that local jumps link form one group, and such a label sees the names of every program unit in its group, so when two units jump to one shared label, every label either of them reaches sees the names of both. This keeps the model linear in the size of the script.
+- The main body, and a label outside every program unit that no program unit reaches (jumps followed in their direction), run in the scope of whoever enters the script: a supervisor action such as `$OUVRE`, or a label another script enters with `Gosub LABEL From SCRIPT`. A `Gosub` "shares all the local context with the calling script" ([`Gosub`](https://developer.sage.com/x3/docs/latest/guides/x3-development-platform/platform-reference/4gl/instructions/gosub.md)), and a `Local` persists until `End` ([`Local`](https://developer.sage.com/x3/docs/latest/guides/x3-development-platform/platform-reference/4gl/instructions/local.md)), so such code sees the caller's locals, and a `Local` it declares lives on for the next label entered. `SemanticModel::runs_in_caller_scope` tells a rule which units these are.
+- An assignment to an undeclared name creates a local: Sage's [`Call`](https://developer.sage.com/x3/docs/latest/guides/x3-development-platform/platform-reference/4gl/instructions/call.md) example assigns `I=316` in a `Subprog` with no declaration. The platform's system variables (the keyword glossary's "System variables or methods") resolve without a declaration or an `[S]`.
+- A declaration with no scope word (`Integer N`) is read as a `Local`; no Sage page settles its class.
+- Not modelled: `Onevent` and `Onkey` handlers (their names are not variables, and they are not calls), `Call =EXPRESSION`, the columns and alias of `Local File (...) From Variable`, and the aliases of form controls.
+- The SQL text of an `Execsql` or `For ... Sql` that names a variable is assembled from the assignments to it in the same program unit written before the statement, from the last one that sets it afresh; an assignment to one element of an array adds to the text. A label outside every program unit runs in the main body's scope, so the main body's earlier assignments start its text unless the label sets the variable afresh. Assembly stops taking assignments once the text reaches 4 KiB, so that a script that appends and runs the text in turn stays linear; `noLongSqlStatement` then sees at most a little over 4 KiB.
+- The SQL tokeniser is not a SQL parser: it tracks parenthesis depth, keeps strings and comments apart from words, and reads the tables a statement names.
+
 ## Crates
 
 | Crate | Role |
@@ -56,6 +68,7 @@ The fixtures, test files and corpus tests are described in [CONTRIBUTING.md](CON
 | `biome_l4g_factory` | generated AST builders |
 | `biome_l4g_parser` | lexer and parser |
 | `biome_l4g_formatter` | per-node format rules and layout |
+| `biome_l4g_semantic` | semantic model: units, names, aliases, calls, SQL, taint |
 | `dprint-plugin-4gl` | dprint wasm plugin |
 | `tests_macros` | `gen_tests!`, the fixture test generator vendored from Biome |
 
@@ -66,7 +79,8 @@ These crates are a Biome-shaped language library, used by the dprint plugin. The
 What the crates give any host today:
 
 - `biome_l4g_parser::parse_l4g(source)`, returning the tree and every diagnostic (no cap), and `parse_l4g_with_cache(source, cache)` for a host that keeps a `NodeCache`. There are no parser options.
-- `biome_l4g_formatter::format_node(options, root)`, as Biome's `format_node` for its languages: it formats a whole tree and returns the `Formatted` result, whose `print()` gives the text; `format(options, root)` prints it. The options are `L4gFormatOptions` (it implements `biome_formatter::FormatOptions` and `Display`), in `pub mod context` with the option types; the crate re-exports `IndentStyle`, `IndentWidth`, `LineEnding`, `LineWidth` and `TrailingNewline` from `biome_formatter`, so a host needs no `biome_formatter` dependency to build them. The line ending and trailing newline are concrete: a host settles file-dependent choices first. `format_range` and `format_sub_tree` are not provided (the layout is planned over the whole file). There is no on-type formatting and no analyzer or semantic crate.
+- `biome_l4g_formatter::format_node(options, root)`, as Biome's `format_node` for its languages: it formats a whole tree and returns the `Formatted` result, whose `print()` gives the text; `format(options, root)` prints it. The options are `L4gFormatOptions` (it implements `biome_formatter::FormatOptions` and `Display`), in `pub mod context` with the option types; the crate re-exports `IndentStyle`, `IndentWidth`, `LineEnding`, `LineWidth` and `TrailingNewline` from `biome_formatter`, so a host needs no `biome_formatter` dependency to build them. The line ending and trailing newline are concrete: a host settles file-dependent choices first. `format_range` and `format_sub_tree` are not provided (the layout is planned over the whole file). There is no on-type formatting and no analyzer crate.
+- `biome_l4g_semantic::semantic_model(root)`, the semantic model of a parsed script (see [Semantic model](#semantic-model)).
 - `L4gLanguage` in `biome_l4g_syntax`, a `biome_rowan::Language`.
 - A file with parse errors: `format_node` formats whatever the tree holds, so the host decides, as Biome's service does with `formatWithErrors`.
 - Formatter options with no Biome counterpart: `max_blank_lines`, `keyword_case`, `function_case`, `identifier_case`, `class_case`, `align_declarations` and `split_declarations`.

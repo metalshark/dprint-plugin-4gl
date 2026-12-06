@@ -165,6 +165,17 @@ dependencies = [
 ]
 
 [[package]]
+name = "biome_l4g_semantic"
+version = "0.0.0"
+dependencies = [
+ "biome_l4g_parser",
+ "biome_l4g_syntax",
+ "biome_rowan",
+ "biome_string_case",
+ "rustc-hash",
+]
+
+[[package]]
 name = "biome_l4g_syntax"
 version = "0.0.0"
 dependencies = [

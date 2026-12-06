@@ -1,0 +1,25 @@
+[package]
+name                   = "biome_l4g_semantic"
+description            = "Semantic model for Sage X3 4GL (L4G)"
+version.workspace      = true
+authors.workspace      = true
+edition.workspace      = true
+rust-version.workspace = true
+repository.workspace   = true
+license.workspace      = true
+keywords.workspace     = true
+categories.workspace   = true
+include                = ["README.md", "src/**/*"]
+publish.workspace      = true
+
+[dependencies]
+biome_l4g_syntax  = { workspace = true }
+biome_rowan       = { workspace = true }
+biome_string_case = { workspace = true }
+rustc-hash        = { workspace = true }
+
+[dev-dependencies]
+biome_l4g_parser  = { workspace = true }
+
+[lints]
+workspace = true

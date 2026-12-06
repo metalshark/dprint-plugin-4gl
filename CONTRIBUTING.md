@@ -125,6 +125,7 @@ One inventory; the crate READMEs link here.
   - `robustness.rs`: a sweep of short strings of words, marks and line ends, formatted as if the file had no errors, never panics, and a string that parses cleanly formats stably. `L4G_SWEEP_ALL=1` lists every failing input instead of stopping at the first.
   - `chain.rs`: a chain at the operator limit formats on a small stack, and one over it is kept as written.
   - `corpus.rs` is ignored. `common` is shared.
+- `crates/biome_l4g_semantic/tests`: `model.rs` builds the model of small scripts and checks bindings, references, aliases and tables, labels and calls, SQL and taint. `corpus.rs` is ignored; it shares the parser's `fixtures` and `support/report.rs`. The unit tests in `src` cover the SQL tokeniser, secret names and the assembled text.
 - `crates/dprint-plugin-4gl/tests`: `test.rs` runs the spec files in `specs` (dprint-development format, as in dprint-plugin-json), which pin the configuration keys; `schema.rs` keeps the hand-written `schema.json` in step with the configuration; `chain.rs` checks the error value and message for a chain over the limit; `limits.rs` feeds hostile input (a run of `Trbegin` past the nesting limit, a file of junk, NUL bytes, huge names, stray carriage returns) and expects an error value or a bounded output. The unit tests in `src` cover the handler (a range request, oversize and non-UTF-8 input, plugin info) and cancellation at each phase.
 
 ### Corpus tests
@@ -132,16 +133,16 @@ One inventory; the crate READMEs link here.
 The corpus tests read every `.src` file under a folder outside the repository (real scripts are not redistributable). They are ignored in a normal run, never run in CI, and fail when `L4G_CORPUS_DIR` is not set. Each file is checked, then the test fails with a summary of counts by category and the top causes; `L4G_CORPUS_REPORT=<file>` also writes the per-file TSV. Keep one folder per source and the original file names.
 
 ```shell
-L4G_CORPUS_DIR=<folder> L4G_CORPUS_REPORT=<report.tsv> cargo test --release -p biome_l4g_parser -p biome_l4g_formatter --test corpus -- --ignored
+L4G_CORPUS_DIR=<folder> L4G_CORPUS_REPORT=<report.tsv> cargo test --release -p biome_l4g_parser -p biome_l4g_formatter -p biome_l4g_semantic --test corpus -- --ignored
 ```
 
-The parser test also reads `L4G_CORPUS_KNOWN_FAILURES`, a file that lists the paths expected to fail. The formatter test also reads `L4G_CORPUS_SNAPSHOT_DIR`: for every file and every option pass of `option_matrix.rs` it writes the output to `<dir>/<pass>/<path>` when that file is missing, and otherwise compares it and reports "output changed" on a difference, so two builds can be compared byte for byte. It prints how many outputs were written and compared.
+The parser test also reads `L4G_CORPUS_KNOWN_FAILURES`, a file that lists the paths expected to fail. The formatter test also reads `L4G_CORPUS_SNAPSHOT_DIR`: for every file and every option pass of `option_matrix.rs` it writes the output to `<dir>/<pass>/<path>` when that file is missing, and otherwise compares it and reports "output changed" on a difference, so two builds can be compared byte for byte. It prints how many outputs were written and compared. The semantic test builds the model of every UTF-8 file, reports a panic as a finding, and prints the totals of the models (units, bindings, references, aliases, calls, SQL statements).
 
-The last run over a private corpus of 38,763 `.src` files: 91 are not valid UTF-8 and are rejected, and of the 38,672 UTF-8 files 38,665 pass and 7 are broken source that does not parse. Names and paths stay out of the repository.
+The last run over a private corpus of 38,763 `.src` files: 91 are not valid UTF-8 and are rejected, and of the 38,672 UTF-8 files 38,665 pass and 7 are broken source that does not parse; the semantic model builds for every UTF-8 file. Names and paths stay out of the repository.
 
 ## Crates development
 
-The language crates follow Biome's layout, one set per language: `biome_l4g_syntax`, `biome_l4g_factory`, `biome_l4g_parser` and `biome_l4g_formatter`, as `biome_graphql_*` and the other small languages are laid out. Read Biome's guides first:
+The language crates follow Biome's layout, one set per language: `biome_l4g_syntax`, `biome_l4g_factory`, `biome_l4g_parser`, `biome_l4g_formatter` and `biome_l4g_semantic`, as `biome_graphql_*` and the other small languages are laid out. Read Biome's guides first:
 [parser](https://github.com/biomejs/biome/blob/main/crates/biome_parser/CONTRIBUTING.md),
 [formatter](https://github.com/biomejs/biome/blob/main/crates/biome_formatter/CONTRIBUTING.md) and
 [Crates development](https://github.com/biomejs/biome/blob/main/CONTRIBUTING.md#crates-development).

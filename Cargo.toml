@@ -7,6 +7,7 @@ members         = [
   "crates/biome_l4g_factory",
   "crates/biome_l4g_formatter",
   "crates/biome_l4g_parser",
+  "crates/biome_l4g_semantic",
   "crates/dprint-plugin-4gl",
   "crates/biome_l4g_syntax",
   "crates/tests_macros",
@@ -18,6 +19,7 @@ default-members = [
   "crates/biome_l4g_factory",
   "crates/biome_l4g_formatter",
   "crates/biome_l4g_parser",
+  "crates/biome_l4g_semantic",
   "crates/dprint-plugin-4gl",
   "crates/biome_l4g_syntax",
 ]
