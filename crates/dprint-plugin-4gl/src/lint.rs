@@ -553,6 +553,10 @@ fn convert_signal(
     if let Some(link) = rule.rule.category.link() {
       converted = converted.with_link(link);
     }
+  } else if let Some(category) = diagnostic.category() {
+    // The analyzer's own diagnostics about suppression comments (`suppressions/unused`, `suppressions/parse`, …):
+    // the host reads a diagnostic without a category at error severity as a syntax error.
+    converted = converted.with_category(category.name());
   }
   if let Some(span) = diagnostic.location().span {
     converted = converted.with_range(byte_range(text, span));
