@@ -310,6 +310,7 @@ mod lint_tests {
       Some(crate::lint::FORMAT_MEMORY_PER_INPUT_BYTE)
     );
     assert_eq!(info.shadow_stack_bytes, Some(1024 * 1024));
+    assert_eq!(info.global_keys, [biome_plugin_types::GlobalKey::FormatWithErrors]);
     assert_eq!(
       info.report_url.as_deref(),
       Some("https://github.com/metalshark/dprint-plugin-4gl/issues")
