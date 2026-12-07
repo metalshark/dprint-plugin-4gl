@@ -288,9 +288,9 @@ mod lint_tests {
 
   fn categories(analysis: &Analysis) -> Vec<&str> {
     analysis
-      .diagnostics()
+      .diagnostics
       .iter()
-      .map(|diagnostic| diagnostic.category().unwrap_or("-"))
+      .map(|diagnostic| diagnostic.category.as_deref().unwrap_or("-"))
       .collect()
   }
 
@@ -301,39 +301,39 @@ mod lint_tests {
   #[test]
   fn lint_info_describes_the_language_and_every_rule() {
     let info = L4gPluginHandler.lint_info(&LintInfoRequest::new(LINT_VERSION));
-    assert_eq!(info.language_id(), "l4g");
-    assert_eq!(info.display_name(), "Sage X3 4GL");
-    assert_eq!(info.rules().len(), crate::linter::rules().len());
-    assert_eq!(info.memory_per_input_byte(), crate::lint::MEMORY_PER_INPUT_BYTE);
+    assert_eq!(info.language_id, "l4g");
+    assert_eq!(info.display_name, "Sage X3 4GL");
+    assert_eq!(info.rules.len(), crate::linter::rules().len());
+    assert_eq!(info.memory_per_input_byte, crate::lint::MEMORY_PER_INPUT_BYTE);
     assert_eq!(
-      info.format_memory_per_input_byte(),
-      crate::lint::FORMAT_MEMORY_PER_INPUT_BYTE
+      info.format_memory_per_input_byte,
+      Some(crate::lint::FORMAT_MEMORY_PER_INPUT_BYTE)
     );
-    assert_eq!(info.shadow_stack_bytes(), Some(1024 * 1024));
+    assert_eq!(info.shadow_stack_bytes, Some(1024 * 1024));
     assert_eq!(
-      info.report_url(),
+      info.report_url.as_deref(),
       Some("https://github.com/metalshark/dprint-plugin-4gl/issues")
     );
     let rule = info
-      .rules()
+      .rules
       .iter()
-      .find(|rule| rule.name() == "noUnusedLocals")
+      .find(|rule| rule.name == "noUnusedLocals")
       .expect("noUnusedLocals");
-    assert_eq!(rule.kind(), RuleKind::Lint);
-    assert_eq!(rule.group(), "style");
-    assert_eq!(rule.severity(), Severity::Information);
-    assert!(rule.recommended());
-    assert_eq!(rule.fix(), FixKind::None);
-    assert_eq!(rule.version(), env!("CARGO_PKG_VERSION"));
-    assert_eq!(rule.summary(), "Disallow a local or a label that nothing uses.");
+    assert_eq!(rule.kind, RuleKind::Lint);
+    assert_eq!(rule.group, "style");
+    assert_eq!(rule.severity, Severity::Information);
+    assert!(rule.recommended);
+    assert_eq!(rule.fix, FixKind::None);
+    assert_eq!(rule.version, env!("CARGO_PKG_VERSION"));
+    assert_eq!(rule.summary, "Disallow a local or a label that nothing uses.");
     assert_eq!(
-      rule.docs_link(),
+      rule.docs_link.as_deref(),
       Some(
         "https://github.com/metalshark/dprint-plugin-4gl/blob/main/crates/biome_l4g_analyze/README.md#nounusedlocals"
       )
     );
-    let recommended = info.rules().iter().filter(|rule| rule.recommended()).count();
-    assert!((30..info.rules().len()).contains(&recommended), "{recommended}");
+    let recommended = info.rules.iter().filter(|rule| rule.recommended).count();
+    assert!((30..info.rules.len()).contains(&recommended), "{recommended}");
     // The JSON the host reads is camelCase.
     let json = serde_json::to_value(&info).unwrap();
     assert_eq!(json["languageId"], "l4g");
@@ -348,15 +348,15 @@ mod lint_tests {
   #[test]
   fn lint_reports_rule_diagnostics_with_category_range_and_link() {
     let analysis = lint(EQUALS_NULL, &request());
-    assert!(!analysis.has_errors());
+    assert!(!analysis.has_errors);
     assert_eq!(categories(&analysis), ["lint/suspicious/noEqualsNull"]);
-    let diagnostic = &analysis.diagnostics()[0];
-    let range = diagnostic.range().expect("a range");
+    let diagnostic = &analysis.diagnostics[0];
+    let range = diagnostic.range.expect("a range");
     assert_eq!(slice(EQUALS_NULL, range), "Execsql From \"5\" Sql QUERY");
-    assert!(diagnostic.link().unwrap().ends_with("README.md#noequalsnull"));
-    assert!(!diagnostic.message().is_empty());
-    assert!(diagnostic.message().iter().all(|span| !span.text().contains('\n')));
-    assert!(diagnostic.actions().is_empty(), "actions only when asked for");
+    assert!(diagnostic.link.as_deref().unwrap().ends_with("README.md#noequalsnull"));
+    assert!(!diagnostic.message.is_empty());
+    assert!(diagnostic.message.iter().all(|span| !span.text.contains('\n')));
+    assert!(diagnostic.actions.is_empty(), "actions only when asked for");
   }
 
   /// The analyzer's diagnostics about suppression comments keep their own categories, never none.
@@ -389,11 +389,11 @@ mod lint_tests {
       };
       L4gPluginHandler.lint(&request(), input).expect("lint")
     };
-    assert!(!lint(EQUALS_NULL, &request()).diagnostics().is_empty());
-    assert!(generated(EQUALS_NULL).diagnostics().is_empty());
+    assert!(!lint(EQUALS_NULL, &request()).diagnostics.is_empty());
+    assert!(generated(EQUALS_NULL).diagnostics.is_empty());
     let broken = generated(BROKEN);
-    assert!(broken.has_errors());
-    assert!(!broken.diagnostics().is_empty());
+    assert!(broken.has_errors);
+    assert!(!broken.diagnostics.is_empty());
     assert!(categories(&broken).iter().all(|category| *category == "parse"));
   }
 
@@ -401,23 +401,23 @@ mod lint_tests {
   fn the_syntax_category_alone_gives_the_parse_errors_only() {
     let syntax = request().with_categories(vec![AnalysisCategory::Syntax]);
     let analysis = lint(BROKEN, &syntax);
-    assert!(analysis.has_errors());
-    assert!(!analysis.diagnostics().is_empty());
+    assert!(analysis.has_errors);
+    assert!(!analysis.diagnostics.is_empty());
     assert!(categories(&analysis).iter().all(|category| *category == "parse"));
-    assert!(analysis.diagnostics().iter().all(|d| d.severity() == Severity::Error));
+    assert!(analysis.diagnostics.iter().all(|d| d.severity == Severity::Error));
     // The SDK routes a syntax-only request to `syntax_diagnostics`, which gives the same.
     let routed = L4gPluginHandler
       .syntax_diagnostics(input(BROKEN, &Configuration::default(), &NullCancellationToken))
       .unwrap();
     assert_eq!(routed, analysis);
     // And no rule runs.
-    assert!(lint(EQUALS_NULL, &syntax).diagnostics().is_empty());
+    assert!(lint(EQUALS_NULL, &syntax).diagnostics.is_empty());
   }
 
   #[test]
   fn the_lint_category_alone_leaves_the_parse_errors_out_but_still_says_the_file_has_errors() {
     let analysis = lint(BROKEN, &request().with_categories(vec![AnalysisCategory::Lint]));
-    assert!(analysis.has_errors());
+    assert!(analysis.has_errors);
     assert!(!categories(&analysis).contains(&"parse"));
     let analysis = lint(BROKEN, &request());
     assert!(categories(&analysis).contains(&"parse"));
@@ -432,7 +432,7 @@ mod lint_tests {
     let options = config(
       r#"{"linter": {"rules": {"complexity": {"noLongSubprogram": {"level": "off", "options": {"maxStatements": 4}}}}}}"#,
     );
-    assert!(lint_with(LONG, &options, &request()).unwrap().diagnostics().is_empty());
+    assert!(lint_with(LONG, &options, &request()).unwrap().diagnostics.is_empty());
     let only = request().with_only(vec!["complexity/noLongSubprogram".to_string()]);
     let analysis = lint_with(LONG, &options, &only).unwrap();
     assert_eq!(categories(&analysis), ["lint/complexity/noLongSubprogram"]);
@@ -441,7 +441,7 @@ mod lint_tests {
     assert_eq!(categories(&lint(EQUALS_NULL, &group)), ["lint/suspicious/noEqualsNull"]);
     for skip in ["suspicious", "suspicious/noEqualsNull"] {
       let skipped = request().with_skip(vec![skip.to_string()]);
-      assert!(lint(EQUALS_NULL, &skipped).diagnostics().is_empty(), "{skip}");
+      assert!(lint(EQUALS_NULL, &skipped).diagnostics.is_empty(), "{skip}");
     }
     let unknown = request().with_only(vec!["suspicious/noSuchRule".to_string()]);
     let error = lint_with(EQUALS_NULL, &Configuration::default(), &unknown).unwrap_err();
@@ -455,12 +455,12 @@ mod lint_tests {
     );
     let analysis = lint_with(LONG, &options, &request()).unwrap();
     let long: Vec<_> = analysis
-      .diagnostics()
+      .diagnostics
       .iter()
-      .filter(|d| d.category() == Some("lint/complexity/noLongSubprogram"))
+      .filter(|d| d.category.as_deref() == Some("lint/complexity/noLongSubprogram"))
       .collect();
     assert_eq!(long.len(), 1);
-    assert_eq!(long[0].severity(), Severity::Error);
+    assert_eq!(long[0].severity, Severity::Error);
     // The default `maxStatements` is 150.
     let on = config(r#"{"linter": {"rules": {"complexity": {"noLongSubprogram": "on"}}}}"#);
     let analysis = lint_with(LONG, &on, &request()).unwrap();
@@ -468,21 +468,16 @@ mod lint_tests {
     // A level overrides the rule's severity, and `off` turns it off.
     let warn = config(r#"{"linter": {"rules": {"suspicious": {"noEqualsNull": "info"}}}}"#);
     assert_eq!(
-      lint_with(EQUALS_NULL, &warn, &request()).unwrap().diagnostics()[0].severity(),
+      lint_with(EQUALS_NULL, &warn, &request()).unwrap().diagnostics[0].severity,
       Severity::Information
     );
     let off = config(r#"{"linter": {"rules": {"suspicious": "off"}}}"#);
-    assert!(
-      lint_with(EQUALS_NULL, &off, &request())
-        .unwrap()
-        .diagnostics()
-        .is_empty()
-    );
+    assert!(lint_with(EQUALS_NULL, &off, &request()).unwrap().diagnostics.is_empty());
     let none = config(r#"{"linter": {"rules": {"recommended": false}}}"#);
     assert!(
       lint_with(EQUALS_NULL, &none, &request())
         .unwrap()
-        .diagnostics()
+        .diagnostics
         .is_empty()
     );
   }
@@ -491,21 +486,21 @@ mod lint_tests {
   fn ranges_keep_the_diagnostics_that_touch_them() {
     let start = EQUALS_NULL.find("Sql QUERY").unwrap() as u32;
     let inside = request().with_ranges(vec![ByteRange::new(start, start + 3).unwrap()]);
-    assert_eq!(lint(EQUALS_NULL, &inside).diagnostics().len(), 1);
+    assert_eq!(lint(EQUALS_NULL, &inside).diagnostics.len(), 1);
     let outside = request().with_ranges(vec![ByteRange::new(0, 5).unwrap()]);
-    assert!(lint(EQUALS_NULL, &outside).diagnostics().is_empty());
+    assert!(lint(EQUALS_NULL, &outside).diagnostics.is_empty());
   }
 
   #[test]
   fn ranges_are_on_character_boundaries() {
     let text = "# é ü ñ\nIf 'éé' )\nSubprog SAMPLE\nLocal Char QUERY(300)\nQUERY = \"select 'é' from ORDERS where b = null\"\nExecsql From \"5\" Sql QUERY\nEnd\n";
     let analysis = lint(text, &request().with_actions(true));
-    assert!(analysis.diagnostics().len() >= 2, "{:?}", categories(&analysis));
+    assert!(analysis.diagnostics.len() >= 2, "{:?}", categories(&analysis));
     let mut ranges = Vec::new();
-    for diagnostic in analysis.diagnostics() {
-      ranges.extend(diagnostic.range());
-      for action in diagnostic.actions() {
-        ranges.extend(action.edits().iter().map(|edit| edit.range()));
+    for diagnostic in analysis.diagnostics {
+      ranges.extend(diagnostic.range);
+      for action in diagnostic.actions {
+        ranges.extend(action.edits.iter().map(|edit| edit.range));
       }
     }
     for range in ranges {
@@ -522,31 +517,31 @@ mod lint_tests {
       EQUALS_NULL,
       &request().with_actions(true).with_suppression_reason("checked by hand"),
     );
-    let diagnostic = &analysis.diagnostics()[0];
+    let diagnostic = &analysis.diagnostics[0];
     let inline = diagnostic
-      .actions()
+      .actions
       .iter()
-      .find(|action| action.category().kind() == "quickFix.suppressRule.inline")
+      .find(|action| action.category.kind == "quickFix.suppressRule.inline")
       .expect("an inline suppression");
-    assert_eq!(inline.rule(), Some("suspicious/noEqualsNull"));
-    assert!(diagnostic.actions().iter().all(|action| {
+    assert_eq!(inline.rule.as_deref(), Some("suspicious/noEqualsNull"));
+    assert!(diagnostic.actions.iter().all(|action| {
       action
-        .edits()
+        .edits
         .windows(2)
-        .all(|pair| pair[0].range().end() <= pair[1].range().start())
+        .all(|pair| pair[0].range.end() <= pair[1].range.start())
     }));
     let mut fixed = EQUALS_NULL.to_string();
-    for edit in inline.edits().iter().rev() {
+    for edit in inline.edits.iter().rev() {
       fixed.replace_range(
-        edit.range().start() as usize..edit.range().end() as usize,
-        edit.replacement(),
+        edit.range.start() as usize..edit.range.end() as usize,
+        &edit.replacement,
       );
     }
     assert!(
       fixed.contains("# biome-ignore lint/suspicious/noEqualsNull: checked by hand\n"),
       "{fixed}"
     );
-    assert!(lint(&fixed, &request()).diagnostics().is_empty(), "{fixed}");
+    assert!(lint(&fixed, &request()).diagnostics.is_empty(), "{fixed}");
   }
 
   /// Past the host's `maxDiagnostics`, diagnostics are still reported, without the actions it would drop.
@@ -554,12 +549,12 @@ mod lint_tests {
   fn only_the_diagnostics_the_host_keeps_carry_actions() {
     let text = EQUALS_NULL.replace("End\n", "Execsql From \"5\" Sql QUERY\nEnd\n");
     let analysis = lint(&text, &request().with_actions(true).with_max_diagnostics(1));
-    let diagnostics = analysis.diagnostics();
+    let diagnostics = &analysis.diagnostics;
     assert_eq!(categories(&analysis), ["lint/suspicious/noEqualsNull"; 2]);
-    assert!(!diagnostics[0].actions().is_empty());
-    assert!(diagnostics[1].actions().is_empty());
+    assert!(!diagnostics[0].actions.is_empty());
+    assert!(diagnostics[1].actions.is_empty());
     let unlimited = lint(&text, &request().with_actions(true));
-    assert!(unlimited.diagnostics().iter().all(|d| !d.actions().is_empty()));
+    assert!(unlimited.diagnostics.iter().all(|d| !d.actions.is_empty()));
   }
 
   fn fix_with(text: &str, config: &Configuration, request: &LintRequest) -> biome_plugin_sdk::FixOutcome {
@@ -594,7 +589,7 @@ mod lint_tests {
       .with_suppression_reason("legacy")
       .with_only(vec!["suspicious/noEqualsNull".to_string(), "complexity".to_string()]);
     let before = lint_with(&text, &config, &suppress).unwrap();
-    assert!(before.diagnostics().len() >= 2, "{:?}", categories(&before));
+    assert!(before.diagnostics.len() >= 2, "{:?}", categories(&before));
     let outcome = fix_with(&text, &config, &suppress);
     let fixed = outcome.text.expect("suppression comments");
     assert!(
@@ -606,7 +601,7 @@ mod lint_tests {
       "{fixed}"
     );
     assert!(
-      outcome.analysis.diagnostics().is_empty(),
+      outcome.analysis.diagnostics.is_empty(),
       "{:?}\n{fixed}",
       outcome.analysis
     );
@@ -628,7 +623,7 @@ mod lint_tests {
     let outcome = fix(EQUALS_NULL, &suppress);
     let fixed = outcome.text.expect("suppression comments");
     assert_eq!(fixed.matches("biome-ignore").count(), 1, "{fixed}");
-    assert!(outcome.analysis.diagnostics().is_empty(), "{:?}", outcome.analysis);
+    assert!(outcome.analysis.diagnostics.is_empty(), "{:?}", outcome.analysis);
   }
 
   /// The comment goes after the first line's indentation, and the whole-file diagnostic starts there too, so the
@@ -649,7 +644,7 @@ mod lint_tests {
       fixed,
       "  # biome-ignore lint/style/useScriptNaming: legacy\n  Local Integer COUNT\n"
     );
-    assert!(outcome.analysis.diagnostics().is_empty(), "{:?}", outcome.analysis);
+    assert!(outcome.analysis.diagnostics.is_empty(), "{:?}", outcome.analysis);
     let blank = fix_with(" ", &config, &suppress);
     assert_eq!(blank.text, None);
     assert_eq!(categories(&blank.analysis), ["lint/style/useScriptNaming"; 2]);
@@ -703,14 +698,21 @@ mod lint_tests {
       let outcome = fix_at(path, &text);
       let left: Vec<_> = outcome
         .analysis
-        .diagnostics()
+        .diagnostics
         .iter()
         .filter(|diagnostic| {
           diagnostic
-            .category()
+            .category
+            .as_deref()
             .is_none_or(|category| category.starts_with("lint/"))
         })
-        .map(|diagnostic| (diagnostic.category(), diagnostic.range(), diagnostic.message()))
+        .map(|diagnostic| {
+          (
+            diagnostic.category.clone(),
+            diagnostic.range,
+            diagnostic.message.clone(),
+          )
+        })
         .collect();
       let fixed = outcome.text.unwrap_or(text);
       assert!(left.is_empty(), "{}: {left:?}\n{fixed}", path.display());
@@ -736,14 +738,14 @@ mod lint_tests {
     // dprint sees no problem: the linter key is an object.
     assert!(resolved.diagnostics.is_empty(), "{:?}", resolved.diagnostics);
     let issues = L4gPluginHandler.config_issues(&raw, &GlobalConfiguration::default(), &resolved.config);
-    let paths: Vec<_> = issues.iter().map(|issue| issue.path().join(".")).collect();
+    let paths: Vec<_> = issues.iter().map(|issue| issue.path.join(".")).collect();
     assert_eq!(
       paths,
       ["linter.rules.style", "linter.rules.complexity.noLongSubprogram.options"]
     );
-    assert!(issues[0].known_keys().iter().any(|key| key == "noCommentedCode"));
-    assert_eq!(issues[1].known_keys(), ["maxStatements", "maxDepth"]);
-    assert!(issues.iter().all(|issue| issue.severity() == Severity::Error));
+    assert!(issues[0].known_keys.iter().any(|key| key == "noCommentedCode"));
+    assert_eq!(issues[1].known_keys, ["maxStatements", "maxDepth"]);
+    assert!(issues.iter().all(|issue| issue.severity == Severity::Error));
     // A configuration without a linter key has no issue.
     let config = Configuration::default();
     assert!(
@@ -760,7 +762,7 @@ mod lint_tests {
     let names: Vec<_> = resolved.diagnostics.iter().map(|d| d.property_name.as_str()).collect();
     assert_eq!(names, ["linter"]);
     let issues = L4gPluginHandler.config_issues(&raw, &GlobalConfiguration::default(), &resolved.config);
-    assert_eq!(issues[0].path(), ["linter"]);
+    assert_eq!(issues[0].path, ["linter"]);
   }
 
   #[derive(Debug)]

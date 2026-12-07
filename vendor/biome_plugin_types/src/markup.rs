@@ -5,12 +5,13 @@ use serde::{Deserialize, Serialize};
 #[derive(Clone, Debug, Deserialize, Eq, PartialEq, Serialize)]
 #[cfg_attr(feature = "schema", derive(schemars::JsonSchema))]
 #[serde(rename_all = "camelCase")]
+#[non_exhaustive]
 pub struct Span {
     /// The text, on a single line.
-    text: String,
+    pub text: String,
     /// The style of the text. Defaults to `plain`.
     #[serde(default)]
-    style: SpanStyle,
+    pub style: SpanStyle,
 }
 
 impl Span {
@@ -39,16 +40,6 @@ impl Span {
             text: text.into(),
             style,
         }
-    }
-
-    /// Returns the text of the span.
-    pub fn text(&self) -> &str {
-        &self.text
-    }
-
-    /// Returns the style of the span.
-    pub const fn style(&self) -> SpanStyle {
-        self.style
     }
 }
 

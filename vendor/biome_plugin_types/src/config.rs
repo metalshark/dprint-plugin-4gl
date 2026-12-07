@@ -6,21 +6,22 @@ use crate::Severity;
 #[derive(Clone, Debug, Deserialize, Eq, PartialEq, Serialize)]
 #[cfg_attr(feature = "schema", derive(schemars::JsonSchema))]
 #[serde(rename_all = "camelCase")]
+#[non_exhaustive]
 pub struct ConfigIssue {
     /// The key segments from the root of the plugin options to the value,
     /// such as `["linter", "rules", "style"]`. Empty for the root.
     #[serde(default)]
-    path: Vec<String>,
+    pub path: Vec<String>,
     /// How serious the issue is.
-    severity: Severity,
+    pub severity: Severity,
     /// The message, on a single line.
-    message: String,
+    pub message: String,
     /// A suggestion for fixing the issue.
     #[serde(default, skip_serializing_if = "Option::is_none")]
-    hint: Option<String>,
+    pub hint: Option<String>,
     /// The keys accepted at `path`, for an unknown key.
     #[serde(default, skip_serializing_if = "Vec::is_empty")]
-    known_keys: Vec<String>,
+    pub known_keys: Vec<String>,
 }
 
 impl ConfigIssue {
@@ -48,32 +49,6 @@ impl ConfigIssue {
     pub fn with_known_keys(mut self, known_keys: Vec<String>) -> Self {
         self.known_keys = known_keys;
         self
-    }
-
-    /// Returns the key segments from the root of the plugin options to the
-    /// value.
-    pub fn path(&self) -> &[String] {
-        &self.path
-    }
-
-    /// Returns the severity.
-    pub const fn severity(&self) -> Severity {
-        self.severity
-    }
-
-    /// Returns the message.
-    pub fn message(&self) -> &str {
-        &self.message
-    }
-
-    /// Returns a suggestion for fixing the issue.
-    pub fn hint(&self) -> Option<&str> {
-        self.hint.as_deref()
-    }
-
-    /// Returns the keys accepted at the path of the issue.
-    pub fn known_keys(&self) -> &[String] {
-        &self.known_keys
     }
 }
 

@@ -38,7 +38,7 @@ pub use diagnostic::{
     Action, ActionCategory, Advice, Analysis, Applicability, CommandAdvice, Diagnostic, DiffAdvice,
     FrameAdvice, GroupAdvice, LeafAdvice, ListAdvice, LogAdvice, LogCategory, Severity, Tag,
 };
-pub use info::{FixKind, GlobalKey, LintInfo, LintInfoRequest, RuleInfo, RuleKind};
+pub use info::{FixKind, GlobalKey, LanguageInfo, LintInfo, LintInfoRequest, RuleInfo, RuleKind};
 pub use markup::{Span, SpanStyle};
 pub use range::{ByteRange, TextEdit};
 pub use request::{AnalysisCategory, FixMode, LintRequest};

@@ -33,9 +33,9 @@ fn lint_request_wire_format() {
 #[test]
 fn empty_request_parses() {
     let request: LintRequest = serde_json::from_value(json!({})).unwrap();
-    assert_eq!(request.version(), None);
-    assert!(!request.actions());
-    assert_eq!(request.max_diagnostics(), None);
+    assert_eq!(request.version, None);
+    assert!(!request.actions);
+    assert_eq!(request.max_diagnostics, None);
 }
 
 #[test]

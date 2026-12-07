@@ -233,7 +233,7 @@
           }
         },
         "category": {
-          "description": "`lint/<group>/<rule>` or `assist/<group>/<action>` for an entry of\n`LintInfo.rules`, or `parse` for a syntax error.",
+          "description": "`lint/<group>/<rule>` or `assist/<group>/<action>` for an entry of\n`LintInfo.rules`, `parse` for a syntax error, or one of Biome's\nsuppression categories for a problem with a suppression comment:\n`suppressions/parse`, `suppressions/unknownGroup`,\n`suppressions/unknownRule`, `suppressions/unknownAction`,\n`suppressions/unused` or `suppressions/incorrect`. Without a\ncategory, a diagnostic is a syntax diagnostic in the answer to a\nsyntax request and a lint result otherwise; a lint result equal to a\nsyntax error of the same file is reported once.",
           "type": [
             "string",
             "null"

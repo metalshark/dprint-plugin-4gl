@@ -109,13 +109,13 @@ fn check_size(text: &str) -> Result<(), String> {
 
 /// The kinds of analysis the request asks for.
 fn wants(request: &LintRequest, category: AnalysisCategory) -> bool {
-  request.categories().is_empty() || request.categories().contains(&category)
+  request.categories.is_empty() || request.categories.contains(&category)
 }
 
 /// The rules to run: the enabled ones, or every one `only` names whatever its level, less those `skip` names.
 fn selected_rules(settings: &LinterSettings, request: &LintRequest) -> Result<Vec<EnabledRule>, String> {
-  let only = selectors(request.only())?;
-  let skip = selectors(request.skip())?;
+  let only = selectors(&request.only)?;
+  let skip = selectors(&request.skip)?;
   let matches = |selectors: &[(&str, Option<&str>)], rule: &RuleEntry| {
     selectors
       .iter()
@@ -236,17 +236,17 @@ pub fn lint_text(request: &LintRequest, input: &LintInput<'_>) -> Result<Analysi
   input.check()?;
   let text = input.text;
   let wanted = |diagnostic: &Diagnostic| {
-    request.ranges().is_empty()
-      || diagnostic.range().is_none_or(|range| {
+    request.ranges.is_empty()
+      || diagnostic.range.is_none_or(|range| {
         request
-          .ranges()
+          .ranges
           .iter()
           .any(|wanted| range.start() <= wanted.end() && wanted.start() <= range.end())
       })
   };
   // Only the diagnostics the host keeps get actions; all are reported, so the host's count of the rest is right.
   let action_limit = request
-    .max_diagnostics()
+    .max_diagnostics
     .map_or(DEFAULT_ACTION_LIMIT, |limit| limit as usize);
   let mut diagnostics = Vec::new();
   if syntax {
@@ -270,9 +270,9 @@ pub fn lint_text(request: &LintRequest, input: &LintInput<'_>) -> Result<Analysi
       &parse.tree(),
       input.path,
       &selected,
-      request.suppression_reason(),
+      request.suppression_reason.as_deref(),
       |rule, signal| {
-        let with_actions = request.actions() && diagnostics.len() < action_limit;
+        let with_actions = request.actions && diagnostics.len() < action_limit;
         if let Some(diagnostic) = convert_signal(text, rule, signal, with_actions)
           && wanted(&diagnostic)
         {
@@ -294,7 +294,7 @@ pub fn lint_text(request: &LintRequest, input: &LintInput<'_>) -> Result<Analysi
 /// the result.
 pub fn fix_text(request: &LintRequest, input: &LintInput<'_>) -> Result<(Option<String>, Analysis), String> {
   check_size(input.text)?;
-  let mode = request.fix_mode().unwrap_or(FixMode::Safe);
+  let mode = request.fix_mode.unwrap_or(FixMode::Safe);
   let selected = if wants(request, AnalysisCategory::Lint) {
     selected_rules(input.settings, request)?
   } else {
@@ -318,7 +318,7 @@ pub fn fix_text(request: &LintRequest, input: &LintInput<'_>) -> Result<(Option<
       &parse.tree(),
       input.path,
       &selected,
-      request.suppression_reason(),
+      request.suppression_reason.as_deref(),
       |rule, signal| {
         if rule.is_none() {
           return;

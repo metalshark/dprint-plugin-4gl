@@ -76,7 +76,7 @@ impl SyncPluginHandler<Config> for Handler {
 
 impl LintHandler<Config> for Handler {
     fn lint_info(&mut self, request: &LintInfoRequest) -> LintInfo {
-        LintInfo::new("sample", format!("Sample {}", request.version()))
+        LintInfo::new("sample", format!("Sample {}", request.version))
     }
 
     fn lint(
@@ -173,8 +173,8 @@ fn lint_info_answers_the_requested_version() {
     put(&state, br#"{"version":1}"#);
     let len = state.get_lint_info();
     let info: LintInfo = serde_json::from_str(&read(&state, len)).unwrap();
-    assert_eq!(info.language_id(), "sample");
-    assert_eq!(info.display_name(), "Sample 1");
+    assert_eq!(info.language_id, "sample");
+    assert_eq!(info.display_name, "Sample 1");
 }
 
 #[test]
@@ -184,11 +184,8 @@ fn lint_reports_diagnostics_with_the_path() {
     assert_eq!(state.lint(1), 1);
     let len = state.get_lint_diagnostics();
     let analysis: Analysis = serde_json::from_str(&read(&state, len)).unwrap();
-    assert_eq!(analysis.diagnostics().len(), 1);
-    assert_eq!(
-        analysis.diagnostics()[0].message(),
-        [Span::plain("dir/a.test")]
-    );
+    assert_eq!(analysis.diagnostics.len(), 1);
+    assert_eq!(analysis.diagnostics[0].message, [Span::plain("dir/a.test")]);
 }
 
 #[test]
