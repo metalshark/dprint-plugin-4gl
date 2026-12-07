@@ -86,8 +86,8 @@ fn unknown_fields_are_ignored() {
         "future": 1
     }))
     .unwrap();
-    assert!(analysis.has_errors());
-    assert_eq!(analysis.diagnostics().len(), 1);
+    assert!(analysis.has_errors);
+    assert_eq!(analysis.diagnostics.len(), 1);
 }
 
 #[test]

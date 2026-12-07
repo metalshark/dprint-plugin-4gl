@@ -29,5 +29,5 @@ fn config_issue_wire_format() {
 fn path_defaults_to_the_root() {
     let issue: ConfigIssue =
         serde_json::from_value(json!({ "severity": "warning", "message": "m" })).unwrap();
-    assert!(issue.path().is_empty());
+    assert!(issue.path.is_empty());
 }

@@ -8,11 +8,11 @@ fn minimal_lint_info_uses_defaults() {
         serde_json::from_value(json!({ "languageId": "example", "displayName": "Example" }))
             .unwrap();
     assert_eq!(info, LintInfo::new("example", "Example"));
-    assert_eq!(info.memory_per_input_byte(), 64);
-    assert_eq!(info.format_memory_per_input_byte(), 64);
+    assert_eq!(info.memory_per_input_byte, 64);
+    assert_eq!(info.resolved_format_memory_per_input_byte(), 64);
     let info = info.with_memory_per_input_byte(30);
-    assert_eq!(info.format_memory_per_input_byte(), 30);
-    assert_eq!(info.minor(), 0);
+    assert_eq!(info.resolved_format_memory_per_input_byte(), 30);
+    assert_eq!(info.minor, 0);
 }
 
 #[test]
@@ -25,6 +25,11 @@ fn lint_info_wire_format() {
         ])
         .with_memory_per_input_byte(32)
         .with_format_memory_per_input_byte(48)
+        .with_languages(vec![
+            LanguageInfo::new("example-query", "Example Query")
+                .with_file_extensions(vec!["exq".into()])
+                .with_file_names(vec!["QUERY".into()]),
+        ])
         .with_rules(vec![
             RuleInfo::new(
                 "style",
@@ -43,6 +48,12 @@ fn lint_info_wire_format() {
             "minor": 2,
             "languageId": "example",
             "displayName": "Example",
+            "languages": [{
+                "languageId": "example-query",
+                "displayName": "Example Query",
+                "fileExtensions": ["exq"],
+                "fileNames": ["QUERY"]
+            }],
             "globalKeys": ["trailingNewline", "formatWithErrors"],
             "rules": [{
                 "kind": "lint",
@@ -79,7 +90,7 @@ fn rule_kind_defaults_to_lint() {
         "summary": "Summary."
     }))
     .unwrap();
-    assert_eq!(rule.kind(), RuleKind::Lint);
+    assert_eq!(rule.kind, RuleKind::Lint);
 
     let assist = rule.with_kind(RuleKind::Assist);
     assert_eq!(serde_json::to_value(&assist).unwrap()["kind"], "assist");

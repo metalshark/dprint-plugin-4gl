@@ -94,7 +94,7 @@ impl LintHandler<Configuration> for SdkGuest {
         input: AnalysisInput<'_, Configuration>,
     ) -> Result<Analysis, String> {
         let wants =
-            |category| request.categories().is_empty() || request.categories().contains(&category);
+            |category| request.categories.is_empty() || request.categories.contains(&category);
         let mut diagnostics = Vec::new();
         if wants(AnalysisCategory::Syntax) {
             diagnostics.extend(syntax(input.text));
@@ -108,7 +108,7 @@ impl LintHandler<Configuration> for SdkGuest {
         }
         let has_errors = diagnostics
             .iter()
-            .any(|diagnostic| diagnostic.severity() == Severity::Error);
+            .any(|diagnostic| diagnostic.severity == Severity::Error);
         Ok(Analysis::new()
             .with_diagnostics(diagnostics)
             .with_has_errors(has_errors))

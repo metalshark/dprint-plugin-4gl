@@ -6,9 +6,10 @@ use crate::Severity;
 #[derive(Clone, Copy, Debug, Deserialize, Eq, PartialEq, Serialize)]
 #[cfg_attr(feature = "schema", derive(schemars::JsonSchema))]
 #[serde(rename_all = "camelCase")]
+#[non_exhaustive]
 pub struct LintInfoRequest {
     /// The extension version that the answer must use.
-    version: u32,
+    pub version: u32,
 }
 
 impl LintInfoRequest {
@@ -17,74 +18,80 @@ impl LintInfoRequest {
     pub const fn new(version: u32) -> Self {
         Self { version }
     }
-
-    /// Returns the extension version.
-    pub const fn version(&self) -> u32 {
-        self.version
-    }
 }
 
 /// Static information about the language and rules of a plugin, returned by
 /// `get_lint_info` once after the plugin loads.
 ///
 /// File extensions and file names come from dprint's
-/// `get_config_file_matching`, not from this type.
+/// `get_config_file_matching`, not from this type. A plugin for several
+/// related languages, such as a language and its query or script dialects,
+/// lists the others in `languages`.
 #[derive(Clone, Debug, Deserialize, Eq, PartialEq, Serialize)]
 #[cfg_attr(feature = "schema", derive(schemars::JsonSchema))]
 #[serde(rename_all = "camelCase")]
+#[non_exhaustive]
 pub struct LintInfo {
     /// The number of additive changes since the extension version began.
     /// Shown to users, never checked.
     #[serde(default)]
-    minor: u32,
+    pub minor: u32,
     /// The language identifier, such as `toml`: a lower-case letter followed by
     /// 1 to 31 lower-case letters, digits or `-`.
-    language_id: String,
+    pub language_id: String,
     /// The name of the language shown to users, such as `TOML`.
-    display_name: String,
+    pub display_name: String,
+    /// Further languages of the plugin, each claiming some of the extensions
+    /// and file names of `get_config_file_matching`. The claims no entry
+    /// takes belong to `languageId`. Defaults to none.
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    pub languages: Vec<LanguageInfo>,
     /// Globs of files that the plugin claims but that are processed only when
     /// `files.includes` lists them.
     #[serde(default, skip_serializing_if = "Vec::is_empty")]
-    opt_in_includes: Vec<String>,
-    /// The Biome settings that the host sends as plugin options when the user
-    /// sets them. Defaults to none.
+    pub opt_in_includes: Vec<String>,
+    /// The Biome settings that the host sends as the plugin options of the
+    /// same name, such as `trailingNewline`, when the user sets them and
+    /// leaves the plugin option unset. A setting from an override that
+    /// includes the file is sent with that file and takes precedence over the
+    /// plugin option. Defaults to none.
     #[serde(default, skip_serializing_if = "Vec::is_empty")]
-    global_keys: Vec<GlobalKey>,
+    pub global_keys: Vec<GlobalKey>,
     /// A JSON Schema (draft-07) of the plugin options. The host accepts at most
     /// 256 KiB and local `$ref` only.
     #[serde(default, skip_serializing_if = "Option::is_none")]
-    options_schema: Option<serde_json::Value>,
+    pub options_schema: Option<serde_json::Value>,
     /// The lint rules and assist actions of the plugin. Defaults to none.
     #[serde(default, skip_serializing_if = "Vec::is_empty")]
-    rules: Vec<RuleInfo>,
+    pub rules: Vec<RuleInfo>,
     /// A URL pattern for the documentation of a rule without a `docsLink`.
     /// The host replaces `{group}` with the group and `{rule}` with the rule
     /// name, such as `https://example.com/rules/{group}/{rule}`. A pattern
     /// with neither placeholder loads with a warning.
     #[serde(default, skip_serializing_if = "Option::is_none")]
-    docs_base: Option<String>,
+    pub docs_base: Option<String>,
     /// The guest memory needed per byte of input by `lint`, `fix_all` and
     /// `debug_tree`, and by formatting when `formatMemoryPerInputByte` is
     /// missing. Defaults to 64.
     #[serde(default = "default_memory_per_input_byte")]
-    memory_per_input_byte: u32,
+    pub memory_per_input_byte: u32,
     /// The guest memory needed per byte of input by `format`,
     /// `format_range` and `debug_formatter_ir`, when it differs from
     /// `memoryPerInputByte`.
     #[serde(default, skip_serializing_if = "Option::is_none")]
-    format_memory_per_input_byte: Option<u32>,
+    pub format_memory_per_input_byte: Option<u32>,
     /// The size in bytes of the stack that the guest keeps in its linear
     /// memory. The host uses it to tell a stack overflow from other traps.
     #[serde(default, skip_serializing_if = "Option::is_none")]
-    shadow_stack_bytes: Option<u32>,
+    pub shadow_stack_bytes: Option<u32>,
     /// The URL where users report problems with the plugin.
     #[serde(default, skip_serializing_if = "Option::is_none")]
-    report_url: Option<String>,
+    pub report_url: Option<String>,
     /// Host features that the plugin needs. Extension version 1 defines no
     /// values. A host that lacks a listed feature still formats with the
     /// plugin, and reports an error instead of linting.
     #[serde(default, skip_serializing_if = "Vec::is_empty")]
-    requires: Vec<String>,
+    pub requires: Vec<String>,
 }
 
 const fn default_memory_per_input_byte() -> u32 {
@@ -99,6 +106,7 @@ impl LintInfo {
             minor: 0,
             language_id: language_id.into(),
             display_name: display_name.into(),
+            languages: Vec::new(),
             opt_in_includes: Vec::new(),
             global_keys: Vec::new(),
             options_schema: None,
@@ -116,6 +124,13 @@ impl LintInfo {
     #[must_use]
     pub const fn with_minor(mut self, minor: u32) -> Self {
         self.minor = minor;
+        self
+    }
+
+    /// Sets the further languages of the plugin.
+    #[must_use]
+    pub fn with_languages(mut self, languages: Vec<LanguageInfo>) -> Self {
+        self.languages = languages;
         self
     }
 
@@ -190,75 +205,64 @@ impl LintInfo {
         self
     }
 
-    /// Returns the number of additive changes since the extension version
-    /// began.
-    pub const fn minor(&self) -> u32 {
-        self.minor
-    }
-
-    /// Returns the language identifier, such as `toml`.
-    pub fn language_id(&self) -> &str {
-        &self.language_id
-    }
-
-    /// Returns the name of the language shown to users.
-    pub fn display_name(&self) -> &str {
-        &self.display_name
-    }
-
-    /// Returns the globs of files processed only when `files.includes` lists
-    /// them.
-    pub fn opt_in_includes(&self) -> &[String] {
-        &self.opt_in_includes
-    }
-
-    /// Returns the Biome settings that the host sends as plugin options.
-    pub fn global_keys(&self) -> &[GlobalKey] {
-        &self.global_keys
-    }
-
-    /// Returns the JSON Schema of the plugin options.
-    pub fn options_schema(&self) -> Option<&serde_json::Value> {
-        self.options_schema.as_ref()
-    }
-
-    /// Returns the rules of the plugin.
-    pub fn rules(&self) -> &[RuleInfo] {
-        &self.rules
-    }
-
-    /// Returns the URL pattern for the documentation of a rule without a link.
-    pub fn docs_base(&self) -> Option<&str> {
-        self.docs_base.as_deref()
-    }
-
-    /// Returns the guest memory needed per byte of input by analysis.
-    pub const fn memory_per_input_byte(&self) -> u32 {
-        self.memory_per_input_byte
-    }
-
-    /// Returns the guest memory needed per byte of input by formatting.
-    pub const fn format_memory_per_input_byte(&self) -> u32 {
+    /// Returns the guest memory needed per byte of input by formatting:
+    /// `format_memory_per_input_byte`, or `memory_per_input_byte` when that is
+    /// unset.
+    pub const fn resolved_format_memory_per_input_byte(&self) -> u32 {
         match self.format_memory_per_input_byte {
             Some(bytes) => bytes,
             None => self.memory_per_input_byte,
         }
     }
+}
 
-    /// Returns the size of the stack that the guest keeps in its linear
-    /// memory.
-    pub const fn shadow_stack_bytes(&self) -> Option<u32> {
-        self.shadow_stack_bytes
+/// One further language of a plugin, listed in `LintInfo::languages`.
+///
+/// Its extensions and file names are matched against those of
+/// `get_config_file_matching`: a claim that the file matching lacks, for
+/// example because the plugin options turned it off, is ignored.
+#[derive(Clone, Debug, Deserialize, Eq, PartialEq, Serialize)]
+#[cfg_attr(feature = "schema", derive(schemars::JsonSchema))]
+#[serde(rename_all = "camelCase")]
+#[non_exhaustive]
+pub struct LanguageInfo {
+    /// The language identifier, with the same rules as
+    /// `LintInfo::languageId`, from which it must differ.
+    pub language_id: String,
+    /// The name of the language shown to users, such as `SOQL`.
+    pub display_name: String,
+    /// The extensions of the language, without a leading dot.
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    pub file_extensions: Vec<String>,
+    /// The exact file names of the language.
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    pub file_names: Vec<String>,
+}
+
+impl LanguageInfo {
+    /// Creates a language that claims no files.
+    #[must_use]
+    pub fn new(language_id: impl Into<String>, display_name: impl Into<String>) -> Self {
+        Self {
+            language_id: language_id.into(),
+            display_name: display_name.into(),
+            file_extensions: Vec::new(),
+            file_names: Vec::new(),
+        }
     }
 
-    /// Returns the URL where users report problems with the plugin.
-    pub fn report_url(&self) -> Option<&str> {
-        self.report_url.as_deref()
+    /// Sets the extensions of the language.
+    #[must_use]
+    pub fn with_file_extensions(mut self, file_extensions: Vec<String>) -> Self {
+        self.file_extensions = file_extensions;
+        self
     }
 
-    /// Returns the host features that the plugin needs.
-    pub fn requires(&self) -> &[String] {
-        &self.requires
+    /// Sets the exact file names of the language.
+    #[must_use]
+    pub fn with_file_names(mut self, file_names: Vec<String>) -> Self {
+        self.file_names = file_names;
+        self
     }
 }
 
@@ -278,29 +282,30 @@ pub enum GlobalKey {
 #[derive(Clone, Debug, Deserialize, Eq, PartialEq, Serialize)]
 #[cfg_attr(feature = "schema", derive(schemars::JsonSchema))]
 #[serde(rename_all = "camelCase")]
+#[non_exhaustive]
 pub struct RuleInfo {
     /// Whether this is a lint rule or an assist action. Defaults to `lint`.
     #[serde(default)]
-    kind: RuleKind,
+    pub kind: RuleKind,
     /// The group of the rule, such as `correctness`.
-    group: String,
+    pub group: String,
     /// The name of the rule in camelCase, such as `noUnusedVariables`.
-    name: String,
+    pub name: String,
     /// The default severity of the rule's diagnostics.
-    severity: Severity,
+    pub severity: Severity,
     /// Whether the rule is enabled by default. Defaults to `false`.
     #[serde(default)]
-    recommended: bool,
+    pub recommended: bool,
     /// The kind of fix that the rule offers. Defaults to `none`.
     #[serde(default)]
-    fix: FixKind,
+    pub fix: FixKind,
     /// The plugin version that added the rule.
-    version: String,
+    pub version: String,
     /// A one-line summary of what the rule reports.
-    summary: String,
+    pub summary: String,
     /// The URL of the documentation of the rule.
     #[serde(default, skip_serializing_if = "Option::is_none")]
-    docs_link: Option<String>,
+    pub docs_link: Option<String>,
 }
 
 impl RuleInfo {
@@ -353,51 +358,6 @@ impl RuleInfo {
     pub fn with_docs_link(mut self, docs_link: impl Into<String>) -> Self {
         self.docs_link = Some(docs_link.into());
         self
-    }
-
-    /// Returns whether this is a lint rule or an assist action.
-    pub const fn kind(&self) -> RuleKind {
-        self.kind
-    }
-
-    /// Returns the group of the rule, such as `correctness`.
-    pub fn group(&self) -> &str {
-        &self.group
-    }
-
-    /// Returns the name of the rule, such as `noUnusedVariables`.
-    pub fn name(&self) -> &str {
-        &self.name
-    }
-
-    /// Returns the default severity of the rule.
-    pub const fn severity(&self) -> Severity {
-        self.severity
-    }
-
-    /// Returns whether the rule is enabled by default.
-    pub const fn recommended(&self) -> bool {
-        self.recommended
-    }
-
-    /// Returns the kind of fix that the rule offers.
-    pub const fn fix(&self) -> FixKind {
-        self.fix
-    }
-
-    /// Returns the plugin version that added the rule.
-    pub fn version(&self) -> &str {
-        &self.version
-    }
-
-    /// Returns the one-line summary of the rule.
-    pub fn summary(&self) -> &str {
-        &self.summary
-    }
-
-    /// Returns the URL of the documentation of the rule.
-    pub fn docs_link(&self) -> Option<&str> {
-        self.docs_link.as_deref()
     }
 }
 

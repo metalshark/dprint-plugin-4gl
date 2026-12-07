@@ -58,11 +58,12 @@ impl<'de> Deserialize<'de> for ByteRange {
 #[derive(Clone, Debug, Deserialize, Eq, PartialEq, Serialize)]
 #[cfg_attr(feature = "schema", derive(schemars::JsonSchema))]
 #[serde(rename_all = "camelCase")]
+#[non_exhaustive]
 pub struct TextEdit {
     /// The bytes to replace. An empty range inserts `replacement`.
-    range: ByteRange,
+    pub range: ByteRange,
     /// The new text. An empty string deletes the range.
-    replacement: String,
+    pub replacement: String,
 }
 
 impl TextEdit {
@@ -73,16 +74,6 @@ impl TextEdit {
             range,
             replacement: replacement.into(),
         }
-    }
-
-    /// Returns the range that the edit replaces.
-    pub const fn range(&self) -> ByteRange {
-        self.range
-    }
-
-    /// Returns the text that replaces the range.
-    pub fn replacement(&self) -> &str {
-        &self.replacement
     }
 }
 

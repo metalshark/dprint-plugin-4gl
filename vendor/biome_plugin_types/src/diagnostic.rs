@@ -6,13 +6,14 @@ use crate::{ByteRange, Span, TextEdit};
 #[derive(Clone, Debug, Default, Deserialize, Eq, PartialEq, Serialize)]
 #[cfg_attr(feature = "schema", derive(schemars::JsonSchema))]
 #[serde(rename_all = "camelCase")]
+#[non_exhaustive]
 pub struct Analysis {
     /// The diagnostics found in the file. Defaults to none.
     #[serde(default)]
-    diagnostics: Vec<Diagnostic>,
+    pub diagnostics: Vec<Diagnostic>,
     /// Whether the text has parse errors. Defaults to `false`.
     #[serde(default)]
-    has_errors: bool,
+    pub has_errors: bool,
 }
 
 impl Analysis {
@@ -35,51 +36,49 @@ impl Analysis {
         self.has_errors = has_errors;
         self
     }
-
-    /// Returns the diagnostics of the analysis.
-    pub fn diagnostics(&self) -> &[Diagnostic] {
-        &self.diagnostics
-    }
-
-    /// Returns whether the text has parse errors.
-    pub const fn has_errors(&self) -> bool {
-        self.has_errors
-    }
 }
 
 /// One problem that a plugin reports in a file.
 #[derive(Clone, Debug, Deserialize, Eq, PartialEq, Serialize)]
 #[cfg_attr(feature = "schema", derive(schemars::JsonSchema))]
 #[serde(rename_all = "camelCase")]
+#[non_exhaustive]
 pub struct Diagnostic {
     /// `lint/<group>/<rule>` or `assist/<group>/<action>` for an entry of
-    /// `LintInfo.rules`, or `parse` for a syntax error.
+    /// `LintInfo.rules`, `parse` for a syntax error, or one of Biome's
+    /// suppression categories for a problem with a suppression comment:
+    /// `suppressions/parse`, `suppressions/unknownGroup`,
+    /// `suppressions/unknownRule`, `suppressions/unknownAction`,
+    /// `suppressions/unused` or `suppressions/incorrect`. Without a
+    /// category, a diagnostic is a syntax diagnostic in the answer to a
+    /// syntax request and a lint result otherwise; a lint result equal to a
+    /// syntax error of the same file is reported once.
     #[serde(default, skip_serializing_if = "Option::is_none")]
-    category: Option<String>,
+    pub category: Option<String>,
     /// How serious the problem is.
-    severity: Severity,
+    pub severity: Severity,
     /// The message, on a single line.
-    message: Vec<Span>,
+    pub message: Vec<Span>,
     /// The text that the diagnostic is about. Missing for a diagnostic about
     /// the whole file.
     #[serde(default, skip_serializing_if = "Option::is_none")]
-    range: Option<ByteRange>,
+    pub range: Option<ByteRange>,
     /// Defaults to none.
     #[serde(default, skip_serializing_if = "Vec::is_empty")]
-    tags: Vec<Tag>,
+    pub tags: Vec<Tag>,
     /// Information printed below the message, in order. Defaults to none.
     #[serde(default, skip_serializing_if = "Vec::is_empty")]
-    advices: Vec<Advice>,
+    pub advices: Vec<Advice>,
     /// Code actions that fix or suppress the problem. Present only when the
     /// request asked for actions.
     #[serde(default, skip_serializing_if = "Vec::is_empty")]
-    actions: Vec<Action>,
+    pub actions: Vec<Action>,
     /// The URL of the documentation of the diagnostic.
     #[serde(default, skip_serializing_if = "Option::is_none")]
-    link: Option<String>,
+    pub link: Option<String>,
     /// Plugin-defined data that the host does not interpret.
     #[serde(default, skip_serializing_if = "Option::is_none")]
-    extra: Option<serde_json::Value>,
+    pub extra: Option<serde_json::Value>,
 }
 
 impl Diagnostic {
@@ -99,8 +98,8 @@ impl Diagnostic {
         }
     }
 
-    /// Sets the category: `lint/<group>/<rule>`, `assist/<group>/<action>` or
-    /// `parse`.
+    /// Sets the category: `lint/<group>/<rule>`, `assist/<group>/<action>`,
+    /// `parse` or a suppression category such as `suppressions/unused`.
     #[must_use]
     pub fn with_category(mut self, category: impl Into<String>) -> Self {
         self.category = Some(category.into());
@@ -147,52 +146,6 @@ impl Diagnostic {
     pub fn with_extra(mut self, extra: serde_json::Value) -> Self {
         self.extra = Some(extra);
         self
-    }
-
-    /// Returns the category: `lint/<group>/<rule>`, `assist/<group>/<action>`
-    /// or `parse`.
-    pub fn category(&self) -> Option<&str> {
-        self.category.as_deref()
-    }
-
-    /// Returns the severity.
-    pub const fn severity(&self) -> Severity {
-        self.severity
-    }
-
-    /// Returns the message.
-    pub fn message(&self) -> &[Span] {
-        &self.message
-    }
-
-    /// Returns the range of the text that the diagnostic is about.
-    pub const fn range(&self) -> Option<ByteRange> {
-        self.range
-    }
-
-    /// Returns the tags.
-    pub fn tags(&self) -> &[Tag] {
-        &self.tags
-    }
-
-    /// Returns the advices printed below the message.
-    pub fn advices(&self) -> &[Advice] {
-        &self.advices
-    }
-
-    /// Returns the code actions.
-    pub fn actions(&self) -> &[Action] {
-        &self.actions
-    }
-
-    /// Returns the URL of the documentation of the diagnostic.
-    pub fn link(&self) -> Option<&str> {
-        self.link.as_deref()
-    }
-
-    /// Returns the plugin-defined data.
-    pub fn extra(&self) -> Option<&serde_json::Value> {
-        self.extra.as_ref()
     }
 }
 
@@ -293,12 +246,13 @@ impl From<LeafAdvice> for Advice {
 #[derive(Clone, Debug, Deserialize, Eq, PartialEq, Serialize)]
 #[cfg_attr(feature = "schema", derive(schemars::JsonSchema))]
 #[serde(rename_all = "camelCase")]
+#[non_exhaustive]
 pub struct LogAdvice {
     /// The prefix of the message. Defaults to `none`.
     #[serde(default)]
-    category: LogCategory,
+    pub category: LogCategory,
     /// The message, on a single line.
-    message: Vec<Span>,
+    pub message: Vec<Span>,
 }
 
 impl LogAdvice {
@@ -306,16 +260,6 @@ impl LogAdvice {
     #[must_use]
     pub const fn new(category: LogCategory, message: Vec<Span>) -> Self {
         Self { category, message }
-    }
-
-    /// Returns the category of the message.
-    pub const fn category(&self) -> LogCategory {
-        self.category
-    }
-
-    /// Returns the message.
-    pub fn message(&self) -> &[Span] {
-        &self.message
     }
 }
 
@@ -339,9 +283,10 @@ pub enum LogCategory {
 #[derive(Clone, Debug, Deserialize, Eq, PartialEq, Serialize)]
 #[cfg_attr(feature = "schema", derive(schemars::JsonSchema))]
 #[serde(rename_all = "camelCase")]
+#[non_exhaustive]
 pub struct ListAdvice {
     /// The messages, one per item.
-    items: Vec<Vec<Span>>,
+    pub items: Vec<Vec<Span>>,
 }
 
 impl ListAdvice {
@@ -350,20 +295,16 @@ impl ListAdvice {
     pub const fn new(items: Vec<Vec<Span>>) -> Self {
         Self { items }
     }
-
-    /// Returns the messages of the list.
-    pub fn items(&self) -> &[Vec<Span>] {
-        &self.items
-    }
 }
 
 /// A frame of the source text of the file around `range`.
 #[derive(Clone, Debug, Deserialize, Eq, PartialEq, Serialize)]
 #[cfg_attr(feature = "schema", derive(schemars::JsonSchema))]
 #[serde(rename_all = "camelCase")]
+#[non_exhaustive]
 pub struct FrameAdvice {
     /// The range to highlight in the frame.
-    range: ByteRange,
+    pub range: ByteRange,
 }
 
 impl FrameAdvice {
@@ -372,11 +313,6 @@ impl FrameAdvice {
     pub const fn new(range: ByteRange) -> Self {
         Self { range }
     }
-
-    /// Returns the range that the frame shows.
-    pub const fn range(&self) -> ByteRange {
-        self.range
-    }
 }
 
 /// A command line that the host shows as a suggestion. The host never runs
@@ -384,9 +320,10 @@ impl FrameAdvice {
 #[derive(Clone, Debug, Deserialize, Eq, PartialEq, Serialize)]
 #[cfg_attr(feature = "schema", derive(schemars::JsonSchema))]
 #[serde(rename_all = "camelCase")]
+#[non_exhaustive]
 pub struct CommandAdvice {
     /// The command line.
-    command: String,
+    pub command: String,
 }
 
 impl CommandAdvice {
@@ -397,20 +334,16 @@ impl CommandAdvice {
             command: command.into(),
         }
     }
-
-    /// Returns the command line.
-    pub fn command(&self) -> &str {
-        &self.command
-    }
 }
 
 /// The diff that a set of edits makes to the file.
 #[derive(Clone, Debug, Deserialize, Eq, PartialEq, Serialize)]
 #[cfg_attr(feature = "schema", derive(schemars::JsonSchema))]
 #[serde(rename_all = "camelCase")]
+#[non_exhaustive]
 pub struct DiffAdvice {
     /// The edits, sorted by range and not overlapping.
-    edits: Vec<TextEdit>,
+    pub edits: Vec<TextEdit>,
 }
 
 impl DiffAdvice {
@@ -420,22 +353,18 @@ impl DiffAdvice {
     pub const fn new(edits: Vec<TextEdit>) -> Self {
         Self { edits }
     }
-
-    /// Returns the edits.
-    pub fn edits(&self) -> &[TextEdit] {
-        &self.edits
-    }
 }
 
 /// A titled group of advices. A group cannot contain another group.
 #[derive(Clone, Debug, Deserialize, Eq, PartialEq, Serialize)]
 #[cfg_attr(feature = "schema", derive(schemars::JsonSchema))]
 #[serde(rename_all = "camelCase")]
+#[non_exhaustive]
 pub struct GroupAdvice {
     /// The title of the group, on a single line.
-    title: Vec<Span>,
+    pub title: Vec<Span>,
     /// The advices in the group, in order.
-    advices: Vec<LeafAdvice>,
+    pub advices: Vec<LeafAdvice>,
 }
 
 impl GroupAdvice {
@@ -444,34 +373,25 @@ impl GroupAdvice {
     pub const fn new(title: Vec<Span>, advices: Vec<LeafAdvice>) -> Self {
         Self { title, advices }
     }
-
-    /// Returns the title of the group.
-    pub fn title(&self) -> &[Span] {
-        &self.title
-    }
-
-    /// Returns the advices in the group.
-    pub fn advices(&self) -> &[LeafAdvice] {
-        &self.advices
-    }
 }
 
 /// A code action: a set of edits that fixes or suppresses a diagnostic.
 #[derive(Clone, Debug, Deserialize, Eq, PartialEq, Serialize)]
 #[cfg_attr(feature = "schema", derive(schemars::JsonSchema))]
 #[serde(rename_all = "camelCase")]
+#[non_exhaustive]
 pub struct Action {
     /// The kind of the action.
-    category: ActionCategory,
+    pub category: ActionCategory,
     /// The rule as `<group>/<rule>`, for actions that belong to a rule.
     #[serde(default, skip_serializing_if = "Option::is_none")]
-    rule: Option<String>,
+    pub rule: Option<String>,
     /// Whether the action can be applied without review.
-    applicability: Applicability,
+    pub applicability: Applicability,
     /// The message that describes the action, on a single line.
-    message: Vec<Span>,
+    pub message: Vec<Span>,
     /// The edits, sorted by range and not overlapping.
-    edits: Vec<TextEdit>,
+    pub edits: Vec<TextEdit>,
 }
 
 impl Action {
@@ -498,31 +418,6 @@ impl Action {
         self.rule = Some(rule.into());
         self
     }
-
-    /// Returns the category of the action.
-    pub const fn category(&self) -> &ActionCategory {
-        &self.category
-    }
-
-    /// Returns the rule that the action belongs to, as `<group>/<rule>`.
-    pub fn rule(&self) -> Option<&str> {
-        self.rule.as_deref()
-    }
-
-    /// Returns whether the action can be applied without review.
-    pub const fn applicability(&self) -> Applicability {
-        self.applicability
-    }
-
-    /// Returns the message that describes the action.
-    pub fn message(&self) -> &[Span] {
-        &self.message
-    }
-
-    /// Returns the edits of the action.
-    pub fn edits(&self) -> &[TextEdit] {
-        &self.edits
-    }
 }
 
 /// The kind of a code action, as an editor code action kind such as
@@ -533,9 +428,10 @@ impl Action {
 #[derive(Clone, Debug, Deserialize, Eq, Hash, PartialEq, Serialize)]
 #[cfg_attr(feature = "schema", derive(schemars::JsonSchema))]
 #[serde(rename_all = "camelCase")]
+#[non_exhaustive]
 pub struct ActionCategory {
     /// The editor code action kind, such as `quickFix`.
-    kind: String,
+    pub kind: String,
 }
 
 impl ActionCategory {
@@ -543,11 +439,6 @@ impl ActionCategory {
     #[must_use]
     pub fn new(kind: impl Into<String>) -> Self {
         Self { kind: kind.into() }
-    }
-
-    /// Returns the kind.
-    pub fn kind(&self) -> &str {
-        &self.kind
     }
 }
 

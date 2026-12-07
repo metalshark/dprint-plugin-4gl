@@ -609,13 +609,7 @@ mod tests {
     parse_linter(&object(json))
       .1
       .into_iter()
-      .map(|issue| {
-        (
-          issue.path().join("."),
-          issue.message().to_string(),
-          issue.known_keys().to_vec(),
-        )
-      })
+      .map(|issue| (issue.path.join("."), issue.message, issue.known_keys))
       .collect()
   }
 
@@ -652,7 +646,7 @@ mod tests {
     ))
     .1
     .iter()
-    .map(|issue| issue.hint().map(str::to_string))
+    .map(|issue| issue.hint.clone())
     .collect();
     assert_eq!(
       hints,

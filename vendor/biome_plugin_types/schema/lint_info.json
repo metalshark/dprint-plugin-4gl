@@ -1,7 +1,7 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "title": "LintInfo",
-  "description": "Static information about the language and rules of a plugin, returned by\n`get_lint_info` once after the plugin loads.\n\nFile extensions and file names come from dprint's\n`get_config_file_matching`, not from this type.",
+  "description": "Static information about the language and rules of a plugin, returned by\n`get_lint_info` once after the plugin loads.\n\nFile extensions and file names come from dprint's\n`get_config_file_matching`, not from this type. A plugin for several\nrelated languages, such as a language and its query or script dialects,\nlists the others in `languages`.",
   "type": "object",
   "properties": {
     "displayName": {
@@ -25,7 +25,7 @@
       "minimum": 0
     },
     "globalKeys": {
-      "description": "The Biome settings that the host sends as plugin options when the user\nsets them. Defaults to none.",
+      "description": "The Biome settings that the host sends as the plugin options of the\nsame name, such as `trailingNewline`, when the user sets them and\nleaves the plugin option unset. A setting from an override that\nincludes the file is sent with that file and takes precedence over the\nplugin option. Defaults to none.",
       "type": "array",
       "items": {
         "$ref": "#/$defs/GlobalKey"
@@ -34,6 +34,13 @@
     "languageId": {
       "description": "The language identifier, such as `toml`: a lower-case letter followed by\n1 to 31 lower-case letters, digits or `-`.",
       "type": "string"
+    },
+    "languages": {
+      "description": "Further languages of the plugin, each claiming some of the extensions\nand file names of `get_config_file_matching`. The claims no entry\ntakes belong to `languageId`. Defaults to none.",
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/LanguageInfo"
+      }
     },
     "memoryPerInputByte": {
       "description": "The guest memory needed per byte of input by `lint`, `fix_all` and\n`debug_tree`, and by formatting when `formatMemoryPerInputByte` is\nmissing. Defaults to 64.",
@@ -128,6 +135,38 @@
           "type": "string",
           "const": "formatWithErrors"
         }
+      ]
+    },
+    "LanguageInfo": {
+      "description": "One further language of a plugin, listed in `LintInfo::languages`.\n\nIts extensions and file names are matched against those of\n`get_config_file_matching`: a claim that the file matching lacks, for\nexample because the plugin options turned it off, is ignored.",
+      "type": "object",
+      "properties": {
+        "displayName": {
+          "description": "The name of the language shown to users, such as `SOQL`.",
+          "type": "string"
+        },
+        "fileExtensions": {
+          "description": "The extensions of the language, without a leading dot.",
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "fileNames": {
+          "description": "The exact file names of the language.",
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "languageId": {
+          "description": "The language identifier, with the same rules as\n`LintInfo::languageId`, from which it must differ.",
+          "type": "string"
+        }
+      },
+      "required": [
+        "languageId",
+        "displayName"
       ]
     },
     "RuleInfo": {

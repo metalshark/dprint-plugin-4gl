@@ -7,39 +7,40 @@ use crate::ByteRange;
 #[derive(Clone, Debug, Default, Deserialize, Eq, PartialEq, Serialize)]
 #[cfg_attr(feature = "schema", derive(schemars::JsonSchema))]
 #[serde(rename_all = "camelCase")]
+#[non_exhaustive]
 pub struct LintRequest {
     /// The extension version of the request. A guest treats a missing
     /// version as the lowest version it exports.
     #[serde(default, skip_serializing_if = "Option::is_none")]
-    version: Option<u32>,
+    pub version: Option<u32>,
     /// The kinds of analysis to run. Empty means every kind.
     #[serde(default, skip_serializing_if = "Vec::is_empty")]
-    categories: Vec<AnalysisCategory>,
+    pub categories: Vec<AnalysisCategory>,
     /// Rules or groups to run, as `<group>` or `<group>/<rule>`. Empty means
     /// every enabled rule.
     #[serde(default, skip_serializing_if = "Vec::is_empty")]
-    only: Vec<String>,
+    pub only: Vec<String>,
     /// Rules or groups to skip, as `<group>` or `<group>/<rule>`.
     #[serde(default, skip_serializing_if = "Vec::is_empty")]
-    skip: Vec<String>,
+    pub skip: Vec<String>,
     /// Whether diagnostics include their code actions.
     #[serde(default)]
-    actions: bool,
+    pub actions: bool,
     /// The ranges to analyze. Empty means the whole file.
     #[serde(default, skip_serializing_if = "Vec::is_empty")]
-    ranges: Vec<ByteRange>,
+    pub ranges: Vec<ByteRange>,
     /// The reason written into suppression comments that actions add.
     #[serde(default, skip_serializing_if = "Option::is_none")]
-    suppression_reason: Option<String>,
+    pub suppression_reason: Option<String>,
     /// The fixes that `fix_all` applies. Missing means `safe`.
     #[serde(default, skip_serializing_if = "Option::is_none")]
-    fix_mode: Option<FixMode>,
+    pub fix_mode: Option<FixMode>,
     /// The most diagnostics the host keeps for the file; it drops the rest.
     /// A guest may stop reporting diagnostics, and computing their actions,
     /// past this count. It caps only what is reported: `fix_all` still
     /// applies every fix its fix mode selects. Missing means no limit.
     #[serde(default, skip_serializing_if = "Option::is_none")]
-    max_diagnostics: Option<u32>,
+    pub max_diagnostics: Option<u32>,
 }
 
 impl LintRequest {
@@ -123,52 +124,6 @@ impl LintRequest {
     pub const fn with_max_diagnostics(mut self, max_diagnostics: u32) -> Self {
         self.max_diagnostics = Some(max_diagnostics);
         self
-    }
-
-    /// Returns the extension version of the request.
-    pub const fn version(&self) -> Option<u32> {
-        self.version
-    }
-
-    /// Returns the categories of analysis to run.
-    pub fn categories(&self) -> &[AnalysisCategory] {
-        &self.categories
-    }
-
-    /// Returns the rules or groups to run.
-    pub fn only(&self) -> &[String] {
-        &self.only
-    }
-
-    /// Returns the rules or groups to skip.
-    pub fn skip(&self) -> &[String] {
-        &self.skip
-    }
-
-    /// Returns whether diagnostics include their code actions.
-    pub const fn actions(&self) -> bool {
-        self.actions
-    }
-
-    /// Returns the ranges to analyze. Empty means the whole file.
-    pub fn ranges(&self) -> &[ByteRange] {
-        &self.ranges
-    }
-
-    /// Returns the reason written into suppression comments.
-    pub fn suppression_reason(&self) -> Option<&str> {
-        self.suppression_reason.as_deref()
-    }
-
-    /// Returns the fixes that `fix_all` applies.
-    pub const fn fix_mode(&self) -> Option<FixMode> {
-        self.fix_mode
-    }
-
-    /// Returns the most diagnostics the host keeps for the file, or `None`
-    /// for no limit.
-    pub const fn max_diagnostics(&self) -> Option<u32> {
-        self.max_diagnostics
     }
 }
 

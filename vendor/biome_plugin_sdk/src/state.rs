@@ -392,13 +392,13 @@ where
 
     pub fn lint(&self, config_id: u32) -> u32 {
         self.analyze(config_id, |plugin, request, input| {
-            let syntax_only = request.categories() == [AnalysisCategory::Syntax];
+            let syntax_only = request.categories == [AnalysisCategory::Syntax];
             let analysis = if syntax_only {
                 plugin.syntax_diagnostics(input)?
             } else {
                 plugin.lint(request, input)?
             };
-            if analysis.diagnostics().is_empty() && !analysis.has_errors() {
+            if analysis.diagnostics.is_empty() && !analysis.has_errors {
                 return Ok(0);
             }
             Ok(self.store(&self.lint_diagnostics, serde_json::to_vec(&analysis)))
