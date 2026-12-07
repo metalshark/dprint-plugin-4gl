@@ -359,6 +359,23 @@ mod lint_tests {
     assert!(diagnostic.actions().is_empty(), "actions only when asked for");
   }
 
+  /// The analyzer's diagnostics about suppression comments keep their own categories, never none.
+  #[test]
+  fn suppression_comment_diagnostics_keep_their_categories() {
+    let unused = format!("# biome-ignore lint/suspicious/noEqualsNull: not on this line\n{EQUALS_NULL}");
+    let analysis = lint(&unused, &request());
+    let mut found = categories(&analysis);
+    found.sort_unstable();
+    assert_eq!(found, ["lint/suspicious/noEqualsNull", "suppressions/unused"]);
+    let malformed = format!("# biome-ignore\n{EQUALS_NULL}");
+    let analysis = lint(&malformed, &request());
+    let found = categories(&analysis);
+    assert!(
+      found.contains(&"suppressions/parse") && !found.contains(&"-"),
+      "{found:?}"
+    );
+  }
+
   /// The analyzer skips a script the platform generates, which it tells by the file name; the path is passed to it.
   #[test]
   fn a_generated_script_has_no_rule_diagnostics_but_keeps_its_parse_errors() {
