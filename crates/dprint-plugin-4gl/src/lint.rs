@@ -21,8 +21,8 @@ use biome_l4g_parser::parse_l4g;
 use biome_l4g_syntax::{L4gLanguage, L4gRoot};
 use biome_plugin_types::{
   Action, ActionCategory, Advice, Analysis, AnalysisCategory, Applicability, ByteRange, CommandAdvice, Diagnostic,
-  FixMode, FrameAdvice, GroupAdvice, LeafAdvice, LintInfo, LintRequest, ListAdvice, LogAdvice, LogCategory, RuleInfo,
-  Severity, Span, Tag, TextEdit,
+  FixMode, FrameAdvice, GlobalKey, GroupAdvice, LeafAdvice, LintInfo, LintRequest, ListAdvice, LogAdvice, LogCategory,
+  RuleInfo, Severity, Span, Tag, TextEdit,
 };
 use biome_rowan::{BatchMutation, NodeOrToken, SyntaxElement, SyntaxNode, TextRange, TextSize};
 use std::io;
@@ -75,6 +75,9 @@ pub fn lint_info() -> LintInfo {
     .with_format_memory_per_input_byte(FORMAT_MEMORY_PER_INPUT_BYTE)
     .with_shadow_stack_bytes(SHADOW_STACK_BYTES)
     .with_report_url(concat!(env!("CARGO_PKG_REPOSITORY"), "/issues"))
+    // Biome's `formatter.formatWithErrors` reaches the plugin's option of the same name when that is unset.
+    // `trailingNewline` is left out: a boolean does not map onto the three values of `eofNewLine`.
+    .with_global_keys(vec![GlobalKey::FormatWithErrors])
 }
 
 /// A file to analyze and what the host allows.
