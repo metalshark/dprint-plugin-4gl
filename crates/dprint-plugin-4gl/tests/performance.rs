@@ -75,6 +75,24 @@ fn lint_scaling() {
       writeln!(scopes, "Subprog S{i}\nLocal Integer COUNT{i:04}\nCOUOTHER = 1\nEnd").unwrap();
     }
     let spelling = LintRequest::new(1).with_only(vec!["suspicious/noMisspelledAssignment".into()]);
+    let mut dense = String::from("Subprog SAMPLE\n");
+    for i in 0..n {
+      writeln!(dense, "Local Integer COUAAA{i:04}").unwrap();
+    }
+    dense.push_str("Local Integer COUZZZLAST\n");
+    for i in 0..n {
+      writeln!(dense, "COUZZZ{i:04} = 1").unwrap();
+    }
+    dense.push_str("COUZZZLASH = 1\nEnd\n");
+    measure("late suggestion in one scope", n, || {
+      assert_eq!(
+        lint_text(&spelling, &LintInput { text: &dense, ..input })
+          .unwrap()
+          .diagnostics
+          .len(),
+        1
+      );
+    });
     measure("same prefix across units", n, || {
       assert!(
         lint_text(&spelling, &LintInput { text: &scopes, ..input })

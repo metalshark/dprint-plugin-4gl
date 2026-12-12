@@ -208,6 +208,8 @@ Disallow a comparison with `NULL` using `=`. Recommended.
 
 Disallow an assignment to an undeclared variable whose name is one or two letters off a declared one that nothing assigns. Recommended.
 
+The search covers all eligible declarations with the same first three letters, even when more than 64 names qualify. It prefers shorter matching names, then the earliest declaration.
+
 #### `noSwallowedError`
 
 Disallow an error handler that swallows the error. Recommended.

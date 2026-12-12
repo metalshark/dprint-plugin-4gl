@@ -526,6 +526,26 @@ mod lint_tests {
   }
 
   #[test]
+  fn spelling_suggestions_reach_late_candidates_in_declaration_order() {
+    let req = request().with_only(vec!["suspicious/noMisspelledAssignment".into()]);
+    for count in [63, 64, 65, 1024] {
+      let mut text = String::new();
+      for i in 0..count / 2 {
+        text.push_str(&format!("Global Integer COU{i:04}\n"));
+      }
+      text.push_str("Subprog SAMPLE\n");
+      for i in count / 2..count {
+        text.push_str(&format!("Local Integer COU{i:04}\n"));
+      }
+      // Both match. COUNTRY comes first in declaration order, COUNTRA in lexical order.
+      text.push_str("Local Integer COUNTRY\nLocal Integer COUNTRA\nCOUNTRX = 1\nEnd\n");
+      let result = lint(&text, &req);
+      assert_eq!(result.diagnostics.len(), 1, "after {count} unrelated names");
+      assert!(result.diagnostics[0].message.iter().any(|s| s.text.contains("COUNTRY")));
+    }
+  }
+
+  #[test]
   fn spelling_suggestions_are_local_to_the_unit_and_keep_shared_binding_order() {
     let text = "Global Integer COUNTZ
 Subprog FIRST
