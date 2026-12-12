@@ -27,48 +27,14 @@ env:
   CARGO_TERM_COLOR: always
 
 jobs:
-  # Wait for the CI run on this commit and stop unless it passed. The release is started by the same push that
-  # starts CI, so the run is polled for until it finishes. A later push cancels the CI run of an earlier commit;
-  # the release of that commit then stops, and a release is started again on the commit that is kept.
-  ci:
-    name: Wait for CI
+  version:
+    name: Check release eligibility and CI
     if: github.ref == 'refs/heads/main'
     runs-on: ubuntu-latest
     timeout-minutes: 90
     permissions:
+      contents: read
       actions: read
-    steps:
-      - name: Wait for a green CI run on this commit
-        env:
-          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-        run: |
-          started=$SECONDS
-          while true; do
-            runs=$(gh run list --repo "$GITHUB_REPOSITORY" --workflow ci.yml --branch main --commit "$GITHUB_SHA" \
-              --json status,conclusion --jq 'map(select(.status != "completed" or .conclusion != "cancelled"))')
-            if [ "$(jq length <<< "$runs")" -gt 0 ]; then
-              if [ "$(jq 'map(select(.status != "completed")) | length' <<< "$runs")" -eq 0 ]; then
-                if [ "$(jq 'map(select(.conclusion == "success")) | length' <<< "$runs")" -gt 0 ]; then
-                  echo "CI passed on ${GITHUB_SHA}"
-                  exit 0
-                fi
-                echo "::error::CI did not pass on ${GITHUB_SHA}; the release is not started"
-                exit 1
-              fi
-            elif [ $((SECONDS - started)) -gt 300 ]; then
-              echo "::error::No CI run found for ${GITHUB_SHA}, or it was cancelled"
-              exit 1
-            fi
-            sleep 30
-          done
-
-  # Read the workspace version, and stop when it is 0.0.0 or already released.
-  version:
-    name: Check the version
-    needs: ci
-    if: github.ref == 'refs/heads/main'
-    runs-on: ubuntu-latest
-    timeout-minutes: 10
     outputs:
       version: ${{ steps.check.outputs.version }}
     steps:
@@ -76,24 +42,11 @@ jobs:
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
-      - name: Check the version
+      - name: Select an unreleased version with passing CI
         id: check
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-        run: |
-          version=$(scripts/release.sh version)
-          if [ "$version" = "0.0.0" ]; then
-            echo "Version 0.0.0 is never released"
-            exit 0
-          fi
-          # The skip is an optimisation: the build is not started for a released version. The publish job
-          # repeats this test after the approval, and that repeat is the guard that matters.
-          released=$(scripts/release.sh released "$version")
-          if [ "$released" = yes ]; then
-            echo "${version} is already released"
-            exit 0
-          fi
-          echo "version=${version}" >> "$GITHUB_OUTPUT"
+        run: scripts/release.sh candidate >> "$GITHUB_OUTPUT"
 
   build:
     name: Build the plugin
