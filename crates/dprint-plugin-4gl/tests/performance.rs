@@ -50,6 +50,10 @@ fn lint_scaling() {
     measure("excluded actions", n, || {
       assert!(lint_text(&range, &input).unwrap().diagnostics.is_empty());
     });
+    let many = range.clone().with_ranges(vec![ByteRange::new(0, 2).unwrap(); n]);
+    measure("many excluded ranges", n, || {
+      assert!(lint_text(&many, &input).unwrap().diagnostics.is_empty());
+    });
     let all = unused.clone().with_actions(true).with_max_diagnostics(2000);
     measure("all suppression actions", n, || {
       let analysis = lint_text(&all, &input).unwrap();
@@ -65,6 +69,19 @@ fn lint_scaling() {
       let (text, analysis) = fix_text(&unused, &input).unwrap();
       assert!(text.is_none());
       assert_eq!(analysis.diagnostics.len(), n);
+    });
+    let mut scopes = String::new();
+    for i in 0..n {
+      writeln!(scopes, "Subprog S{i}\nLocal Integer COUNT{i:04}\nCOUOTHER = 1\nEnd").unwrap();
+    }
+    let spelling = LintRequest::new(1).with_only(vec!["suspicious/noMisspelledAssignment".into()]);
+    measure("same prefix across units", n, || {
+      assert!(
+        lint_text(&spelling, &LintInput { text: &scopes, ..input })
+          .unwrap()
+          .diagnostics
+          .is_empty()
+      );
     });
     let input = LintInput {
       text: &handlers,

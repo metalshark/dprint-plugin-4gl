@@ -6,6 +6,7 @@ use biome_l4g_semantic::events::{AssignTarget, SemanticEvent};
 use biome_l4g_semantic::{Binding, BindingScope, L4gDeclKind, UnitId};
 use biome_l4g_syntax::L4gRoot;
 use biome_rowan::TextRange;
+use rustc_hash::FxHashMap;
 use std::collections::HashSet;
 
 use crate::services::semantic::Semantic;
@@ -95,6 +96,9 @@ impl Rule for NoMisspelledAssignment {
                 _ => None,
             })
             .collect();
+        if assigned.is_empty() {
+            return Box::default();
+        }
         // Names that are declared but are not variables: labels, aliases and program units.
         let mut declared: HashSet<&str> = HashSet::new();
         declared.extend(model.labels().iter().map(|l| l.name.as_str()));
@@ -131,30 +135,55 @@ impl Rule for NoMisspelledAssignment {
                     && !filled.contains(b.name.as_str())
             })
             .collect();
+        if near_candidates.is_empty() {
+            return Box::default();
+        }
         near_candidates.sort_unstable_by_key(|b| (near_key(&b.name), b.id));
-        // A declared variable near `name` that `unit` sees: in the caller's scope, only one declared in that very label,
-        // whose target may otherwise be one of the caller's locals.
+        // Index the sorted positions so a lookup skips unrelated units. A caller-scope
+        // label sees only its own declarations, even for script and file bindings.
+        let mut shared = Vec::new();
+        let mut groups = FxHashMap::<usize, Vec<usize>>::default();
+        let mut callers = FxHashMap::<UnitId, Vec<usize>>::default();
+        for (index, binding) in near_candidates.iter().enumerate() {
+            if model.runs_in_caller_scope(binding.unit) {
+                callers.entry(binding.unit).or_default().push(index);
+            }
+            if matches!(binding.scope, BindingScope::Script | BindingScope::File) {
+                shared.push(index);
+            } else {
+                groups
+                    .entry(model.scope_group(binding.unit))
+                    .or_default()
+                    .push(index);
+            }
+        }
         let near_miss = |name: &str, unit: UnitId| {
             let prefix = name.get(..3)?;
-            let caller_scope = model.runs_in_caller_scope(unit);
-            let visible = |b: &Binding| {
-                if caller_scope {
-                    b.unit == unit
-                } else {
-                    matches!(b.scope, BindingScope::Script | BindingScope::File)
-                        || model.scope_group(b.unit) == model.scope_group(unit)
-                }
+            let (local, common) = if model.runs_in_caller_scope(unit) {
+                (callers.get(&unit), &[][..])
+            } else {
+                (groups.get(&model.scope_group(unit)), shared.as_slice())
             };
-            let (low, high) = (name.len().saturating_sub(2), name.len() + 2);
-            let start = near_candidates.partition_point(|b| near_key(&b.name) < (prefix, low));
-            near_candidates[start..]
-                .iter()
-                .take_while(|b| near_key(&b.name) <= (prefix, high))
-                .filter(|b| visible(b))
-                .take(MAX_NEAR_CANDIDATES)
-                .find(|b| (1..=2).contains(&spelling_distance(&b.name, name, false)))
-                .map(|b| b.name.clone())
+            let low = (prefix, name.len().saturating_sub(2));
+            let high = (prefix, name.len() + 2);
+            let start = |indices: &[usize]| {
+                indices.partition_point(|&i| near_key(&near_candidates[i].name) < low)
+            };
+            let local = local.map_or(&[][..], Vec::as_slice);
+            let mut local = local[start(local)..].iter().peekable();
+            let mut common = common[start(common)..].iter().peekable();
+            // Merge by original rank before applying the cap or choosing a suggestion.
+            std::iter::from_fn(|| match (local.peek(), common.peek()) {
+                (Some(a), Some(b)) if a < b => local.next(),
+                (_, Some(_)) => common.next(),
+                _ => local.next(),
+            })
+            .map(|&i| near_candidates[i].name.as_str())
+            .take_while(|candidate| near_key(candidate) <= high)
+            .take(MAX_NEAR_CANDIDATES)
+            .find(|candidate| (1..=2).contains(&spelling_distance(candidate, name, false)))
         };
+        let mut suggestions = FxHashMap::default();
         let mut found = Vec::new();
         for reference in model.references() {
             if !(reference.access.writes()
@@ -166,11 +195,19 @@ impl Rule for NoMisspelledAssignment {
             {
                 continue;
             }
-            if let Some(near) = near_miss(&reference.name, reference.unit) {
+            // Bound the cache even when every assignment introduces a new name.
+            if suggestions.len() == 256 {
+                suggestions.clear();
+            }
+            let key = (reference.unit, reference.name.as_str());
+            if let Some(near) = *suggestions
+                .entry(key)
+                .or_insert_with(|| near_miss(key.1, key.0))
+            {
                 found.push(Misspelled {
                     range: reference.range,
                     name: reference.name.clone(),
-                    near,
+                    near: near.to_owned(),
                 });
             }
         }

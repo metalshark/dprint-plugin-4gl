@@ -526,6 +526,48 @@ mod lint_tests {
   }
 
   #[test]
+  fn spelling_suggestions_are_local_to_the_unit_and_keep_shared_binding_order() {
+    let text = "Global Integer COUNTZ
+Subprog FIRST
+Local Integer COUNTX
+COUNTY = 1
+COUNTY = 2
+End
+Subprog SECOND
+Local Integer COUNT
+COUNTY = 1
+End
+";
+    let req = request().with_only(vec!["suspicious/noMisspelledAssignment".into()]);
+    let result = lint(text, &req);
+    let messages: Vec<String> = result
+      .diagnostics
+      .iter()
+      .map(|d| d.message.iter().map(|span| span.text.as_str()).collect())
+      .collect();
+    assert_eq!(messages.len(), 3);
+    // Same length: the earlier shared declaration wins. The shorter local wins in SECOND.
+    assert!(messages[0].contains("COUNTZ"), "{messages:?}");
+    assert_eq!(messages[0], messages[1]);
+    assert!(messages[2].contains("COUNT?"), "{messages:?}");
+  }
+
+  #[test]
+  fn cached_inline_actions_keep_indentation_and_custom_reasons() {
+    let text = "Subprog SAMPLE\r\n  Local Integer FIRST\r\n# note\r\n\tLocal Integer SECOND\r\nEnd\r\n";
+    let req = request()
+      .with_only(vec!["style/noUnusedLocals".into()])
+      .with_actions(true)
+      .with_suppression_reason("vérifié");
+    let result = lint(text, &req);
+    assert_eq!(result.diagnostics.len(), 2);
+    for diagnostic in result.diagnostics {
+      assert_eq!(diagnostic.actions.len(), 2);
+      assert!(diagnostic.actions[0].edits[0].replacement.contains("vérifié"));
+    }
+  }
+
+  #[test]
   fn handlers_use_the_first_matching_label_in_their_own_unit() {
     let text = "Subprog FIRST\nOnerrgo $failed\nOnerrgo $FAILED\nReturn\n$FAILED\nReturn\n$FAILED\nInfbox 1\nReturn\nEnd\nSubprog SECOND\nOnerrgo $FAILED\nOnerrgo $MISSING\nReturn\n$FAILED\nInfbox 1\nReturn\nEnd\n";
     let req = request().with_only(vec!["suspicious/noSwallowedError".into()]);
