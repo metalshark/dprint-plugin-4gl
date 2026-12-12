@@ -189,3 +189,43 @@ fn every_rule_runs_in_linear_time_on_a_large_script() {
         "the analyzer took {elapsed:?}"
     );
 }
+
+#[test]
+fn spelling_distance_matches_full_levenshtein_through_two_edits() {
+    fn distance(a: &str, b: &str) -> usize {
+        let mut row: Vec<_> = (0..=b.chars().count()).collect();
+        for (i, ca) in a.chars().enumerate() {
+            let mut diagonal = row[0];
+            row[0] = i + 1;
+            for (j, cb) in b.chars().enumerate() {
+                let old = row[j + 1];
+                row[j + 1] = (old + 1)
+                    .min(row[j] + 1)
+                    .min(diagonal + usize::from(ca != cb));
+                diagonal = old;
+            }
+        }
+        row[b.chars().count()]
+    }
+    let names: Vec<String> = (1..128)
+        .map(|mut n| {
+            let mut word = String::new();
+            while n > 1 {
+                word.push(if n % 2 == 0 { 'a' } else { 'é' });
+                n /= 2;
+            }
+            word
+        })
+        .collect();
+    for a in &names {
+        for b in &names {
+            assert_eq!(
+                crate::spelling_distance(a, b, false),
+                distance(a, b).min(3),
+                "{a} / {b}"
+            );
+        }
+    }
+    assert_eq!(crate::spelling_distance("aBCé", "AbcÉ", true), 1);
+    assert_eq!(crate::spelling_distance("aBCé", "AbcÉ", false), 3);
+}

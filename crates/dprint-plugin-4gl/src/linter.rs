@@ -468,31 +468,13 @@ fn new_issue(path: &[&str], message: impl Into<String>) -> ConfigIssue {
 fn with_suggestion(issue: ConfigIssue, key: &str, known: &[String]) -> ConfigIssue {
   let closest = known
     .iter()
-    .map(|candidate| (edit_distance(key, candidate), candidate))
+    .map(|candidate| (biome_l4g_analyze::spelling_distance(key, candidate, true), candidate))
     .filter(|(distance, _)| *distance <= 2)
     .min_by_key(|(distance, _)| *distance);
   match closest {
     Some((_, candidate)) => issue.with_hint(format!("Did you mean `{candidate}`?")),
     None => issue,
   }
-}
-
-/// The Levenshtein distance between two keys, ignoring ASCII case.
-fn edit_distance(a: &str, b: &str) -> usize {
-  let b: Vec<char> = b.chars().collect();
-  let mut row: Vec<usize> = (0..=b.len()).collect();
-  for (i, a) in a.chars().enumerate() {
-    let mut previous = row[0];
-    row[0] = i + 1;
-    for (j, b) in b.iter().enumerate() {
-      let current = row[j + 1];
-      row[j + 1] = (previous + usize::from(!a.eq_ignore_ascii_case(b)))
-        .min(row[j] + 1)
-        .min(current + 1);
-      previous = current;
-    }
-  }
-  row[b.len()]
 }
 
 /// The keys serde names in an "unknown field `x`, expected `a` or `b`" message: every quoted word after the first.

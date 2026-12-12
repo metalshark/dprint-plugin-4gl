@@ -9,7 +9,7 @@ use biome_rowan::TextRange;
 use std::collections::HashSet;
 
 use crate::services::semantic::Semantic;
-use crate::utils::edit_distance;
+use crate::utils::spelling_distance;
 
 /// The most declared names a finding is compared with for a near miss, so that the cost per finding is bounded.
 const MAX_NEAR_CANDIDATES: usize = 64;
@@ -152,7 +152,7 @@ impl Rule for NoMisspelledAssignment {
                 .take_while(|b| near_key(&b.name) <= (prefix, high))
                 .filter(|b| visible(b))
                 .take(MAX_NEAR_CANDIDATES)
-                .find(|b| (1..=2).contains(&edit_distance(&b.name, name)))
+                .find(|b| (1..=2).contains(&spelling_distance(&b.name, name, false)))
                 .map(|b| b.name.clone())
         };
         let mut found = Vec::new();
