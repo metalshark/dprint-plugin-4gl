@@ -27,7 +27,9 @@
 //! one rule never stops the formatter or the other rules.
 
 use biome_analyze::options::RuleOptions;
-use biome_analyze::{FixKind, GroupCategory, Queryable, RegistryVisitor, Rule, RuleGroup};
+use biome_analyze::{
+  AnalyzerConfiguration, AnalyzerRules, FixKind, GroupCategory, Queryable, RegistryVisitor, Rule, RuleGroup, RuleKey,
+};
 use biome_diagnostics::{Category, Severity};
 use biome_l4g_analyze::options::{
   NoDirectX3WriteOptions, NoHardCodedLocationOptions, NoHardCodedSchemaOptions, NoLongSqlStatementOptions,
@@ -208,11 +210,20 @@ struct GroupSetting {
 }
 
 /// The `linter` key, read: what is wrong in it is left out (and reported by [`parse_linter`]).
-#[derive(Clone, Debug, Default, PartialEq)]
+#[derive(Clone, Debug, Default)]
 pub struct LinterSettings {
   recommended: Option<bool>,
   groups: Vec<GroupSetting>,
   rules: Vec<RuleSetting>,
+  // Biome shares the typed options across clones. Selection and severity remain per request.
+  pub(crate) analyzer: AnalyzerConfiguration,
+}
+
+impl PartialEq for LinterSettings {
+  fn eq(&self, other: &Self) -> bool {
+    // The analyzer compares its shared rules by address. Compare the original settings by value.
+    self.recommended == other.recommended && self.groups == other.groups && self.rules == other.rules
+  }
 }
 
 /// A rule that runs, with its severity and options.
@@ -277,6 +288,7 @@ pub fn parse_linter(value: &ConfigKeyValue) -> (LinterSettings, Vec<ConfigIssue>
       }
     }
   }
+  reader.settings.analyzer = AnalyzerConfiguration::default().with_rules(reader.options);
   (reader.settings, reader.issues)
 }
 
@@ -289,6 +301,7 @@ pub fn linter_issues(config: &ConfigKeyMap) -> Vec<ConfigIssue> {
 
 #[derive(Default)]
 struct Reader {
+  options: AnalyzerRules,
   settings: LinterSettings,
   issues: Vec<ConfigIssue>,
 }
@@ -408,11 +421,15 @@ impl Reader {
       _ => (self.level(&path, value), None),
     };
     if let Some(level) = level {
+      let options = options.map(|(json, typed)| {
+        self.options.push_rule(RuleKey::new(rule.group, rule.name), typed);
+        json
+      });
       self.settings.rules.push(RuleSetting { rule, level, options });
     }
   }
 
-  fn options(&mut self, rule: &'static RuleEntry, value: &ConfigKeyValue) -> Option<serde_json::Value> {
+  fn options(&mut self, rule: &'static RuleEntry, value: &ConfigKeyValue) -> Option<(serde_json::Value, RuleOptions)> {
     let path = [LINTER_KEY, "rules", rule.group, rule.name, "options"];
     let json = serde_json::to_value(value).unwrap_or_default();
     match rule_options(rule.name, &json) {
@@ -430,7 +447,7 @@ impl Reader {
         self.push(issue.with_known_keys(known));
         None
       }
-      Some(Ok(_)) => Some(json),
+      Some(Ok(typed)) => Some((json, typed)),
     }
   }
 }

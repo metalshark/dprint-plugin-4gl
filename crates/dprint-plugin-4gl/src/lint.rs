@@ -6,11 +6,10 @@
 //! phases (parse, analyze, each fix pass), not inside them. Offsets are UTF-8 byte offsets on character boundaries.
 
 use crate::format_text::MAX_FILE_BYTES;
-use crate::linter::{EnabledRule, LinterSettings, RuleEntry, find_rule, rules};
-use biome_analyze::options::RuleOptions;
+use crate::linter::{LinterSettings, RuleEntry, find_rule, rules};
 use biome_analyze::{
-  ActionFilter, AnalysisFilter, AnalyzerAction, AnalyzerConfiguration, AnalyzerDiagnostic, AnalyzerOptions,
-  AnalyzerRules, AnalyzerSignal, ControlFlow, FixKind, Never, RuleCategoriesBuilder, RuleFilter, RuleKey,
+  ActionFilter, AnalysisFilter, AnalyzerAction, AnalyzerDiagnostic, AnalyzerOptions, AnalyzerSignal, ControlFlow,
+  FixKind, Never, RuleCategoriesBuilder, RuleFilter,
 };
 use biome_console::fmt::Display as MarkupDisplay;
 use biome_console::markup;
@@ -115,8 +114,13 @@ fn wants(request: &LintRequest, category: AnalysisCategory) -> bool {
   request.categories.is_empty() || request.categories.contains(&category)
 }
 
+struct SelectedRule {
+  rule: &'static RuleEntry,
+  severity: biome_diagnostics::Severity,
+}
+
 /// The rules to run: the enabled ones, or every one `only` names whatever its level, less those `skip` names.
-fn selected_rules(settings: &LinterSettings, request: &LintRequest) -> Result<Vec<EnabledRule>, String> {
+fn selected_rules(settings: &LinterSettings, request: &LintRequest) -> Result<Vec<SelectedRule>, String> {
   let only = selectors(&request.only)?;
   let skip = selectors(&request.skip)?;
   let matches = |selectors: &[(&str, Option<&str>)], rule: &RuleEntry| {
@@ -129,19 +133,14 @@ fn selected_rules(settings: &LinterSettings, request: &LintRequest) -> Result<Ve
       .iter()
       .filter(|rule| !matches(&skip, rule))
       .filter_map(|rule| {
-        if only.is_empty() {
-          settings.enabled(rule)
+        let severity = if only.is_empty() {
+          settings.level(rule).severity(rule)?
         } else if matches(&only, rule) {
-          let mut enabled = settings.enabled(rule).unwrap_or(EnabledRule {
-            rule,
-            severity: rule.severity,
-            options: None,
-          });
-          enabled.options = settings.options(rule).cloned();
-          Some(enabled)
+          settings.level(rule).severity(rule).unwrap_or(rule.severity)
         } else {
-          None
-        }
+          return None;
+        };
+        Some(SelectedRule { rule, severity })
       })
       .collect(),
   )
@@ -173,10 +172,10 @@ fn selectors(list: &[String]) -> Result<Vec<(&str, Option<&str>)>, String> {
 /// analyzer's own diagnostics about suppression comments).
 fn run_rules(
   root: &L4gRoot,
-  path: &str,
-  selected: &[EnabledRule],
+  input: &LintInput<'_>,
+  selected: &[SelectedRule],
   suppression_reason: Option<&str>,
-  mut on_signal: impl FnMut(Option<&EnabledRule>, AnalyzerDiagnostic, &dyn AnalyzerSignal<L4gLanguage>),
+  mut on_signal: impl FnMut(Option<&SelectedRule>, AnalyzerDiagnostic, &dyn AnalyzerSignal<L4gLanguage>),
 ) -> Result<(), String> {
   if selected.is_empty() {
     return Ok(());
@@ -185,34 +184,27 @@ fn run_rules(
     .iter()
     .map(|enabled| RuleFilter::Rule(enabled.rule.group, enabled.rule.name))
     .collect();
-  let mut rules = AnalyzerRules::default();
-  for enabled in selected {
-    if let Some(options) = &enabled.options {
-      let options: RuleOptions = match crate::linter::rule_options(enabled.rule.name, options) {
-        Some(Ok(options)) => options,
-        // The settings keep only options that read; a mismatch here is a bug, reported rather than ignored.
-        Some(Err(message)) => return Err(message),
-        None => continue,
-      };
-      rules.push_rule(RuleKey::new(enabled.rule.group, enabled.rule.name), options);
-    }
-  }
   let options = AnalyzerOptions::default()
-    .with_file_path(path)
+    .with_file_path(input.path)
     .with_suppression_reason(suppression_reason)
-    .with_configuration(AnalyzerConfiguration::default().with_rules(rules));
+    .with_configuration(input.settings.analyzer.clone());
   let filter = AnalysisFilter {
     categories: RuleCategoriesBuilder::default().with_lint().build(),
     enabled_rules: Some(&filters),
     ..AnalysisFilter::default()
   };
+  // Consecutive findings often belong to the same rule.
+  let mut last_rule: Option<&SelectedRule> = None;
   let (_, errors) = biome_l4g_analyze::analyze(root, filter, &options, |signal| {
     let Some(diagnostic) = signal.diagnostic() else {
       return ControlFlow::<Never>::Continue(());
     };
     let rule = diagnostic.category().and_then(|category| {
       let name = category.name();
-      selected.iter().find(|enabled| enabled.rule.category.name() == name)
+      if last_rule.is_none_or(|enabled| enabled.rule.category.name() != name) {
+        last_rule = selected.iter().find(|enabled| enabled.rule.category.name() == name);
+      }
+      last_rule
     });
     on_signal(rule, diagnostic, signal);
     ControlFlow::<Never>::Continue(())
@@ -270,7 +262,7 @@ pub fn lint_text(request: &LintRequest, input: &LintInput<'_>) -> Result<Analysi
   if lint {
     run_rules(
       &parse.tree(),
-      input.path,
+      input,
       &selected,
       request.suppression_reason.as_deref(),
       |rule, diagnostic, signal| {
@@ -326,7 +318,7 @@ pub fn fix_text(request: &LintRequest, input: &LintInput<'_>) -> Result<(Option<
     let mut count = 0;
     run_rules(
       &parse.tree(),
-      input.path,
+      input,
       &selected,
       request.suppression_reason.as_deref(),
       |rule, _, signal| {
@@ -551,7 +543,7 @@ fn severity(severity: biome_diagnostics::Severity) -> Severity {
 /// The diagnostic of a signal with its advices, and its actions when the request asks for them.
 fn convert_signal(
   text: &str,
-  rule: Option<&EnabledRule>,
+  rule: Option<&SelectedRule>,
   signal: &dyn AnalyzerSignal<L4gLanguage>,
   diagnostic: AnalyzerDiagnostic,
   range: Option<ByteRange>,
