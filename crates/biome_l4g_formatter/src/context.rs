@@ -45,6 +45,11 @@ impl L4gFormatContext {
         &self.facts
     }
 
+    /// Keep source slices alive while the formatter mutates its output buffer.
+    pub(crate) fn shared_facts(&self) -> Rc<Facts> {
+        Rc::clone(&self.facts)
+    }
+
     /// The layout of every line, which a rule reads while it writes (see `plans`).
     pub(crate) fn plans(&self) -> Rc<Plans> {
         Rc::clone(&self.plans)

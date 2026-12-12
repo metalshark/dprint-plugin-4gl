@@ -331,11 +331,12 @@ impl Lead {
         f.context_mut().state_mut().mark_written(start, end);
         let above = blank_lines_above(&f.context().facts().source, start);
         self.source_blanks(f, above);
-        for line in split_lines(&f.context().facts().source[start..end]) {
+        let facts = f.context().shared_facts();
+        for line in split_lines(&facts.source[start..end]) {
             if line.is_empty() {
                 self.blank();
             } else {
-                self.verbatim(f, &line)?;
+                self.verbatim(f, line)?;
             }
         }
         Ok(())
@@ -568,16 +569,17 @@ pub(crate) fn line(
 /// Writes the lines of a line kept as written, the source `range`: the first after the indent of the line, the rest as
 /// they are.
 fn write_verbatim(f: &mut L4gFormatter, range: Range<usize>) -> FormatResult<()> {
-    let lines = split_lines(f.context().facts().source[range.clone()].trim_end());
+    let facts = f.context().shared_facts();
+    let source = facts.source[range.clone()].trim_end();
     // The line may end with a comment, or with a `&`: nothing is written after it on the same line.
     let state = f.context_mut().state_mut();
     state.mark_written(range.start, range.end);
     state.last = Last {
         line: state.last.line,
         comment: true,
-        amp: lines.last().is_some_and(|line| text_continues(line)),
+        amp: text_continues(&source[crate::source_lines::line_start_of(source, source.len())..]),
     };
-    let mut rest = lines.iter();
+    let mut rest = split_lines(source);
     if let Some(first) = rest.next() {
         write!(f, [text(first, None)])?;
     }
