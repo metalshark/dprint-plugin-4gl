@@ -450,6 +450,23 @@ mod lint_tests {
   }
 
   #[test]
+  fn resolved_rule_options_are_local_to_the_config_and_survive_selection() {
+    let json =
+      r#"{"linter":{"rules":{"complexity":{"noLongSubprogram":{"level":"off","options":{"maxStatements":4}}}}}}"#;
+    let custom = config(json);
+    assert_eq!(custom, config(json));
+    let only = request().with_only(vec!["complexity/noLongSubprogram".into()]);
+    let expected = lint_with(LONG, &custom, &only).unwrap();
+    assert_eq!(categories(&expected), ["lint/complexity/noLongSubprogram"]);
+    assert!(lint(LONG, &only).diagnostics.is_empty());
+    assert!(lint_with(LONG, &custom, &request()).unwrap().diagnostics.is_empty());
+    assert_eq!(lint_with(LONG, &custom.clone(), &only).unwrap(), expected);
+    // An invalid level discards the entire rule setting, including otherwise valid options.
+    let invalid = config(&json.replace("off", "invalid"));
+    assert!(lint_with(LONG, &invalid, &only).unwrap().diagnostics.is_empty());
+  }
+
+  #[test]
   fn rule_levels_and_options_come_from_the_linter_key() {
     let options = config(
       r#"{"linter": {"rules": {"complexity": {"noLongSubprogram": {"level": "error", "options": {"maxStatements": 4}}}}}}"#,
