@@ -27,8 +27,11 @@ fn suffix_mask(name: &str, count: usize) -> u64 {
         .fold(0, |bits, ch| bits | 1_u64.wrapping_shl(ch as u32))
 }
 
-/// Names arrive in prefix, length and lexical order. Keep the suffix mask
-/// local to each prefix and length so unrelated names cannot defeat it.
+/// Limit how many neighbors a single matching suffix can pull into a
+/// distance search. Every block is eligible, including the final partial one.
+const BLOCK_SIZE: usize = 32;
+
+/// Names arrive in prefix, length and lexical order.
 #[derive(Default)]
 struct Candidates<'a> {
     names: Vec<&'a Binding>,
@@ -49,6 +52,7 @@ impl<'a> Candidates<'a> {
         self.names.push(binding);
         if let Some(last) = self.groups.last_mut()
             && last.key == key
+            && last.range.len() < BLOCK_SIZE
         {
             last.range.end += 1;
             last.endings |= ending;
@@ -67,17 +71,25 @@ impl<'a> Candidates<'a> {
         let high = (prefix, name.len() + 2);
         let start = self.groups.partition_point(|group| group.key < low);
         let ending = suffix_mask(name, 5);
-        self.groups[start..]
-            .iter()
-            .take_while(|group| group.key <= high)
-            .filter(|group| group.endings & ending != 0)
-            .find_map(|group| near_miss(&self.names[group.range.clone()], name))
+        let mut best: Option<&Binding> = None;
+        for group in &self.groups[start..] {
+            if group.key > high || best.is_some_and(|b| group.key.1 > b.name.len()) {
+                break;
+            }
+            if group.endings & ending != 0 {
+                best = near_miss(&self.names[group.range.clone()], name, best);
+            }
+        }
+        best
     }
 }
 
 /// The first matching length wins. Within it, prefer the earliest declaration.
-fn near_miss<'a>(mut candidates: &[&'a Binding], name: &str) -> Option<&'a Binding> {
-    let mut best: Option<&Binding> = None;
+fn near_miss<'a>(
+    mut candidates: &[&'a Binding],
+    name: &str,
+    mut best: Option<&'a Binding>,
+) -> Option<&'a Binding> {
     while let Some((&candidate, rest)) = candidates.split_first() {
         candidates = rest;
         if best.is_some_and(|b| b.id <= candidate.id) {
@@ -319,7 +331,7 @@ fn prefix_pruning_agrees_with_a_full_search() {
     for binding in &bindings {
         index.push(binding);
     }
-    assert_eq!(index.groups.len(), 3);
+    assert!(index.groups.len() > 3);
     assert_eq!(index.groups[0].endings & suffix_mask("Z", 1), 0);
     for i in 0..32 {
         for name in [

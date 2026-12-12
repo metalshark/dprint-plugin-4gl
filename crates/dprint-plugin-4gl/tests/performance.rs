@@ -120,7 +120,7 @@ fn lint_scaling() {
           .is_empty()
       );
     });
-    let mut suffixes = String::from("Subprog SAMPLE\nLocal Integer EXTRAITEMB\n");
+    let mut suffixes = String::from("Subprog SAMPLE\nLocal Integer COUZZZZZZB\n");
     for i in 0..n {
       writeln!(suffixes, "Local Integer COU{i:04}AAA\nCOU{i:04}BBB = 1").unwrap();
     }
@@ -131,6 +131,40 @@ fn lint_scaling() {
     };
     measure("late spelling mismatches", n, || {
       assert!(lint_text(&spelling, &suffix_input).unwrap().diagnostics.is_empty());
+    });
+    let comments = "# Call LOGGER(1)\n".repeat(n) + "End\n";
+    let request = LintRequest::new(1)
+      .with_only(vec!["style/noCommentedCode".into()])
+      .with_fix_mode(FixMode::Suppressions)
+      .with_suppression_reason("reviewed");
+    measure("consecutive comments", n, || {
+      let (fixed, analysis) = fix_text(
+        &request,
+        &LintInput {
+          text: &comments,
+          ..input
+        },
+      )
+      .unwrap();
+      assert!(analysis.diagnostics.is_empty());
+      assert_eq!(fixed.unwrap().matches("# biome-ignore").count(), n);
+    });
+    let long_line = single_line.strip_prefix("Subprog SAMPLE\n").unwrap();
+    let naming = LintRequest::new(1).with_only(vec!["style/useScriptNaming".into()]);
+    measure("long first line", n, || {
+      assert_eq!(
+        lint_text(
+          &naming,
+          &LintInput {
+            text: long_line,
+            ..input
+          }
+        )
+        .unwrap()
+        .diagnostics
+        .len(),
+        2
+      );
     });
     let suppress = spelling.with_fix_mode(FixMode::Suppressions);
     measure("unchanged suppression pass", n, || {
