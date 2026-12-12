@@ -99,14 +99,26 @@ impl Facts {
 
 /// The ignore regions and the kept lines as one sorted list. A region wins over a line it meets, because the
 /// region is written first and then covers the line.
-fn merge(mut list: Vec<VerbatimRange>, lines: Vec<VerbatimRange>) -> Vec<VerbatimRange> {
+fn merge(regions: Vec<VerbatimRange>, lines: Vec<VerbatimRange>) -> Vec<VerbatimRange> {
+    if regions.is_empty() {
+        return lines;
+    }
+    if lines.is_empty() {
+        return regions;
+    }
+    let mut merged = Vec::with_capacity(regions.len() + lines.len());
+    let mut regions = regions.into_iter().peekable();
     for line in lines {
-        let i = list.partition_point(|r| r.end <= line.start);
-        if list.get(i).is_none_or(|r| r.start >= line.end) {
-            list.insert(i, line);
+        // Both inputs are in source order. Only the next region can cover this line.
+        while let Some(region) = regions.next_if(|region| region.end <= line.start) {
+            merged.push(region);
+        }
+        if regions.peek().is_none_or(|region| region.start >= line.end) {
+            merged.push(line);
         }
     }
-    list
+    merged.extend(regions);
+    merged
 }
 
 /// The range of each outermost bogus node, in source order. One walk of the tree that does not enter a bogus node.
@@ -174,4 +186,33 @@ fn kept_lines(root: &L4gSyntaxNode, bogus_ranges: &[(usize, usize)]) -> Vec<Verb
     }
     out.extend(line.kept());
     out
+}
+
+#[test]
+fn ignore_regions_win_over_intersections_but_keep_adjacent_lines() {
+    let region = |start, end| VerbatimRange {
+        start,
+        end,
+        source: VerbatimSource::IgnoreRegion,
+    };
+    let line = |start, end| VerbatimRange {
+        start,
+        end,
+        source: VerbatimSource::KeptLine,
+    };
+    let result = merge(
+        vec![region(3, 7), region(10, 12), region(14, 15)],
+        vec![
+            line(0, 3),
+            line(4, 5),
+            line(6, 8),
+            line(8, 9),
+            line(9, 11),
+            line(12, 13),
+        ],
+    );
+    assert_eq!(
+        result.iter().map(|r| (r.start, r.end)).collect::<Vec<_>>(),
+        [(0, 3), (3, 7), (8, 9), (10, 12), (12, 13), (14, 15)]
+    );
 }

@@ -1,21 +1,22 @@
 //! The physical lines of the source text, for any line ending (`\n`, `\r\n` or a lone `\r`): splitting a range into
 //! lines, and what stands above or before an offset on its line.
 
-/// The lines of a text.
-pub(crate) fn split_lines(text: &str) -> Vec<String> {
-    let mut lines = Vec::new();
-    let mut rest = text;
-    while let Some(end) = rest.find(['\n', '\r']) {
-        lines.push(rest[..end].to_string());
-        let ending = if rest[end..].starts_with("\r\n") {
+/// Borrow each line, including the final empty line after a trailing line ending.
+pub(crate) fn split_lines(text: &str) -> impl Iterator<Item = &str> {
+    let mut rest = Some(text);
+    std::iter::from_fn(move || {
+        let line = rest.take()?;
+        let Some(end) = line.find(['\n', '\r']) else {
+            return Some(line);
+        };
+        let ending = if line[end..].starts_with("\r\n") {
             2
         } else {
             1
         };
-        rest = &rest[end + ending..];
-    }
-    lines.push(rest.to_string());
-    lines
+        rest = Some(&line[end + ending..]);
+        Some(&line[..end])
+    })
 }
 
 /// The start of the physical line that holds `off`.
@@ -47,4 +48,13 @@ pub(crate) fn blank_lines_above(source: &str, offset: usize) -> usize {
         start = line_start;
     }
     blanks
+}
+
+#[test]
+fn split_mixed_endings_and_keep_empty_lines() {
+    assert_eq!(split_lines("").collect::<Vec<_>>(), [""]);
+    assert_eq!(
+        split_lines("é\r\n\nX\rY\r").collect::<Vec<_>>(),
+        ["é", "", "X", "Y", ""]
+    );
 }
