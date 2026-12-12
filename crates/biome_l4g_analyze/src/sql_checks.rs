@@ -36,7 +36,7 @@ const AFTER_TABLE_KEYWORDS: &[&str] = &[
 /// The significant tokens of a statement (comments left out) with the text they index.
 pub(crate) struct SqlView<'a> {
     text: &'a str,
-    toks: Vec<&'a SqlToken>,
+    toks: &'a [SqlToken],
 }
 
 /// What the `Unassembled` check found.
@@ -60,15 +60,8 @@ pub(crate) struct DirectWrite {
 }
 
 impl<'a> SqlView<'a> {
-    pub(crate) fn new(text: &'a str, tokens: &'a SqlTokens) -> Self {
-        Self {
-            text,
-            toks: tokens
-                .tokens
-                .iter()
-                .filter(|t| t.kind != SqlTokenKind::Comment)
-                .collect(),
-        }
+    pub(crate) fn new(text: &'a str, toks: &'a [SqlToken]) -> Self {
+        Self { text, toks }
     }
 
     fn kind(&self, i: usize) -> Option<SqlTokenKind> {
@@ -570,7 +563,8 @@ mod tests {
 
     fn check<T>(sql: &str, f: impl Fn(&SqlView, &SqlTokens) -> T) -> T {
         let tokens = tokenize(sql);
-        let view = SqlView::new(sql, &tokens);
+        let code = tokens.significant();
+        let view = SqlView::new(sql, &code);
         f(&view, &tokens)
     }
 

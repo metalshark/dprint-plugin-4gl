@@ -5,12 +5,14 @@ use crate::calls::L4gCallee;
 #[cfg(test)]
 use crate::calls::UnitIndex;
 use crate::events::{AliasKind, SemanticEvent};
+use crate::sql::SqlToken;
 use crate::taint::Taint;
 use crate::units::{L4gUnit, L4gUnitKind};
 use biome_l4g_syntax::L4gRoot;
 use biome_l4g_syntax::syntax_ext::{L4gTableAccess, L4gTableName};
 use biome_rowan::{TextRange, TextSize};
 use rustc_hash::FxHashMap;
+use std::cell::OnceCell;
 use std::ops::Range;
 use std::rc::Rc;
 #[cfg(test)]
@@ -117,6 +119,8 @@ pub(super) struct SemanticModelData {
     pub calls: Vec<CallRecord>,
     pub visibility: Visibility,
     pub sql: Vec<SqlStatement>,
+    /// Only statements containing comments need a separate token slice.
+    pub sql_code: OnceCell<Vec<Option<Box<[SqlToken]>>>>,
     /// The indexes of [`Self::sql`] sorted by the start of the statement.
     pub sql_by_start: Vec<usize>,
     pub taint: Taint,
@@ -392,6 +396,24 @@ impl SemanticModel {
     /// The SQL text of every `Execsql` and `For ... Sql` statement, in event order.
     pub fn sql_statements(&self) -> &[SqlStatement] {
         &self.data.sql
+    }
+
+    /// Statements with their significant tokens, shared by all SQL rules.
+    pub fn sql_with_tokens(&self) -> impl Iterator<Item = (&SqlStatement, &[SqlToken])> {
+        let statements = self.sql_statements();
+        let code = self.data.sql_code.get_or_init(|| {
+            statements
+                .iter()
+                .map(|s| match s.tokens.significant() {
+                    std::borrow::Cow::Borrowed(_) => None,
+                    std::borrow::Cow::Owned(tokens) => Some(tokens.into_boxed_slice()),
+                })
+                .collect()
+        });
+        statements
+            .iter()
+            .zip(code)
+            .map(|(s, filtered)| (s, filtered.as_deref().unwrap_or(&s.tokens.tokens)))
     }
 
     /// The SQL of the `Execsql` or `For ... Sql` statement at `range`.
