@@ -694,6 +694,56 @@ End
   }
 
   #[test]
+  fn consecutive_comments_settle_in_one_request() {
+    let req = request()
+      .with_only(vec!["style/noCommentedCode".into()])
+      .with_suppression_reason("reviewed")
+      .with_fix_mode(FixMode::Suppressions);
+    for newline in ["\n", "\r\n"] {
+      let line = format!("  # Call LOGGER(1){newline}");
+      let text = format!("{}End{newline}", line.repeat(80));
+      let expected = format!(
+        "{}End{newline}",
+        format!("  # biome-ignore lint/style/noCommentedCode: reviewed{newline}{line}").repeat(80)
+      );
+      for request in [
+        &req,
+        &req
+          .clone()
+          .with_ranges(vec![ByteRange::new(0, text.len() as u32).unwrap()]),
+      ] {
+        let result = fix(&text, request);
+        assert!(result.analysis.diagnostics.is_empty());
+        assert_eq!(result.text.as_deref(), Some(expected.as_str()));
+        assert!(fix(&expected, request).text.is_none());
+      }
+    }
+  }
+
+  #[test]
+  fn naming_skips_bom_and_stacked_suppressions() {
+    let req = request()
+      .with_only(vec!["style/useScriptNaming".into()])
+      .with_suppression_reason("reviewed")
+      .with_fix_mode(FixMode::Suppressions);
+    for header in ["", "  # header\r\n"] {
+      let text = format!("\u{feff}{header}Subprog SAMPLE\r\nEnd\r\n");
+      let result = fix(&text, &req);
+      let fixed = result.text.unwrap();
+      assert!(fixed.starts_with('\u{feff}'));
+      assert_eq!(fixed.matches("# biome-ignore").count(), 1);
+      assert!(lint(&fixed, &req).diagnostics.is_empty());
+    }
+  }
+
+  #[test]
+  fn commented_assignments_need_no_second_operator() {
+    let req = request().with_only(vec!["style/noCommentedCode".into()]);
+    let text = "# WFOO = 1\n# WFOO=1\n# WHELLO = \"a\"\n# When A = B\n# WORD in prose = value\nEnd\n";
+    assert_eq!(categories(&lint(text, &req)), ["lint/style/noCommentedCode"; 3]);
+  }
+
+  #[test]
   fn suppression_ranges_select_only_matching_findings() {
     let text = "Subprog SAMPLE\nLocal Integer FIRST\nLocal Integer SECOND\nLocal Integer THIRD\nEnd\n";
     let req = request()
