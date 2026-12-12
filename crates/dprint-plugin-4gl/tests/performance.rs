@@ -242,3 +242,34 @@ fn repeated_requests() {
     );
   });
 }
+
+#[test]
+#[ignore = "native release benchmark"]
+fn sql_or_columns() {
+  let request = LintRequest::new(1).with_only(vec!["performance/noOrAcrossColumns".into()]);
+  for distinct in [false, true] {
+    let predicates = (0..300)
+      .map(|i| format!("C{:03}=1", if distinct { i } else { 0 }))
+      .collect::<Vec<_>>()
+      .join(" or ");
+    let text = format!(
+      "Subprog SAMPLE\nLocal Char QUERY(4096)\nQUERY = \"select a from T where {predicates}\"\n{}End\n",
+      "Execsql From \"5\" Sql QUERY\n".repeat(100)
+    );
+    let input = LintInput {
+      text: &text,
+      path: "sample.src",
+      settings: &LinterSettings::default(),
+      is_cancelled: &|| false,
+    };
+    let name = if distinct {
+      "distinct OR columns"
+    } else {
+      "same OR column"
+    };
+    measure(name, 300, || {
+      let analysis = lint_text(&request, &input).unwrap();
+      assert_eq!(analysis.diagnostics.len(), if distinct { 100 } else { 0 });
+    });
+  }
+}
