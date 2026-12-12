@@ -335,8 +335,12 @@ fn lint_selected(
   }
   if lint {
     let mut suppressions = BTreeMap::new();
+    let reason = request
+      .suppression_reason
+      .as_deref()
+      .map(biome_l4g_analyze::single_line_reason);
     let comments = CommentOptions {
-      reason: request.suppression_reason.as_deref(),
+      reason: reason.as_deref(),
       newline: resolve_new_line_kind(text, NewLineKind::Auto),
     };
     let root = parse.syntax();
@@ -344,7 +348,7 @@ fn lint_selected(
       &parse.tree(),
       input,
       selected,
-      request.suppression_reason.as_deref(),
+      comments.reason,
       |rule, diagnostic, signal| {
         // Rejected signals must neither build actions nor count against the host's action limit.
         let span = diagnostic.location().span;
@@ -834,6 +838,12 @@ fn convert_action(
     Some(edit) => edit,
     None => {
       let mut edit = text_edit(text, action_edit(text, action)?)?;
+      // Biome inserts a whole-file suppression before the first token.
+      // A UTF-8 BOM is a token in this grammar and must remain at byte zero.
+      if action.is_top_level_suppression() && text.starts_with('\u{feff}') && edit.range == ByteRange::default() {
+        let bom_len = '\u{feff}'.len_utf8() as u32;
+        edit.range = ByteRange::new(bom_len, bom_len)?;
+      }
       if action.is_suppression() {
         comments.normalize(&mut edit, action.is_top_level_suppression());
       }

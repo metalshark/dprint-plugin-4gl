@@ -732,6 +732,80 @@ End
   }
 
   #[test]
+  fn suppressions_preserve_the_bom_and_header() {
+    let req = request()
+      .with_only(vec!["style/noUnusedLocals".into()])
+      .with_actions(true)
+      .with_suppression_reason("reviewed")
+      .with_fix_mode(FixMode::Suppressions);
+    for header in ["", "# header\n", "  # header\r\n"] {
+      let text = format!("\u{feff}{header}Local Integer FIRST\nEnd\n");
+      let result = lint(&text, &req);
+      assert_eq!(result.diagnostics.len(), 1);
+      assert_eq!(result.diagnostics[0].actions.len(), 2);
+      for action in &result.diagnostics[0].actions {
+        let mut edited = text.clone();
+        for edit in action.edits.iter().rev() {
+          edited.replace_range(
+            edit.range.start() as usize..edit.range.end() as usize,
+            &edit.replacement,
+          );
+        }
+        assert!(edited.starts_with('\u{feff}'), "{edited:?}");
+        assert!(lint(&edited, &req).diagnostics.is_empty(), "{edited:?}");
+      }
+      let fixed = fix(&text, &req).text.unwrap();
+      assert!(fixed.starts_with(&format!("\u{feff}{header}")));
+      assert!(lint(&fixed, &req).diagnostics.is_empty());
+    }
+  }
+
+  #[test]
+  fn multiline_reasons_stay_inside_one_comment() {
+    for eol in ["\n", "\r\n"] {
+      let text = format!("Subprog SAMPLE{eol}Local Integer FIRST{eol}End{eol}");
+      for reason in ["reviewed\ncontinued", "reviewed\r\ncontinued", "reviewed\rcontinued"] {
+        let req = request()
+          .with_only(vec!["style/noUnusedLocals".into()])
+          .with_actions(true)
+          .with_suppression_reason(reason)
+          .with_fix_mode(FixMode::Suppressions);
+        let result = lint(&text, &req);
+        assert_eq!(result.diagnostics[0].actions.len(), 2);
+        for action in &result.diagnostics[0].actions {
+          let added = &action.edits[0].replacement;
+          assert!(added.contains("reviewed continued"), "{added:?}");
+          assert!(added.ends_with(eol));
+          assert!(!added.trim_end_matches(eol).contains(['\r', '\n']));
+        }
+        let fixed = fix(&text, &req).text.unwrap();
+        assert!(fixed.contains(&format!("reviewed continued{eol}")));
+        assert!(lint(&fixed, &req).diagnostics.is_empty());
+      }
+    }
+  }
+
+  #[test]
+  fn repeated_findings_share_an_edit_only_on_the_same_line() {
+    let text = "Subprog SAMPLE\nLocal Integer FIRST, SECOND, THIRD\nLocal Integer FOURTH, FIFTH\nEnd\n";
+    let req = request()
+      .with_only(vec!["style/noUnusedLocals".into()])
+      .with_actions(true)
+      .with_suppression_reason("reviewed")
+      .with_fix_mode(FixMode::Suppressions);
+    let result = lint(text, &req);
+    let ds = &result.diagnostics;
+    assert_eq!(ds.len(), 5);
+    assert_eq!(ds[0].actions, ds[2].actions);
+    assert_ne!(ds[2].actions, ds[3].actions);
+    for ranges in [vec![], vec![ByteRange::new(0, text.len() as u32).unwrap()]] {
+      let outcome = fix(text, &req.clone().with_ranges(ranges));
+      assert_eq!(outcome.text.unwrap().matches("# biome-ignore").count(), 2);
+      assert!(outcome.analysis.diagnostics.is_empty());
+    }
+  }
+
+  #[test]
   fn suppression_line_endings_and_reasons() {
     let text = "Subprog SAMPLE\r\nLocal Integer FIRST\r\nLocal Integer SECOND\r\nEnd\r\n";
     let req = request()
