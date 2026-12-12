@@ -21,7 +21,9 @@ pub use crate::utils::{is_generated, spelling_distance};
 pub use crate::registry::visit_registry;
 pub use crate::suppression::L4gSuppression;
 use crate::suppression_action::L4gSuppressionAction;
-pub use crate::suppression_action::inline_suppression_tokens;
+pub use crate::suppression_action::{
+    inline_suppression_tokens, inline_suppression_tokens_with_newline,
+};
 use biome_analyze::{
     AnalysisFilter, AnalyzerOptions, AnalyzerSignal, ControlFlow, LanguageRoot, MatchQueryParams,
     MetadataRegistry, RuleRegistry,

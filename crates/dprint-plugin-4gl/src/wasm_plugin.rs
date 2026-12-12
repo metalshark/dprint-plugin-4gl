@@ -694,6 +694,85 @@ End
   }
 
   #[test]
+  fn suppression_ranges_select_only_matching_findings() {
+    let text = "Subprog SAMPLE\nLocal Integer FIRST\nLocal Integer SECOND\nLocal Integer THIRD\nEnd\n";
+    let req = request()
+      .with_only(vec!["style/noUnusedLocals".into()])
+      .with_suppression_reason("reviewed")
+      .with_fix_mode(FixMode::Suppressions);
+    let outside = req.clone().with_ranges(vec![ByteRange::new(0, 2).unwrap()]);
+    assert!(fix(text, &outside).text.is_none());
+    let ranges = ["FIRST", "THIRD"].map(|name| {
+      let start = text.find(name).unwrap() as u32;
+      ByteRange::new(start, start).unwrap()
+    });
+    let result = fix(text, &req.clone().with_ranges(ranges.to_vec()));
+    let fixed = result.text.unwrap();
+    assert_eq!(fixed.matches("# biome-ignore").count(), 2);
+    assert!(fixed.contains("FIRST\nLocal Integer SECOND\n"));
+    assert!(result.analysis.diagnostics.is_empty());
+    let left = lint(&fixed, &req);
+    assert_eq!(left.diagnostics.len(), 1, "{fixed} {left:?}");
+    assert_eq!(slice(&fixed, left.diagnostics[0].range.unwrap()), "SECOND");
+  }
+
+  #[test]
+  fn ranges_follow_the_same_line_across_suppression_passes() {
+    let text = "Local Integer FIRST\nLocal Integer SECOND\n";
+    let req = request()
+      .with_only(vec!["style/noUnusedLocals".into(), "style/useScriptNaming".into()])
+      .with_suppression_reason("reviewed")
+      .with_fix_mode(FixMode::Suppressions)
+      .with_ranges(vec![ByteRange::new(0, 19).unwrap()]);
+    let outcome = fix(text, &req);
+    let fixed = outcome.text.unwrap();
+    assert_eq!(fixed.matches("# biome-ignore").count(), 2);
+    assert!(fixed.ends_with(text));
+    assert!(outcome.analysis.diagnostics.is_empty());
+  }
+
+  #[test]
+  fn suppression_line_endings_and_reasons() {
+    let text = "Subprog SAMPLE\r\nLocal Integer FIRST\r\nLocal Integer SECOND\r\nEnd\r\n";
+    let req = request()
+      .with_only(vec!["style/noUnusedLocals".into()])
+      .with_actions(true)
+      .with_suppression_reason("verified")
+      .with_fix_mode(FixMode::Suppressions);
+    let analysis = lint(text, &req);
+    assert_eq!(analysis.diagnostics.len(), 2);
+    for diagnostic in analysis.diagnostics {
+      assert_eq!(diagnostic.actions.len(), 2);
+      for action in diagnostic.actions {
+        let added = &action.edits[0].replacement;
+        assert!(added.contains("verified"), "{added:?}");
+        assert!(added.contains("\r\n"), "{added:?}");
+      }
+    }
+    let fixed = fix(text, &req).text.unwrap();
+    assert_eq!(fixed.matches("verified\r\n").count(), 2);
+    assert!(!fixed.replace("\r\n", "").contains('\n'));
+  }
+
+  #[test]
+  fn omitted_action_limit_is_unlimited() {
+    use std::fmt::Write;
+    let mut source = String::from("Subprog SAMPLE\n");
+    for i in 0..1002 {
+      writeln!(source, "Local Integer VAR{i}").unwrap();
+    }
+    source.push_str("End\n");
+    let result = lint(
+      &source,
+      &request()
+        .with_only(vec!["style/noUnusedLocals".into()])
+        .with_actions(true),
+    );
+    assert_eq!(result.diagnostics.len(), 1002);
+    assert!(result.diagnostics.iter().all(|d| d.actions.len() == 2));
+  }
+
+  #[test]
   fn fix_all_with_suppressions_suppresses_every_diagnostic() {
     // Diagnostics of two rules: `= null`, and a subprogram over `maxStatements`.
     let text = format!("{EQUALS_NULL}{LONG}");
