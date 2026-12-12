@@ -721,6 +721,30 @@ End
   }
 
   #[test]
+  fn comment_actions_match_tree_edits_across_a_block() {
+    let req = request()
+      .with_only(vec!["style/noCommentedCode".into()])
+      .with_suppression_reason("vérifié")
+      .with_actions(true);
+    for newline in ["\n", "\r\n"] {
+      let text = format!(
+        "\u{feff}# Call FIRST(1){newline}\t# Call SECOND(2){newline}  #WFOO = 3{newline}A = 1 # Call LAST(4){newline}End{newline}"
+      );
+      let result = lint(&text, &req);
+      assert_eq!(result.diagnostics.len(), 4);
+      for diagnostic in result.diagnostics {
+        let edit = &diagnostic.actions[0].edits[0];
+        let mut edited = text.clone();
+        edited.replace_range(
+          edit.range.start() as usize..edit.range.end() as usize,
+          &edit.replacement,
+        );
+        assert_eq!(lint(&edited, &req).diagnostics.len(), 3, "{edited}");
+      }
+    }
+  }
+
+  #[test]
   fn naming_skips_bom_and_stacked_suppressions() {
     let req = request()
       .with_only(vec!["style/useScriptNaming".into()])
