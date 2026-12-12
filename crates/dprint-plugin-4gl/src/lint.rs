@@ -24,6 +24,7 @@ use biome_plugin_types::{
   RuleInfo, Severity, Span, Tag, TextEdit,
 };
 use biome_rowan::{BatchMutation, NodeOrToken, SyntaxElement, SyntaxNode, TextRange, TextSize};
+use std::collections::BTreeMap;
 use std::io;
 
 /// The language identifier and the name Biome shows.
@@ -44,8 +45,7 @@ pub const SHADOW_STACK_BYTES: u32 = 1024 * 1024;
 const MAX_FIX_PASSES: usize = 32;
 
 /// The diagnostics that carry actions when the request names no `maxDiagnostics`: the host's default limit of
-/// diagnostics per file, past which it drops them. Each action's edit costs a pass over the tree, so a file with
-/// thousands of diagnostics would otherwise spend most of its time on actions the host throws away.
+/// diagnostics per file, past which it drops them.
 const DEFAULT_ACTION_LIMIT: usize = 1000;
 
 /// The static description of the language and its rules (`get_lint_info`).
@@ -121,6 +121,9 @@ struct SelectedRule {
 
 /// The rules to run: the enabled ones, or every one `only` names whatever its level, less those `skip` names.
 fn selected_rules(settings: &LinterSettings, request: &LintRequest) -> Result<Vec<SelectedRule>, String> {
+  if !wants(request, AnalysisCategory::Lint) {
+    return Ok(Vec::new());
+  }
   let only = selectors(&request.only)?;
   let skip = selectors(&request.skip)?;
   let matches = |selectors: &[(&str, Option<&str>)], rule: &RuleEntry| {
@@ -218,17 +221,16 @@ fn run_rules(
 /// Lints `input.text` (`lint`, and `get_syntax_diagnostics` with only the `syntax` category).
 pub fn lint_text(request: &LintRequest, input: &LintInput<'_>) -> Result<Analysis, String> {
   check_size(input.text)?;
+  let selected = selected_rules(input.settings, request)?;
+  lint_selected(request, input, &selected)
+}
+
+fn lint_selected(request: &LintRequest, input: &LintInput<'_>, selected: &[SelectedRule]) -> Result<Analysis, String> {
   let syntax = wants(request, AnalysisCategory::Syntax);
   let lint = wants(request, AnalysisCategory::Lint);
-  // The plugin has no assist actions, so a request for those alone has nothing to do.
   if !syntax && !lint {
     return Ok(Analysis::new());
   }
-  let selected = if lint {
-    selected_rules(input.settings, request)?
-  } else {
-    Vec::new()
-  };
   input.check()?;
   let parse = parse_l4g(input.text);
   input.check()?;
@@ -260,17 +262,30 @@ pub fn lint_text(request: &LintRequest, input: &LintInput<'_>) -> Result<Analysi
     }));
   }
   if lint {
+    let mut file_actions = BTreeMap::new();
     run_rules(
       &parse.tree(),
       input,
-      &selected,
+      selected,
       request.suppression_reason.as_deref(),
       |rule, diagnostic, signal| {
         // Rejected signals must neither build actions nor count against the host's action limit.
-        let range = diagnostic.location().span.map(|span| byte_range(text, span));
+        let span = diagnostic.location().span;
+        let range = span.map(|span| byte_range(text, span));
         if wanted(range) {
           let with_actions = request.actions && diagnostics.len() < action_limit;
-          diagnostics.push(convert_signal(text, rule, signal, diagnostic, range, with_actions));
+          let mut converted = convert_signal(text, rule, &diagnostic, range);
+          if with_actions && let Some(rule) = rule {
+            converted = converted.with_actions(signal_actions(
+              text,
+              rule.rule,
+              signal,
+              span,
+              request.suppression_reason.as_deref(),
+              &mut file_actions,
+            ));
+          }
+          diagnostics.push(converted);
         }
       },
     )?;
@@ -289,18 +304,14 @@ pub fn lint_text(request: &LintRequest, input: &LintInput<'_>) -> Result<Analysi
 pub fn fix_text(request: &LintRequest, input: &LintInput<'_>) -> Result<(Option<String>, Analysis), String> {
   check_size(input.text)?;
   let mode = request.fix_mode.unwrap_or(FixMode::Safe);
-  let selected = if wants(request, AnalysisCategory::Lint) {
-    selected_rules(input.settings, request)?
-  } else {
-    Vec::new()
-  };
+  let selected = selected_rules(input.settings, request)?;
   // Suppressions are available even when none of the selected rules declares a fix.
   if mode != FixMode::Suppressions
     && selected
       .iter()
       .all(|enabled| matches!(enabled.rule.fix_kind, FixKind::None))
   {
-    return Ok((None, lint_text(request, input)?));
+    return Ok((None, lint_selected(request, input, &selected)?));
   }
   let mut text = input.text.to_string();
   // In suppression mode, the rule diagnostics of the previous pass and the text it started from: when this pass has
@@ -372,7 +383,7 @@ pub fn fix_text(request: &LintRequest, input: &LintInput<'_>) -> Result<(Option<
     }
     text = fixed;
   }
-  let analysis = lint_text(request, &LintInput { text: &text, ..*input })?;
+  let analysis = lint_selected(request, &LintInput { text: &text, ..*input }, &selected)?;
   Ok(((text != input.text).then_some(text), analysis))
 }
 
@@ -404,13 +415,17 @@ fn action_edit(text: &str, action: &AnalyzerAction<L4gLanguage>) -> Option<(std:
   let new_range = TextRange::new(TextSize::try_from(start).ok()?, TextSize::try_from(new_end).ok()?);
   let new = text_in(&tree, new_range);
   let old = text.get(start..old_end)?;
+  Some(trim_edit(start, old, &new))
+}
+
+fn trim_edit(start: usize, old: &str, new: &str) -> (std::ops::Range<usize>, String) {
   // Trim what the old and new text share at both ends, on character boundaries.
   let prefix = old
     .char_indices()
     .zip(new.chars())
     .find(|((_, a), b)| a != b)
     .map_or(old.len().min(new.len()), |((index, _), _)| index);
-  let prefix = floor_boundary(&new, floor_boundary(old, prefix));
+  let prefix = floor_boundary(new, floor_boundary(old, prefix));
   let suffix = old[prefix..]
     .chars()
     .rev()
@@ -419,7 +434,7 @@ fn action_edit(text: &str, action: &AnalyzerAction<L4gLanguage>) -> Option<(std:
     .map(|(a, _)| a.len_utf8())
     .sum::<usize>();
   let replacement = new[prefix..new.len() - suffix].to_string();
-  Some((start + prefix..old_end - suffix, replacement))
+  (start + prefix..start + old.len() - suffix, replacement)
 }
 
 /// Where `new` differs from `old`: the start, and the end of the changed part in each. A mutation shares every
@@ -544,13 +559,11 @@ fn severity(severity: biome_diagnostics::Severity) -> Severity {
 fn convert_signal(
   text: &str,
   rule: Option<&SelectedRule>,
-  signal: &dyn AnalyzerSignal<L4gLanguage>,
-  diagnostic: AnalyzerDiagnostic,
+  diagnostic: &AnalyzerDiagnostic,
   range: Option<ByteRange>,
-  with_actions: bool,
 ) -> Diagnostic {
   let level = rule.map_or_else(|| diagnostic.severity(), |rule| rule.severity);
-  let mut converted = Diagnostic::new(severity(level), message(&PrintDescription(&diagnostic).to_string()));
+  let mut converted = Diagnostic::new(severity(level), message(&PrintDescription(diagnostic).to_string()));
   if let Some(rule) = rule {
     converted = converted.with_category(rule.rule.category.name());
     if let Some(link) = rule.rule.category.link() {
@@ -582,17 +595,58 @@ fn convert_signal(
   if !converted_tags.is_empty() {
     converted = converted.with_tags(converted_tags);
   }
-  if with_actions && let Some(rule) = rule {
-    let actions: Vec<_> = signal
-      .actions(ActionFilter::all())
-      .filter_map(|action| convert_action(text, rule.rule, &action))
-      .collect();
-    converted = converted.with_actions(actions);
-  }
   converted
 }
 
-fn convert_action(text: &str, rule: &RuleEntry, action: &AnalyzerAction<L4gLanguage>) -> Option<Action> {
+/// The whole-file suppression is identical for every finding of this rule in this request.
+/// Biome orders actions as rule fix, inline suppression, then whole-file suppression.
+fn signal_actions(
+  text: &str,
+  rule: &RuleEntry,
+  signal: &dyn AnalyzerSignal<L4gLanguage>,
+  span: Option<TextRange>,
+  reason: Option<&str>,
+  file_actions: &mut BTreeMap<&'static str, Action>,
+) -> Vec<Action> {
+  let category = rule.category.name();
+  let mut filter = ActionFilter::all();
+  if file_actions.contains_key(category) {
+    filter.0.remove(ActionFilter::toplevel_suppression().0);
+  }
+  let mut actions = Vec::new();
+  for action in signal.actions(filter) {
+    let Some(converted) = convert_action(text, rule, &action, span, reason) else {
+      continue;
+    };
+    if action.is_top_level_suppression() {
+      file_actions.insert(category, converted);
+    } else {
+      actions.push(converted);
+    }
+  }
+  if let Some(file) = file_actions.get(category) {
+    actions.push(file.clone());
+  }
+  // Compare the optimized result with a fresh mutation for every action in tests.
+  // Omitting the span forces the general tree diff even for inline suppressions.
+  #[cfg(test)]
+  assert_eq!(
+    actions,
+    signal
+      .actions(ActionFilter::all())
+      .filter_map(|action| convert_action(text, rule, &action, None, reason))
+      .collect::<Vec<_>>()
+  );
+  actions
+}
+
+fn convert_action(
+  text: &str,
+  rule: &RuleEntry,
+  action: &AnalyzerAction<L4gLanguage>,
+  span: Option<TextRange>,
+  reason: Option<&str>,
+) -> Option<Action> {
   let kind = if action.is_inline_suppression() {
     "quickFix.suppressRule.inline"
   } else if action.is_top_level_suppression() {
@@ -604,7 +658,16 @@ fn convert_action(text: &str, rule: &RuleEntry, action: &AnalyzerAction<L4gLangu
     biome_diagnostics::Applicability::Always => Applicability::Always,
     biome_diagnostics::Applicability::MaybeIncorrect => Applicability::MaybeIncorrect,
   };
-  let (range, replacement) = action_edit(text, action)?;
+  let inline = if action.is_inline_suppression() {
+    span
+      .and_then(|range| {
+        biome_l4g_analyze::inline_suppression_tokens(action.mutation.root(), range, rule.category.name(), reason)
+      })
+      .map(|(old, new)| trim_edit(usize::from(old.text_range().start()), old.text(), new.text()))
+  } else {
+    None
+  };
+  let (range, replacement) = inline.or_else(|| action_edit(text, action))?;
   let edit = TextEdit::new(
     byte_range(
       text,

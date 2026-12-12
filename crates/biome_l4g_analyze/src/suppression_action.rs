@@ -48,41 +48,77 @@ impl SuppressionAction for L4gSuppressionAction {
             ..
         } = apply_suppression;
 
-        // A line suppression covers the line below it, and suppression comments directly above one another all cover
-        // the first line under them. So the comment goes directly above the line the diagnostic starts on, indented
-        // like it: the token's own line, or a comment line in its leading trivia (`noCommentedCode`, a header).
-        let pieces: Vec<_> = token.leading_trivia().pieces().collect();
-        let start = diagnostic_text_range.start();
-        let on_comment = pieces
-            .iter()
-            .position(|piece| piece.is_comments() && piece.text_range().contains_inclusive(start));
-        let line_start = pieces[..on_comment.unwrap_or(pieces.len())]
-            .iter()
-            .rposition(|piece| piece.is_newline())
-            .map_or(0, |index| index + 1);
-        let suppression_comment = format!("# {suppression_text}: {suppression_reason}");
-        let mut trivia: Vec<(TriviaPieceKind, &str)> = pieces[..line_start]
-            .iter()
-            .map(|piece| (piece.kind(), piece.text()))
-            .collect();
-        trivia.extend(
-            pieces[line_start..]
-                .iter()
-                .take_while(|piece| piece.is_whitespace())
-                .map(|piece| (piece.kind(), piece.text())),
+        let new_token = suppressed_token(
+            &token,
+            suppression_text,
+            suppression_reason,
+            diagnostic_text_range,
         );
-        trivia.push((TriviaPieceKind::SingleLineComment, &suppression_comment));
-        trivia.push((TriviaPieceKind::Newline, "\n"));
-        trivia.extend(
-            pieces[line_start..]
-                .iter()
-                .map(|piece| (piece.kind(), piece.text())),
-        );
-        let trailing: Vec<_> = token.trailing_trivia().pieces().collect();
-        let new_token = token
-            .clone()
-            .with_leading_trivia(trivia)
-            .with_trailing_trivia(trailing.iter().map(|piece| (piece.kind(), piece.text())));
         mutation.replace_token_discard_trivia(token, new_token);
     }
+}
+
+/// The token replaced by a line suppression and its replacement. The host can
+/// diff this pair without committing the mutation and rebuilding the tree.
+pub fn inline_suppression_tokens(
+    root: &biome_l4g_syntax::L4gSyntaxNode,
+    range: TextRange,
+    category: &str,
+    reason: Option<&str>,
+) -> Option<(L4gSyntaxToken, L4gSyntaxToken)> {
+    let token =
+        L4gSuppressionAction.get_token_from_offset(root.token_at_offset(range.start()), &range)?;
+    let first = L4gSuppressionAction
+        .find_token_for_inline_suppression(token)?
+        .token_to_apply_suppression;
+    let replacement = suppressed_token(
+        &first,
+        &format!("biome-ignore {category}"),
+        reason.unwrap_or("<explanation>"),
+        &range,
+    );
+    Some((first, replacement))
+}
+
+fn suppressed_token(
+    token: &L4gSyntaxToken,
+    suppression_text: &str,
+    suppression_reason: &str,
+    diagnostic_text_range: &TextRange,
+) -> L4gSyntaxToken {
+    // A line suppression covers the line below it, and suppression comments directly above one another all cover
+    // the first line under them. So the comment goes directly above the line the diagnostic starts on, indented
+    // like it: the token's own line, or a comment line in its leading trivia (`noCommentedCode`, a header).
+    let pieces: Vec<_> = token.leading_trivia().pieces().collect();
+    let start = diagnostic_text_range.start();
+    let on_comment = pieces
+        .iter()
+        .position(|piece| piece.is_comments() && piece.text_range().contains_inclusive(start));
+    let line_start = pieces[..on_comment.unwrap_or(pieces.len())]
+        .iter()
+        .rposition(|piece| piece.is_newline())
+        .map_or(0, |index| index + 1);
+    let suppression_comment = format!("# {suppression_text}: {suppression_reason}");
+    let mut trivia: Vec<(TriviaPieceKind, &str)> = pieces[..line_start]
+        .iter()
+        .map(|piece| (piece.kind(), piece.text()))
+        .collect();
+    trivia.extend(
+        pieces[line_start..]
+            .iter()
+            .take_while(|piece| piece.is_whitespace())
+            .map(|piece| (piece.kind(), piece.text())),
+    );
+    trivia.push((TriviaPieceKind::SingleLineComment, &suppression_comment));
+    trivia.push((TriviaPieceKind::Newline, "\n"));
+    trivia.extend(
+        pieces[line_start..]
+            .iter()
+            .map(|piece| (piece.kind(), piece.text())),
+    );
+    let trailing: Vec<_> = token.trailing_trivia().pieces().collect();
+    token
+        .clone()
+        .with_leading_trivia(trivia)
+        .with_trailing_trivia(trailing.iter().map(|piece| (piece.kind(), piece.text())))
 }
