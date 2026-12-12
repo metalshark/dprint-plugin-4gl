@@ -247,13 +247,21 @@ impl<'a> SqlView<'a> {
                 let start = i + 1;
                 let end = (start..self.toks.len())
                     .find(|&j| {
-                        self.toks[j].depth == depth
-                            && (self.is_punct(j, ")")
-                                || self.is_punct(j, ";")
-                                || self.is_word(j, "UNION")
-                                || self.is_word(j, "HAVING")
-                                || ((self.is_word(j, "ORDER") || self.is_word(j, "GROUP"))
-                                    && self.is_word(j + 1, "BY")))
+                        let token = &self.toks[j];
+                        if token.depth != depth {
+                            return false;
+                        }
+                        match token.kind {
+                            SqlTokenKind::Punct => matches!(token.text(self.text), ")" | ";"),
+                            // The shortest clause terminators here are five bytes.
+                            SqlTokenKind::Word if token.range.len() >= 5 => {
+                                self.is_word(j, "UNION")
+                                    || self.is_word(j, "HAVING")
+                                    || ((self.is_word(j, "ORDER") || self.is_word(j, "GROUP"))
+                                        && self.is_word(j + 1, "BY"))
+                            }
+                            _ => false,
+                        }
                     })
                     .unwrap_or(self.toks.len());
                 start..end
@@ -344,6 +352,11 @@ impl<'a> SqlView<'a> {
     }
 
     fn same_column(&self, a: Range<usize>, b: Range<usize>) -> bool {
+        if a.len() == 1 && b.len() == 1 {
+            return self
+                .identifier(a.start)
+                .eq_ignore_ascii_case(self.identifier(b.start));
+        }
         a.len() == b.len()
             && a.zip(b)
                 .step_by(2)
