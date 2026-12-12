@@ -53,6 +53,7 @@ impl SuppressionAction for L4gSuppressionAction {
             suppression_text,
             suppression_reason,
             diagnostic_text_range,
+            "\n",
         );
         mutation.replace_token_discard_trivia(token, new_token);
     }
@@ -66,6 +67,17 @@ pub fn inline_suppression_tokens(
     category: &str,
     reason: Option<&str>,
 ) -> Option<(L4gSyntaxToken, L4gSyntaxToken)> {
+    inline_suppression_tokens_with_newline(root, range, category, reason, "\n")
+}
+
+/// Like [`inline_suppression_tokens`], using the line ending of the host document.
+pub fn inline_suppression_tokens_with_newline(
+    root: &biome_l4g_syntax::L4gSyntaxNode,
+    range: TextRange,
+    category: &str,
+    reason: Option<&str>,
+    newline: &str,
+) -> Option<(L4gSyntaxToken, L4gSyntaxToken)> {
     let token =
         L4gSuppressionAction.get_token_from_offset(root.token_at_offset(range.start()), &range)?;
     let first = L4gSuppressionAction
@@ -76,6 +88,7 @@ pub fn inline_suppression_tokens(
         &format!("biome-ignore {category}"),
         reason.unwrap_or("<explanation>"),
         &range,
+        newline,
     );
     Some((first, replacement))
 }
@@ -85,6 +98,7 @@ fn suppressed_token(
     suppression_text: &str,
     suppression_reason: &str,
     diagnostic_text_range: &TextRange,
+    newline: &str,
 ) -> L4gSyntaxToken {
     // A line suppression covers the line below it, and suppression comments directly above one another all cover
     // the first line under them. So the comment goes directly above the line the diagnostic starts on, indented
@@ -110,7 +124,7 @@ fn suppressed_token(
             .map(|piece| (piece.kind(), piece.text())),
     );
     trivia.push((TriviaPieceKind::SingleLineComment, &suppression_comment));
-    trivia.push((TriviaPieceKind::Newline, "\n"));
+    trivia.push((TriviaPieceKind::Newline, newline));
     trivia.extend(
         pieces[line_start..]
             .iter()
