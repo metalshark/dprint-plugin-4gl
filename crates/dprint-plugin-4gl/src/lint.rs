@@ -270,21 +270,57 @@ fn indexed_ranges_match_inclusive_intersection() {
 #[derive(Default)]
 struct FixPass {
   batch: Option<BatchMutation<L4gLanguage>>,
+  placements: BTreeMap<&'static str, Placement>,
   edits: Vec<TextEdit>,
   findings: usize,
 }
 
+struct Placement {
+  offset: TextSize,
+  old: L4gSyntaxToken,
+  new: L4gSyntaxToken,
+}
+
 impl FixPass {
-  // Keep Biome's collision order for whole files. Ranged passes need individual
-  // edit offsets instead, so that we can track selections across passes.
   fn suppress(
     &mut self,
+    text: &str,
     root: &SyntaxNode<L4gLanguage>,
     span: TextRange,
-    category: &str,
+    category: &'static str,
     comments: CommentOptions<'_>,
+    ranged: bool,
   ) {
-    if let Some((old, new)) = comments.tokens(root, span, category) {
+    let offset = span.start();
+    let (old, new) = if let Some(last) = self.placements.get_mut(category)
+      && same_line(text, last.offset, offset)
+    {
+      last.offset = offset;
+      if ranged {
+        return;
+      }
+      // BatchMutation uses every entry to order collisions between rules.
+      // Reuse the tokens but keep the original number and order of entries.
+      (last.old.clone(), last.new.clone())
+    } else {
+      let Some((old, new)) = comments.tokens(root, span, category) else {
+        return;
+      };
+      self.placements.insert(
+        category,
+        Placement {
+          offset,
+          old: old.clone(),
+          new: new.clone(),
+        },
+      );
+      (old, new)
+    };
+    if ranged {
+      if let Some(edit) = token_edit(text, &old, &new) {
+        self.edits.push(edit);
+      }
+    } else {
       self
         .batch
         .get_or_insert_with(|| BatchMutation::new(root.clone()))
@@ -361,11 +397,7 @@ fn lint_selected(
               if mode == FixMode::Suppressions {
                 if let Some(span) = span {
                   let category = rule.rule.category.name();
-                  if ranges.is_empty() {
-                    pass.suppress(&root, span, category, comments);
-                  } else if let Some(edit) = inline_edit(text, &root, span, category, comments) {
-                    pass.edits.push(edit);
-                  }
+                  pass.suppress(text, &root, span, category, comments, !ranges.is_empty());
                 }
               } else if let Some(edit) = rule_edit(text, signal, mode) {
                 pass.edits.push(edit);
@@ -722,11 +754,25 @@ impl CommentOptions<'_> {
   }
 }
 
-/// Per rule and request. Only the inline edit varies between findings.
+/// Compare consecutive offsets so a long declaration is scanned only once.
+/// Out-of-order findings fall back to computing placement from the tree.
+fn same_line(text: &str, previous: TextSize, current: TextSize) -> bool {
+  text
+    .get(usize::from(previous)..usize::from(current))
+    .is_some_and(|between| !between.contains(['\r', '\n']))
+}
+
+struct InlineAction {
+  root: SyntaxNode<L4gLanguage>,
+  offset: TextSize,
+  action: Action,
+}
+
+/// Per rule and request. Findings on the same line share both actions.
 #[derive(Default)]
 struct Suppressions {
   file: Option<Action>,
-  inline: Option<(SyntaxNode<L4gLanguage>, Action)>,
+  inline: Option<InlineAction>,
 }
 
 fn signal_actions(
@@ -743,11 +789,15 @@ fn signal_actions(
   if cached.file.is_some() {
     filter.0.remove(ActionFilter::toplevel_suppression().0);
   }
-  let inline = cached.inline.as_ref().and_then(|(root, template)| {
-    let edit = inline_edit(text, root, span?, category, comments)?;
-    let mut action = template.clone();
-    action.edits.push(edit);
-    Some(action)
+  let inline = cached.inline.as_mut().and_then(|last| {
+    let span = span?;
+    if !same_line(text, last.offset, span.start()) {
+      let edit = inline_edit(text, &last.root, span, category, comments)?;
+      last.action.edits.clear();
+      last.action.edits.push(edit);
+    }
+    last.offset = span.start();
+    Some(last.action.clone())
   });
   if inline.is_some() {
     filter.0.remove(ActionFilter::inline_suppression().0);
@@ -764,10 +814,14 @@ fn signal_actions(
       if action.is_top_level_suppression() {
         cached.file = Some(converted);
       } else {
-        if action.is_inline_suppression() {
-          let mut template = converted.clone();
-          template.edits = Vec::new();
-          cached.inline = Some((action.mutation.root().clone(), template));
+        if action.is_inline_suppression()
+          && let Some(span) = span
+        {
+          cached.inline = Some(InlineAction {
+            root: action.mutation.root().clone(),
+            offset: span.start(),
+            action: converted.clone(),
+          });
         }
         actions.push(converted);
       }
@@ -797,6 +851,10 @@ fn inline_edit(
   comments: CommentOptions<'_>,
 ) -> Option<TextEdit> {
   let (old, new) = comments.tokens(root, span, category)?;
+  token_edit(text, &old, &new)
+}
+
+fn token_edit(text: &str, old: &L4gSyntaxToken, new: &L4gSyntaxToken) -> Option<TextEdit> {
   text_edit(
     text,
     trim_edit(usize::from(old.text_range().start()), old.text(), new.text()),

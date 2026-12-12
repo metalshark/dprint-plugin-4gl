@@ -65,6 +65,25 @@ fn lint_scaling() {
           .all(|diagnostic| diagnostic.actions.len() == 2)
       );
     });
+    let single_line = locals
+      .replace("\nLocal Integer ", ", ")
+      .replacen(", ", "\nLocal Integer ", 1);
+    let single_input = LintInput {
+      text: &single_line,
+      ..input
+    };
+    measure("same line actions", n, || {
+      assert_eq!(lint_text(&all, &single_input).unwrap().diagnostics.len(), n);
+    });
+    let suppress_line = unused
+      .clone()
+      .with_fix_mode(FixMode::Suppressions)
+      .with_suppression_reason("reviewed");
+    measure("same line suppressions", n, || {
+      let (text, analysis) = fix_text(&suppress_line, &single_input).unwrap();
+      assert_eq!(text.unwrap().matches("# biome-ignore").count(), 1);
+      assert!(analysis.diagnostics.is_empty());
+    });
     measure("unchanged fix", n, || {
       let (text, analysis) = fix_text(&unused, &input).unwrap();
       assert!(text.is_none());
@@ -101,7 +120,7 @@ fn lint_scaling() {
           .is_empty()
       );
     });
-    let mut suffixes = String::from("Subprog SAMPLE\n");
+    let mut suffixes = String::from("Subprog SAMPLE\nLocal Integer EXTRAITEMB\n");
     for i in 0..n {
       writeln!(suffixes, "Local Integer COU{i:04}AAA\nCOU{i:04}BBB = 1").unwrap();
     }

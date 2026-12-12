@@ -27,40 +27,58 @@ fn suffix_mask(name: &str, count: usize) -> u64 {
         .fold(0, |bits, ch| bits | 1_u64.wrapping_shl(ch as u32))
 }
 
+/// Names arrive in prefix, length and lexical order. Keep the suffix mask
+/// local to each prefix and length so unrelated names cannot defeat it.
 #[derive(Default)]
 struct Candidates<'a> {
     names: Vec<&'a Binding>,
+    groups: Vec<NameGroup<'a>>,
+}
+
+struct NameGroup<'a> {
+    key: (&'a str, usize),
+    range: std::ops::Range<usize>,
     endings: u64,
 }
 
 impl<'a> Candidates<'a> {
     fn push(&mut self, binding: &'a Binding) {
-        self.endings |= suffix_mask(&binding.name, 3);
+        let key = near_key(&binding.name);
+        let ending = suffix_mask(&binding.name, 3);
+        let start = self.names.len();
         self.names.push(binding);
+        if let Some(last) = self.groups.last_mut()
+            && last.key == key
+        {
+            last.range.end += 1;
+            last.endings |= ending;
+        } else {
+            self.groups.push(NameGroup {
+                key,
+                range: start..start + 1,
+                endings: ending,
+            });
+        }
     }
 
     fn suggest(&self, name: &str) -> Option<&'a Binding> {
-        if self.endings & suffix_mask(name, 5) == 0 {
-            return None;
-        }
-        near_miss(&self.names, name)
+        let prefix = name.get(..3)?;
+        let low = (prefix, name.len().saturating_sub(2));
+        let high = (prefix, name.len() + 2);
+        let start = self.groups.partition_point(|group| group.key < low);
+        let ending = suffix_mask(name, 5);
+        self.groups[start..]
+            .iter()
+            .take_while(|group| group.key <= high)
+            .filter(|group| group.endings & ending != 0)
+            .find_map(|group| near_miss(&self.names[group.range.clone()], name))
     }
 }
 
-/// Search one visibility group. Names of the same length are sorted lexically
-/// for pruning, but ties still go to the earliest declaration.
+/// The first matching length wins. Within it, prefer the earliest declaration.
 fn near_miss<'a>(mut candidates: &[&'a Binding], name: &str) -> Option<&'a Binding> {
-    let prefix = name.get(..3)?;
-    let low = (prefix, name.len().saturating_sub(2));
-    let high = (prefix, name.len() + 2);
-    let start = candidates.partition_point(|b| near_key(&b.name) < low);
-    candidates = &candidates[start..];
     let mut best: Option<&Binding> = None;
     while let Some((&candidate, rest)) = candidates.split_first() {
-        let key = near_key(&candidate.name);
-        if key > high || best.is_some_and(|b| b.name.len() < candidate.name.len()) {
-            break;
-        }
         candidates = rest;
         if best.is_some_and(|b| b.id <= candidate.id) {
             continue;
@@ -69,9 +87,7 @@ fn near_miss<'a>(mut candidates: &[&'a Binding], name: &str) -> Option<&'a Bindi
             Ok(1 | 2) => best = Some(candidate),
             Ok(_) => {}
             Err(rejected) => {
-                // Only within this length bucket are equal prefixes contiguous.
-                let same_prefix =
-                    |b: &&Binding| near_key(&b.name) == key && b.name.starts_with(rejected);
+                let same_prefix = |b: &&Binding| b.name.starts_with(rejected);
                 if rest.first().is_some_and(same_prefix) {
                     candidates = &rest[rest.partition_point(same_prefix)..];
                 }
@@ -292,17 +308,19 @@ fn prefix_pruning_agrees_with_a_full_search() {
         )
         .unwrap();
     }
-    source.push_str("End\n");
+    source.push_str("Local Integer EXTRAITEMZ\nEnd\n");
     let parse = biome_l4g_parser::parse_l4g(&source);
     assert!(parse.diagnostics().is_empty());
     let model = biome_l4g_semantic::semantic_model(&parse.tree());
     let mut bindings: Vec<_> = model.bindings().iter().collect();
-    assert_eq!(bindings.len(), 512);
+    assert_eq!(bindings.len(), 513);
     bindings.sort_unstable_by_key(|b| (near_key(&b.name), &b.name, b.id));
     let mut index = Candidates::default();
     for binding in &bindings {
         index.push(binding);
     }
+    assert_eq!(index.groups.len(), 3);
+    assert_eq!(index.groups[0].endings & suffix_mask("Z", 1), 0);
     for i in 0..32 {
         for name in [
             format!("ABC{i:02X}"),
