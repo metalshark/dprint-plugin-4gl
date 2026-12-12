@@ -6,10 +6,10 @@ use crate::continuation::display_width;
 use crate::line::{Before, WrittenLine};
 
 /// Aligns the lines of one run. A line without `cells` (a declaration that wraps) is left as it is.
-pub(crate) fn align_run(lines: &mut [&mut WrittenLine]) {
+pub(crate) fn align_run(run: &mut [(usize, Vec<WrittenLine>)]) {
     // First pass: the width of each column, over the cells that are not last and not empty.
     let mut widths: Vec<usize> = Vec::new();
-    for line in lines.iter() {
+    for line in run.iter().flat_map(|(_, lines)| lines) {
         if let Some(c) = &line.cells {
             for (k, col) in c.cols.iter().enumerate() {
                 if k + 1 < c.cols.len() && !col.is_empty() {
@@ -23,8 +23,8 @@ pub(crate) fn align_run(lines: &mut [&mut WrittenLine]) {
     }
     // Second pass: the blanks that pad each cell to its column. An empty cell keeps its column width when another
     // row fills the column, so names line up.
-    for line in lines.iter_mut() {
-        let WrittenLine { layouts, cells } = &mut **line;
+    for line in run.iter_mut().flat_map(|(_, lines)| lines) {
+        let WrittenLine { layouts, cells } = line;
         let Some(c) = cells.as_ref() else {
             continue;
         };
