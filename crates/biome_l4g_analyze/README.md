@@ -180,7 +180,7 @@ Disallow a backup or old copy kept as a script. Recommended.
 
 #### `noCommentedCode`
 
-Disallow commented-out code. Recommended.
+Disallow commented-out code, including working-variable assignments such as `# WFOO = 1`. Recommended.
 
 #### `noMagicMenuNumber`
 

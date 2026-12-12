@@ -122,19 +122,26 @@ pub(crate) fn is_suppression_comment(text: &str) -> bool {
 /// a diagnostic starts on, so the comments the suppression fix adds for these diagnostics stack above that line and do
 /// not move it.
 pub(crate) fn file_start_range(root: &L4gRoot) -> TextRange {
+    // A BOM is its own token. Preserve byte offsets but exclude it from the
+    // header and suppression checks. Scan only newly appended bytes.
     let mut text = String::new();
     let mut line_start = 0;
     let mut tokens = root.syntax().descendants_tokens(Direction::Next);
-    let line_end = loop {
-        match text[line_start..].find('\n') {
-            Some(index) if is_suppression_comment(&text[line_start..line_start + index]) => {
-                line_start += index + 1;
+    let line_end = 'line: loop {
+        let Some(token) = tokens.next() else {
+            break text.len();
+        };
+        let previous = text.len();
+        text.push_str(token.text());
+        if token.kind() == L4gSyntaxKind::UNICODE_BOM && previous == 0 {
+            line_start = text.len();
+        }
+        for (offset, _) in text[previous..].match_indices('\n') {
+            let end = previous + offset;
+            if !is_suppression_comment(&text[line_start..end]) {
+                break 'line end;
             }
-            Some(index) => break line_start + index,
-            None => match tokens.next() {
-                Some(token) => text.push_str(&token.to_string()),
-                None => break text.len(),
-            },
+            line_start = end + 1;
         }
     };
     let line = &text[line_start..line_end];

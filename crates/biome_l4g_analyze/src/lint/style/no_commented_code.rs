@@ -12,7 +12,7 @@ use crate::utils::comments;
 /// or a semicolon.
 static CODE_COMMENT: LazyLock<Regex> = LazyLock::new(|| {
     Regex::new(
-        r"^(Call|Write|Rewrite|Delete|Read|If|Endif|Local|Value|Return|Execsql|WX|W[A-Z]+\s*=|Trbegin|Commit)\b.*(\(|=|;)",
+        r"^(?:W[A-Z]+\s*=|(?:Call|Write|Rewrite|Delete|Read|If|Endif|Local|Value|Return|Execsql|WX|Trbegin|Commit)\b.*[=(;])",
     )
     .unwrap()
 });
