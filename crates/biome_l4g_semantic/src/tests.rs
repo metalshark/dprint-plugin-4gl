@@ -688,6 +688,7 @@ End
     assert!(taint.is_marked("term"));
     assert!(taint.is_marked_text("TERM"));
     assert!(taint.is_marked_text("COPY1"));
+    assert!(taint.is_marked_text("CoPy1"));
     // An Integer input cannot carry a quote: it taints, but not as text.
     assert!(taint.is_marked("LIMITV"));
     assert!(!taint.is_marked_text("LIMITV"));

@@ -226,9 +226,7 @@ fn condition(
     if !(evaluated || CONDITION_TEXT.is_match(&literals)) {
         return None;
     }
-    let reads_input = identifiers(assignment_rhs(&text))
-        .iter()
-        .any(|n| model.taint().is_marked_text(n));
+    let reads_input = identifiers(assignment_rhs(&text)).any(|n| model.taint().is_marked_text(n));
     reads_input.then(|| FilterFromInput::Condition {
         range: assignment.syntax().text_trimmed_range(),
         name,
@@ -240,7 +238,5 @@ fn condition(
 fn joins_input(model: &SemanticModel, text: &str, needle: &Regex) -> bool {
     needle.is_match(text)
         && JOINED_LITERAL.is_match(text)
-        && identifiers(text)
-            .iter()
-            .any(|n| model.taint().is_marked_text(n))
+        && identifiers(text).any(|n| model.taint().is_marked_text(n))
 }
