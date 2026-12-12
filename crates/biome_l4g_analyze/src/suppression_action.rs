@@ -15,24 +15,26 @@ impl SuppressionAction for L4gSuppressionAction {
         &self,
         token: L4gSyntaxToken,
     ) -> Option<ApplySuppression<Self::Language>> {
-        let mut apply_suppression = ApplySuppression {
-            token_has_trailing_comments: false,
-            token_to_apply_suppression: token.clone(),
-            should_insert_leading_newline: false,
+        // Neither an EOL nor the file's byte order mark belongs to the next line.
+        let mut first = if token.kind() == L4gSyntaxKind::UNICODE_BOM {
+            token.next_token()?
+        } else {
+            token
         };
-
-        // Find the token at the start of the suppressed token's line. A line end is a token of its own in this language,
-        // so the line starts after the previous `EOL` token.
-        let mut current_token = token;
-        while let Some(prev_token) = current_token.prev_token() {
-            if prev_token.kind() == L4gSyntaxKind::EOL {
+        while let Some(previous) = first.prev_token() {
+            if matches!(
+                previous.kind(),
+                L4gSyntaxKind::EOL | L4gSyntaxKind::UNICODE_BOM
+            ) {
                 break;
             }
-            current_token = prev_token;
+            first = previous;
         }
-
-        apply_suppression.token_to_apply_suppression = current_token;
-        Some(apply_suppression)
+        Some(ApplySuppression {
+            token_has_trailing_comments: false,
+            token_to_apply_suppression: first,
+            should_insert_leading_newline: false,
+        })
     }
 
     fn apply_inline_suppression(
@@ -93,6 +95,18 @@ pub fn inline_suppression_tokens_with_newline(
     Some((first, replacement))
 }
 
+/// A line comment must never carry a line break from the host's reason.
+pub fn single_line_reason(reason: &str) -> std::borrow::Cow<'_, str> {
+    if reason.contains(['\r', '\n']) {
+        reason
+            .replace("\r\n", " ")
+            .replace(['\r', '\n'], " ")
+            .into()
+    } else {
+        reason.into()
+    }
+}
+
 fn suppressed_token(
     token: &L4gSyntaxToken,
     suppression_text: &str,
@@ -112,6 +126,7 @@ fn suppressed_token(
         .iter()
         .rposition(|piece| piece.is_newline())
         .map_or(0, |index| index + 1);
+    let suppression_reason = single_line_reason(suppression_reason);
     let suppression_comment = format!("# {suppression_text}: {suppression_reason}");
     let mut trivia: Vec<(TriviaPieceKind, &str)> = pieces[..line_start]
         .iter()

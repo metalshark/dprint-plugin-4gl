@@ -22,7 +22,7 @@ pub use crate::registry::visit_registry;
 pub use crate::suppression::L4gSuppression;
 use crate::suppression_action::L4gSuppressionAction;
 pub use crate::suppression_action::{
-    inline_suppression_tokens, inline_suppression_tokens_with_newline,
+    inline_suppression_tokens, inline_suppression_tokens_with_newline, single_line_reason,
 };
 use biome_analyze::{
     AnalysisFilter, AnalyzerOptions, AnalyzerSignal, ControlFlow, LanguageRoot, MatchQueryParams,
