@@ -50,6 +50,17 @@ fn lint_scaling() {
     measure("excluded actions", n, || {
       assert!(lint_text(&range, &input).unwrap().diagnostics.is_empty());
     });
+    let all = unused.clone().with_actions(true).with_max_diagnostics(2000);
+    measure("all suppression actions", n, || {
+      let analysis = lint_text(&all, &input).unwrap();
+      assert_eq!(analysis.diagnostics.len(), n);
+      assert!(
+        analysis
+          .diagnostics
+          .iter()
+          .all(|diagnostic| diagnostic.actions.len() == 2)
+      );
+    });
     measure("unchanged fix", n, || {
       let (text, analysis) = fix_text(&unused, &input).unwrap();
       assert!(text.is_none());

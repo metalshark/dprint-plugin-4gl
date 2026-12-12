@@ -603,7 +603,12 @@ mod lint_tests {
     assert!(!diagnostics[0].actions.is_empty());
     assert!(diagnostics[1].actions.is_empty());
     let unlimited = lint(&text, &request().with_actions(true));
-    assert!(unlimited.diagnostics.iter().all(|d| !d.actions.is_empty()));
+    let first = &unlimited.diagnostics[0].actions;
+    let second = &unlimited.diagnostics[1].actions;
+    assert_eq!(first.len(), 2);
+    assert_eq!(second.len(), 2);
+    assert_ne!(first[0].edits, second[0].edits);
+    assert_eq!(first[1], second[1]);
   }
 
   fn fix_with(text: &str, config: &Configuration, request: &LintRequest) -> biome_plugin_sdk::FixOutcome {
@@ -744,6 +749,8 @@ mod lint_tests {
     for path in files {
       let text = std::fs::read_to_string(&path).unwrap();
       let path = Path::new(path.file_name().unwrap());
+      // Exercise the action equivalence check on all rules before suppressing them.
+      lint_with(&text, &config, &suppress.clone().with_actions(true)).unwrap();
       let outcome = fix_at(path, &text);
       let left: Vec<_> = outcome
         .analysis
