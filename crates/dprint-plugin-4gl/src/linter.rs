@@ -37,7 +37,7 @@ use biome_l4g_analyze::options::{
   UseServiceAccessCheckOptions,
 };
 use biome_l4g_syntax::L4gLanguage;
-use biome_plugin_types::ConfigIssue;
+use biome_plugin_sdk::types::ConfigIssue;
 use dprint_core::configuration::{ConfigKeyMap, ConfigKeyValue};
 use serde::de::DeserializeOwned;
 use std::sync::LazyLock;
@@ -460,7 +460,7 @@ fn new_issue(path: &[&str], message: impl Into<String>) -> ConfigIssue {
   if !message.ends_with(['.', '?', '!']) {
     message.push('.');
   }
-  ConfigIssue::new(path, biome_plugin_types::Severity::Error, message)
+  ConfigIssue::new(path, biome_plugin_sdk::types::Severity::Error, message)
 }
 
 /// `issue` with a "Did you mean" hint when one known key is close to `key`: the same but for case, or at most two

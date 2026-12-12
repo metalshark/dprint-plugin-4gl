@@ -16,10 +16,6 @@ pub mod linter;
 /// `wasm` feature (the handler trait comes with that feature).
 #[cfg(all(feature = "wasm", any(test, all(target_arch = "wasm32", target_os = "unknown"))))]
 mod wasm_plugin;
-// A native build with the `wasm` feature (`--all-features`) leaves the handler out, and with it the SDK's one use,
-// which cargo would report as an unused dependency.
-#[cfg(feature = "wasm")]
-use biome_plugin_sdk as _;
 
 pub use configuration::{Configuration, resolve_config};
 pub use format_text::{FormatFailure, MAX_FILE_BYTES, decode, format_text};

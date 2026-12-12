@@ -1,5 +1,5 @@
 //! The plugin handler: dprint's plugin information, configuration resolution and `format`, and the Biome lint
-//! extension (`lint`, `fix_all`, `debug_tree` and `get_config_issues`), whose exports come from the vendored
+//! extension (`lint`, `fix_all`, `debug_tree` and `get_config_issues`), whose exports come from
 //! `biome_plugin_sdk`.
 //!
 //! The handler is stateless: each call parses from scratch, and nothing is kept between files.
@@ -8,8 +8,8 @@ use crate::configuration::{Configuration, resolve_config};
 use crate::format_text::{FormatFailure, decode, format_text};
 use crate::lint::{LintInput, debug_tree, fix_text, lint_info, lint_text};
 use crate::linter::linter_issues;
+use biome_plugin_sdk::types::{Analysis, ConfigIssue, LintInfo, LintInfoRequest, LintRequest};
 use biome_plugin_sdk::{AnalysisInput, FixOutcome, LintHandler};
-use biome_plugin_types::{Analysis, ConfigIssue, LintInfo, LintInfoRequest, LintRequest};
 use dprint_core::configuration::{ConfigKeyMap, GlobalConfiguration};
 use dprint_core::plugins::{
   CheckConfigUpdatesMessage, ConfigChange, FileMatchingInfo, FormatError, FormatResult, PluginInfo,
@@ -239,10 +239,10 @@ mod lint_tests {
   use super::L4gPluginHandler;
   use crate::configuration::{Configuration, resolve_config};
   use crate::format_text::MAX_FILE_BYTES;
-  use biome_plugin_sdk::{AnalysisInput, LINT_VERSION, LintHandler};
-  use biome_plugin_types::{
+  use biome_plugin_sdk::types::{
     Analysis, AnalysisCategory, ByteRange, FixKind, FixMode, LintInfoRequest, LintRequest, RuleKind, Severity,
   };
+  use biome_plugin_sdk::{AnalysisInput, LINT_VERSION, LintHandler};
   use dprint_core::configuration::{ConfigKeyMap, GlobalConfiguration};
   use dprint_core::plugins::{CancellationToken, NullCancellationToken};
   use std::path::Path;
@@ -310,7 +310,7 @@ mod lint_tests {
       Some(crate::lint::FORMAT_MEMORY_PER_INPUT_BYTE)
     );
     assert_eq!(info.shadow_stack_bytes, Some(1024 * 1024));
-    assert_eq!(info.global_keys, [biome_plugin_types::GlobalKey::FormatWithErrors]);
+    assert_eq!(info.global_keys, [biome_plugin_sdk::types::GlobalKey::FormatWithErrors]);
     assert_eq!(
       info.report_url.as_deref(),
       Some("https://github.com/metalshark/dprint-plugin-4gl/issues")

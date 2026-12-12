@@ -5,7 +5,7 @@ only points.
 
 ## Facts
 
-- Product: a dprint plugin, `plugin.wasm` (`wasm32-unknown-unknown`, dprint schema 4). Config key `l4g`, files `*.src`. The same module is a language plugin for the Biome fork (lint extension version 1, written with `vendor/biome_plugin_sdk`); released Biome cannot load it.
+- Product: a dprint plugin, `plugin.wasm` (`wasm32-unknown-unknown`, dprint schema 4). Config key `l4g`, files `*.src`. The same module is a language plugin for the Biome fork (lint extension version 1, written with `biome_plugin_sdk`); released Biome cannot load it.
 - The module imports only `dprint.host_has_cancelled`: no WASI, clocks, randomness, file system or threads (`scripts/check-wasm-guest.sh` fails otherwise).
 - Input: UTF-8 only, at most 4 MiB (`MAX_FILE_BYTES`); anything else is an error and the file is unchanged.
 - Parse errors: the parser keeps every diagnostic; the plugin reports the count and the first ten, and formats anyway only with `formatWithErrors`.
@@ -15,7 +15,7 @@ only points.
 - Cancellation is checked between decode, parse and format (and parse, analyze and each fix pass when linting), not inside them.
 - A panic or out-of-memory is a wasm trap that stops the whole dprint run: return a `FormatFailure` instead.
 - Layout lives in `biome_l4g_formatter` and the rules in `biome_l4g_analyze`; dprint keys, the `linter` key, `schema.json`, the lint extension and host policy live in `dprint-plugin-4gl`.
-- Never edit `vendor/biome_plugin_*`: it is the fork's code byte for byte; refresh it as `vendor/README.md` says.
+- Pin the Biome plugin SDK by full Git revision in the workspace manifest. Use `biome_plugin_sdk::types` for the shared lint protocol.
 - Never edit `**/generated/**`; run the codegen commands. Touch `tests/spec_tests.rs` after adding or deleting a fixture.
 - No site or customer names, code or data anywhere: the pre-push scanner and CI refuse them.
 - Git history is the changelog. There is no `CHANGELOG.md`, `ARCHITECTURE.md` or `DECISIONS.md`; an ADR is one file under `docs/adr/`.
