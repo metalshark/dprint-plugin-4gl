@@ -52,7 +52,7 @@ Require a `Rollback` in a script that opens a transaction. Recommended.
 
 #### `useWhereOnUpdateDelete`
 
-Require a `WHERE` on `UPDATE` and `DELETE`. Recommended.
+Require a `WHERE` on each `UPDATE` and `DELETE`. A filter inside a subquery or across a semicolon does not protect the outer write. Recommended.
 
 ### nursery
 
@@ -68,7 +68,7 @@ Disallow a correlated subquery. Recommended.
 
 #### `noFunctionOnColumn`
 
-Disallow a function on a column in `WHERE`. Recommended.
+Disallow a function on a column in `WHERE`. Numeric arguments such as `YEAR(2025)` are ignored. Recommended.
 
 #### `noLeadingLikeWildcard`
 
@@ -80,11 +80,11 @@ Disallow `NOT IN` with a subquery. Recommended.
 
 #### `noOpenEndedRead`
 
-Disallow a read with no `TOP` and no `WHERE`. Recommended.
+Disallow a read with no outer `TOP` or `WHERE`. Both `TOP n` and `TOP (n)` count. Recommended.
 
 #### `noOrAcrossColumns`
 
-Disallow `OR` between conditions on different columns.
+Disallow `OR` between conditions on different columns. Qualified names are compared part by part, so `[t].[A]` and `t.a` refer to the same column.
 
 #### `noReadInLoop`
 
@@ -116,7 +116,7 @@ Disallow `Order By` on a read that has no key and no `Where`.
 
 #### `useSqlRowLimit`
 
-Require a row limit with `ORDER BY`.
+Require a row limit with outer `ORDER BY`. A subquery’s limit applies only to the subquery.
 
 ### security
 
@@ -202,7 +202,7 @@ Require a custom script name and a header comment.
 
 #### `noEqualsNull`
 
-Disallow a comparison with `NULL` using `=`. Recommended.
+Disallow a comparison with `NULL` using `=`. Assignments in a `SET` list are exempt, including assignments following a subquery. Recommended.
 
 #### `noMisspelledAssignment`
 

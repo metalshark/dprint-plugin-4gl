@@ -6,6 +6,7 @@
 //! it reads.
 
 use biome_l4g_semantic::sql::{SqlToken, SqlTokenKind, SqlTokens};
+use std::ops::Range;
 
 /// Functions that stop an index being used when they wrap a column.
 const COLUMN_FUNCTIONS: &[&str] = &[
@@ -108,10 +109,30 @@ impl<'a> SqlView<'a> {
         )
     }
 
-    /// `TOP` followed by a number.
-    fn has_top_number(&self) -> bool {
-        (0..self.toks.len())
-            .any(|i| self.is_word(i, "TOP") && self.kind(i + 1) == Some(SqlTokenKind::Number))
+    /// A single assembled string may hold multiple statements.
+    fn statements(&self) -> impl Iterator<Item = Self> + '_ {
+        self.toks
+            .split(|t| t.depth == 0 && t.kind == SqlTokenKind::Punct && t.text(self.text) == ";")
+            .filter(|tokens| !tokens.is_empty())
+            .map(|tokens| Self::new(self.text, tokens))
+    }
+
+    fn outer(&self) -> impl Iterator<Item = usize> + '_ {
+        (0..self.toks.len()).filter(|&i| self.toks[i].depth == 0)
+    }
+
+    /// The token after a numeric TOP clause, with or without parentheses.
+    fn after_top(&self, i: usize) -> Option<usize> {
+        if !self.is_word(i, "TOP") {
+            return None;
+        }
+        if self.kind(i + 1) == Some(SqlTokenKind::Number) {
+            return Some(i + 2);
+        }
+        (self.is_punct(i + 1, "(")
+            && self.kind(i + 2) == Some(SqlTokenKind::Number)
+            && self.is_punct(i + 3, ")"))
+        .then_some(i + 4)
     }
 
     /// The statement is empty, holds no SQL word, or the tokeniser could not balance it.
@@ -172,77 +193,120 @@ impl<'a> SqlView<'a> {
         false
     }
 
-    /// The statement starts with `UPDATE` or `DELETE` and has no `WHERE`.
     pub(crate) fn update_or_delete_without_where(&self) -> bool {
-        self.first_is(&["UPDATE", "DELETE"]) && !self.any_word("WHERE")
+        self.statements()
+            .any(|s| s.first_is(&["UPDATE", "DELETE"]) && !s.outer().any(|i| s.is_word(i, "WHERE")))
     }
 
-    /// `= NULL` (also `<= NULL` and `>= NULL`: the `=` token is followed by `NULL`), outside the `SET` list of an
-    /// `UPDATE`, where `C = NULL` assigns.
+    /// Only the first equals sign of each SET item assigns. A subquery can
+    /// contain comparisons and WHERE clauses without ending the SET list.
     pub(crate) fn equals_null(&self) -> bool {
-        let mut in_set = false;
-        (0..self.toks.len()).any(|i| {
-            if self.is_word(i, "SET") {
-                in_set = true;
-            } else if self.is_word(i, "WHERE") {
-                in_set = false;
-            }
-            !in_set && self.is_punct(i, "=") && self.is_word(i + 1, "NULL")
+        self.statements().any(|s| {
+            let mut in_set = false;
+            let mut assigning = false;
+            (0..s.toks.len()).any(|i| {
+                if s.toks[i].depth == 0 {
+                    if s.is_word(i, "SET") {
+                        in_set = true;
+                        assigning = true;
+                    } else if s.is_word(i, "WHERE")
+                        || s.is_word(i, "FROM")
+                        || s.is_word(i, "OUTPUT")
+                    {
+                        in_set = false;
+                        assigning = false;
+                    } else if in_set && s.is_punct(i, ",") {
+                        assigning = true;
+                    } else if assigning && s.is_punct(i, "=") {
+                        assigning = false;
+                        return false;
+                    }
+                }
+                s.is_punct(i, "=") && s.is_word(i + 1, "NULL")
+            })
         })
     }
 
-    /// `SELECT *` or `SELECT TOP n *`.
     pub(crate) fn select_star(&self) -> bool {
         (0..self.toks.len()).any(|i| {
             if !self.is_word(i, "SELECT") {
                 return false;
             }
-            let mut at = i + 1;
-            if self.is_word(at, "TOP") && self.kind(at + 1) == Some(SqlTokenKind::Number) {
-                at += 2;
-            }
-            self.is_punct(at, "*")
+            let at =
+                i + 1 + usize::from(self.is_word(i + 1, "DISTINCT") || self.is_word(i + 1, "ALL"));
+            self.is_punct(self.after_top(at).unwrap_or(at), "*")
         })
     }
 
-    /// The token range of the first `WHERE` clause: after the word, up to the first `ORDER BY` or `GROUP BY` after it.
-    fn where_range(&self) -> Option<std::ops::Range<usize>> {
-        let start = (0..self.toks.len()).find(|i| self.is_word(*i, "WHERE"))? + 1;
-        let end = (start..self.toks.len())
-            .find(|i| {
-                (self.is_word(*i, "ORDER") || self.is_word(*i, "GROUP"))
-                    && self.is_word(i + 1, "BY")
+    /// Stop at the end of this query block, ignoring nested clause boundaries.
+    fn where_ranges(&self) -> impl Iterator<Item = Range<usize>> + '_ {
+        (0..self.toks.len())
+            .filter(|&i| self.is_word(i, "WHERE"))
+            .map(|i| {
+                let depth = self.toks[i].depth;
+                let start = i + 1;
+                let end = (start..self.toks.len())
+                    .find(|&j| {
+                        self.toks[j].depth == depth
+                            && (self.is_punct(j, ")")
+                                || self.is_punct(j, ";")
+                                || self.is_word(j, "UNION")
+                                || self.is_word(j, "HAVING")
+                                || ((self.is_word(j, "ORDER") || self.is_word(j, "GROUP"))
+                                    && self.is_word(j + 1, "BY")))
+                    })
+                    .unwrap_or(self.toks.len());
+                start..end
             })
-            .unwrap_or(self.toks.len());
-        Some(start..end)
     }
 
-    /// A function from `COLUMN_FUNCTIONS` applied to a single column in the `WHERE` clause.
+    fn column_end(&self, start: usize, end: usize) -> usize {
+        let mut at = start + 1;
+        while at + 1 < end && self.is_punct(at, ".") && self.is_name_part(at + 1) {
+            at += 2;
+        }
+        at
+    }
+
     pub(crate) fn function_on_column_in_where(&self) -> bool {
-        let Some(range) = self.where_range() else {
-            return false;
-        };
-        range.clone().any(|i| {
-            if !COLUMN_FUNCTIONS.iter().any(|f| self.is_word(i, f)) || !self.is_punct(i + 1, "(") {
-                return false;
-            }
-            // One column: words, numbers, brackets and dots, then `,` or `)`.
-            let mut at = i + 2;
-            let first = at;
-            while at < range.end
-                && (matches!(
-                    self.kind(at),
-                    Some(
-                        SqlTokenKind::Word
-                            | SqlTokenKind::Placeholder
-                            | SqlTokenKind::Number
-                            | SqlTokenKind::BracketIdent
-                    )
-                ) || self.is_punct(at, "."))
-            {
-                at += 1;
-            }
-            at > first && (self.is_punct(at, ",") || self.is_punct(at, ")"))
+        self.where_ranges().any(|range| {
+            range.clone().any(|i| {
+                if !self.is_punct(i + 1, "(")
+                    || !COLUMN_FUNCTIONS.iter().any(|f| self.is_word(i, f))
+                {
+                    return false;
+                }
+                // Skip the type or date part, and DATEADD's interval. Commas
+                // inside a type such as decimal(10,2) do not separate arguments.
+                let skip = if self.is_word(i, "DATEADD") {
+                    2
+                } else if self.is_word(i, "CONVERT") || self.is_word(i, "DATEPART") {
+                    1
+                } else {
+                    0
+                };
+                let mut start = i + 2;
+                for _ in 0..skip {
+                    let depth = self.toks[i + 1].depth + 1;
+                    let Some(sep) = (start..range.end).find(|&j| {
+                        self.toks[j].depth == depth
+                            && (self.is_punct(j, ",") || self.is_punct(j, ")"))
+                    }) else {
+                        return false;
+                    };
+                    if self.is_punct(sep, ")") {
+                        return false;
+                    }
+                    start = sep + 1;
+                }
+                if !self.is_name_part(start) || self.is_word(start, "NULL") {
+                    return false;
+                }
+                let at = self.column_end(start, range.end);
+                self.is_punct(at, ",")
+                    || self.is_punct(at, ")")
+                    || (self.is_word(i, "CAST") && self.is_word(at, "AS"))
+            })
         })
     }
 
@@ -255,97 +319,98 @@ impl<'a> SqlView<'a> {
         })
     }
 
-    /// The column an operator in `tokens` is applied to, upper case; empty when there is none.
-    ///
-    /// The column is the first run of words and dots that an operator follows; `NOT IN`, `NOT LIKE` and `NOT BETWEEN`
-    /// are operators too.
-    fn operand_before_operator(&self, range: std::ops::Range<usize>) -> String {
+    /// Return a borrowed token range so qualified identifiers keep their parts.
+    fn operand_before_operator(&self, range: Range<usize>) -> Option<Range<usize>> {
         let mut i = range.start;
         while i < range.end {
-            if !matches!(
-                self.kind(i),
-                Some(SqlTokenKind::Word | SqlTokenKind::Placeholder | SqlTokenKind::Number)
-            ) {
+            if !self.is_name_part(i) {
                 i += 1;
                 continue;
             }
-            let start = i;
-            let mut end = i + 1;
-            while end + 1 < range.end
-                && self.is_punct(end, ".")
-                && self.toks[end - 1].range.end == self.toks[end].range.start
-                && self.toks[end].range.end == self.toks[end + 1].range.start
-                && matches!(
-                    self.kind(end + 1),
-                    Some(SqlTokenKind::Word | SqlTokenKind::Placeholder | SqlTokenKind::Number)
-                )
-            {
-                end += 2;
-            }
-            let op = end;
-            let is_operator = op < range.end
+            let op = self.column_end(i, range.end);
+            if op < range.end
                 && (self.is_punct(op, "=")
                     || self.is_punct(op, "<")
                     || self.is_punct(op, ">")
                     || (self.is_punct(op, "!") && self.is_punct(op + 1, "="))
                     || self.is_word_operator(op)
-                    || (self.is_word(op, "NOT") && self.is_word_operator(op + 1)));
-            if is_operator {
-                let mut name = String::new();
-                for t in &self.toks[start..end] {
-                    name.push_str(t.text(self.text));
-                }
-                return name.to_ascii_uppercase();
+                    || (self.is_word(op, "NOT") && self.is_word_operator(op + 1)))
+            {
+                return Some(i..op);
             }
-            i = end;
+            i = op;
         }
-        String::new()
+        None
+    }
+
+    fn same_column(&self, a: Range<usize>, b: Range<usize>) -> bool {
+        a.len() == b.len()
+            && a.zip(b)
+                .step_by(2)
+                .all(|(i, j)| self.identifier(i).eq_ignore_ascii_case(self.identifier(j)))
+    }
+
+    fn identifier(&self, i: usize) -> &'a str {
+        let text = self.text_at(i);
+        match self.kind(i) {
+            Some(SqlTokenKind::BracketIdent) => {
+                text.strip_prefix('[').and_then(|s| s.strip_suffix(']'))
+            }
+            Some(SqlTokenKind::QuotedIdent) => {
+                text.strip_prefix('"').and_then(|s| s.strip_suffix('"'))
+            }
+            _ => None,
+        }
+        .unwrap_or(text)
     }
 
     fn is_word_operator(&self, i: usize) -> bool {
         ["LIKE", "IN", "BETWEEN"].iter().any(|w| self.is_word(i, w))
     }
 
-    /// An `OR` between conditions on different columns in the `WHERE` clause.
+    /// Compare each operand with the first and stop at the first difference.
     pub(crate) fn or_across_columns(&self) -> bool {
-        let Some(range) = self.where_range() else {
-            return false;
-        };
-        // Split at `OR` outside parentheses. The depth starts at zero at the start of the clause and never goes below it.
-        let mut parts: Vec<std::ops::Range<usize>> = Vec::new();
-        let mut depth = 0u32;
-        let mut last = range.start;
-        for i in range.clone() {
-            if self.is_punct(i, "(") {
-                depth += 1;
-            } else if self.is_punct(i, ")") {
-                depth = depth.saturating_sub(1);
-            } else if depth == 0 && self.is_word(i, "OR") {
-                parts.push(last..i);
-                last = i + 1;
+        self.where_ranges().any(|range| {
+            let depth = self.toks[range.start - 1].depth;
+            let mut start = range.start;
+            let mut first: Option<Range<usize>> = None;
+            for i in range
+                .clone()
+                .filter(|&i| self.toks[i].depth == depth && self.is_word(i, "OR"))
+                .chain([range.end])
+            {
+                if i == range.end && start == range.start {
+                    break;
+                }
+                if let Some(column) = self.operand_before_operator(start..i) {
+                    if let Some(previous) = &first {
+                        if !self.same_column(previous.clone(), column) {
+                            return true;
+                        }
+                    } else {
+                        first = Some(column);
+                    }
+                }
+                start = i + 1;
             }
-        }
-        parts.push(last..range.end);
-        if parts.len() < 2 {
-            return false;
-        }
-        let mut columns: Vec<String> = Vec::new();
-        for part in parts {
-            let column = self.operand_before_operator(part);
-            if !columns.contains(&column) {
-                columns.push(column);
-            }
-        }
-        columns.len() > 1
+            false
+        })
     }
 
-    /// `ORDER BY` with no `TOP n`, `FETCH NEXT` or `OFFSET`.
     pub(crate) fn order_by_without_limit(&self) -> bool {
-        let order_by =
-            (0..self.toks.len()).any(|i| self.is_word(i, "ORDER") && self.is_word(i + 1, "BY"));
-        let fetch =
-            (0..self.toks.len()).any(|i| self.is_word(i, "FETCH") && self.is_word(i + 1, "NEXT"));
-        order_by && !self.has_top_number() && !fetch && !self.any_word("OFFSET")
+        self.statements().any(|s| {
+            let mut ordered = false;
+            for i in s.outer() {
+                if s.after_top(i).is_some()
+                    || s.is_word(i, "OFFSET")
+                    || (s.is_word(i, "FETCH") && s.is_word(i + 1, "NEXT"))
+                {
+                    return false;
+                }
+                ordered |= s.is_word(i, "ORDER") && s.is_word(i + 1, "BY");
+            }
+            ordered
+        })
     }
 
     /// `NOT IN (SELECT`.
@@ -360,7 +425,12 @@ impl<'a> SqlView<'a> {
 
     /// A `SELECT` with no `TOP n` and no `WHERE`.
     pub(crate) fn open_ended_read(&self) -> bool {
-        self.first_is(&["SELECT"]) && !self.has_top_number() && !self.any_word("WHERE")
+        self.statements().any(|s| {
+            s.is_word(0, "SELECT")
+                && !s
+                    .outer()
+                    .any(|i| s.after_top(i).is_some() || s.is_word(i, "WHERE"))
+        })
     }
 
     /// The first alias a subquery uses that it neither declares nor names as a table, upper case.
@@ -531,7 +601,7 @@ impl<'a> SqlView<'a> {
     /// T-SQL features another database may lack: `TOP n`, `GETDATE(`, `ISNULL(`, `NOLOCK`, `SCOPE_IDENTITY`,
     /// `TRY_CONVERT`, `IIF(`, a bracketed name, a `#` temporary table.
     pub(crate) fn server_only_syntax(&self) -> bool {
-        if self.has_top_number() {
+        if (0..self.toks.len()).any(|i| self.after_top(i).is_some()) {
             return true;
         }
         (0..self.toks.len()).any(|i| match self.kind(i) {
@@ -577,6 +647,107 @@ mod tests {
         assert!(check("exec sp_who", |v, _| v.dynamic_execution()));
         assert!(!check("select 'x = null'", |v, _| v.equals_null()));
         assert!(check("select a from t where b = null", |v, _| v.equals_null()));
+    }
+
+    #[test]
+    fn writes_require_their_own_outer_where() {
+        for sql in [
+            "update t set x = (select max(a) from u where b = 1)",
+            "delete from t; select a from u where b = 1",
+            "select 1 where 1=1; update t set x = 1",
+        ] {
+            assert!(
+                check(sql, |v, _| v.update_or_delete_without_where()),
+                "{sql}"
+            );
+        }
+        assert!(!check(
+            "update t set x=(select a from u) where b = 1",
+            |v, _| v.update_or_delete_without_where()
+        ));
+    }
+
+    #[test]
+    fn assignments_and_comparisons_keep_their_scope() {
+        assert!(!check(
+            "update t set a=(select b from u where c=1), d=null where id=1",
+            |v, _| v.equals_null()
+        ));
+        for sql in [
+            "update t set a=(select b from u where c=null)",
+            "update t set d=null; select * from u where b=null",
+            "update t set a=case when b=null then 1 else 0 end",
+        ] {
+            assert!(check(sql, |v, _| v.equals_null()), "{sql}");
+        }
+    }
+
+    #[test]
+    fn limits_apply_to_the_outer_query() {
+        for sql in [
+            "select top (10) * from t order by a",
+            "select top /* rows */ 10 * from t order by a",
+        ] {
+            check(sql, |v, _| {
+                assert!(v.select_star());
+                assert!(v.server_only_syntax());
+                assert!(!v.order_by_without_limit());
+                assert!(!v.open_ended_read());
+            });
+        }
+        for sql in [
+            "select a,(select top 1 b from u where id=1) from t order by a",
+            "select a from t order by a; select top 1 b from u where id=1",
+        ] {
+            check(sql, |v, _| {
+                assert!(v.open_ended_read());
+                assert!(v.order_by_without_limit());
+            });
+        }
+    }
+
+    #[test]
+    fn column_checks_understand_delimited_names_and_constants() {
+        for (clause, expected) in [
+            ("[A]=1 or [B]=2", true),
+            ("[A]=1 or a=2", false),
+            ("[t].[A]=1 or t.a=2", false),
+            ("[t.A]=1 or t.A=2", true),
+            ("a=1 or 2=2", false),
+            ("a=1 or a=2; select b from t where b=1 or c=2", true),
+        ] {
+            assert_eq!(
+                check(&format!("select a from t where {clause}"), |v, _| v
+                    .or_across_columns()),
+                expected,
+                "{clause}"
+            );
+        }
+        assert!(!check("select a from t where b=year(2025)", |v, _| v
+            .function_on_column_in_where()));
+        assert!(check("select a from t where b=year(t.[day])", |v, _| v
+            .function_on_column_in_where()));
+    }
+
+    #[test]
+    fn functions_check_the_column_argument() {
+        for (expr, expected) in [
+            ("CAST(b AS int)", true),
+            ("CAST(2025 AS int)", false),
+            ("CONVERT(decimal(10,2), [cost])", true),
+            ("CONVERT(int, 1)", false),
+            ("DATEPART(year, created)", true),
+            ("DATEPART(year, '2025-01-01')", false),
+            ("DATEADD(day, 1, created)", true),
+            ("DATEADD(day, 1, NULL)", false),
+        ] {
+            assert_eq!(
+                check(&format!("select a from t where {expr}=1"), |v, _| v
+                    .function_on_column_in_where()),
+                expected,
+                "{expr}"
+            );
+        }
     }
 
     #[test]
