@@ -1,7 +1,7 @@
 //! Run with cargo test --release -p dprint-plugin-4gl --test performance -- --ignored --nocapture.
 //! Compare the medians on the same machine. CI does not assert wall-clock thresholds.
 
-use biome_plugin_types::{ByteRange, LintRequest};
+use biome_plugin_sdk::types::{ByteRange, LintRequest};
 use dprint_plugin_4gl::{
   lint::{LintInput, fix_text, lint_text},
   linter::LinterSettings,

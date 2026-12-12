@@ -5,9 +5,9 @@ A [dprint](https://dprint.dev/) plugin that formats Sage X3 4GL (`l4g`): one Web
 > [!WARNING]
 > **Early and experimental.** There is no release yet, and options and output may change before 1.0.
 >
-> **Biome means the fork.** Released Biome loads only lint plugins, not language plugins; the fork's plugin host and SDK load this module. Nothing here is endorsed by the Biome or dprint maintainers. See [L4G.md](L4G.md#biome-integration-contract).
+> **Biome means the fork.** Released Biome loads only lint plugins, not language plugins; the fork's plugin host loads this module, built with the [Biome plugin SDK](https://github.com/metalshark/biome-plugin-sdk). Nothing here is endorsed by the Biome or dprint maintainers. See [L4G.md](L4G.md#biome-integration-contract).
 
-The repository holds the 4GL syntax, factory, parser, formatter, semantic model and analyzer crates, the plugin crate (`crates/dprint-plugin-4gl`), the fork's plugin SDK in `vendor/`, the grammar and formatter stub generators and test macros vendored from Biome, and the repository tooling in `xtask`. The plugin is built and tested on every change; releases are published by GitHub Actions.
+The repository holds the 4GL syntax, factory, parser, formatter, semantic model and analyzer crates, the plugin crate (`crates/dprint-plugin-4gl`), the grammar and formatter stub generators and test macros vendored from Biome, and the repository tooling in `xtask`. The plugin is built and tested on every change; releases are published by GitHub Actions.
 
 ## Install
 

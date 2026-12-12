@@ -18,7 +18,7 @@ use biome_diagnostics::display::markup_to_string;
 use biome_diagnostics::{Diagnostic as _, DiagnosticTags, Location, PrintDescription};
 use biome_l4g_parser::parse_l4g;
 use biome_l4g_syntax::{L4gLanguage, L4gRoot};
-use biome_plugin_types::{
+use biome_plugin_sdk::types::{
   Action, ActionCategory, Advice, Analysis, AnalysisCategory, Applicability, ByteRange, CommandAdvice, Diagnostic,
   FixMode, FrameAdvice, GlobalKey, GroupAdvice, LeafAdvice, LintInfo, LintRequest, ListAdvice, LogAdvice, LogCategory,
   RuleInfo, Severity, Span, Tag, TextEdit,
@@ -58,9 +58,9 @@ pub fn lint_info() -> LintInfo {
       let mut info = RuleInfo::new(rule.group, rule.name, severity(rule.severity), added, rule.summary())
         .with_recommended(rule.recommended)
         .with_fix(match rule.fix_kind {
-          FixKind::None => biome_plugin_types::FixKind::None,
-          FixKind::Safe => biome_plugin_types::FixKind::Safe,
-          FixKind::Unsafe => biome_plugin_types::FixKind::Unsafe,
+          FixKind::None => biome_plugin_sdk::types::FixKind::None,
+          FixKind::Safe => biome_plugin_sdk::types::FixKind::Safe,
+          FixKind::Unsafe => biome_plugin_sdk::types::FixKind::Unsafe,
         });
       if let Some(link) = rule.category.link() {
         info = info.with_docs_link(link);

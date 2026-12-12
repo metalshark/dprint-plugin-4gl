@@ -25,9 +25,6 @@ default-members = [
   "crates/dprint-plugin-4gl",
   "crates/biome_l4g_syntax",
 ]
-# The vendored Biome plugin SDK and types (see vendor/README.md) are path dependencies of the plugin crate, not
-# members: `vendor/Cargo.toml` is their own workspace, as upstream, so this workspace's lints and tests skip them.
-exclude         = ["vendor"]
 
 [workspace.package]
 version      = "0.0.0"
@@ -64,13 +61,11 @@ biome_l4g_syntax  = { path = "crates/biome_l4g_syntax" }
 biome_ungrammar   = { path = "xtask/ungrammar" }
 tests_macros      = { path = "crates/tests_macros" }
 
-# The Biome plugin SDK and its types, vendored unmodified from the Biome fork (vendor/README.md). The SDK's
-# `formatting` feature must equal dprint-core's own: off, as the `dprint-core` line below has it.
-biome_plugin_sdk   = { path = "vendor/biome_plugin_sdk", default-features = false }
-biome_plugin_types = { path = "vendor/biome_plugin_types", default-features = false }
+# Pin the SDK and its re-exported lint protocol together.
+biome_plugin_sdk = { git = "https://github.com/metalshark/biome-plugin-sdk", rev = "8a129251296c229e5bd5cf9436a41f5a97e9d7cb" }
 
 # dprint's plugin protocol, schema 4. Upgrading `dprint-core` is a reviewed change, never a lock refresh.
-# The plugin crate turns on the `wasm` feature (its own `wasm` feature); the `formatting` arena is never linked.
+# The SDK enables dprint-core's wasm feature. Leave the formatting arena disabled.
 dprint-core       = { version = "=0.80.0", default-features = false }
 dprint-development = "0.12.1"
 

@@ -84,7 +84,7 @@ The fixtures, test files and corpus tests are described in [CONTRIBUTING.md](CON
 
 ## Biome integration contract
 
-These crates are a Biome-shaped language library, used by the plugin. They follow the layout of `biome_graphql_*`. Released Biome does not use them: `biome_service` has no 4GL language, and its plugin loader loads only lint plugins. The [Biome fork](https://github.com/metalshark/biome) loads WebAssembly language plugins through its plugin host; this plugin speaks the fork's lint extension with the fork's SDK (vendored in `vendor/`), so the fork formats and lints 4GL with the same `plugin.wasm` dprint runs. The crates are pinned to the Biome 0.7.3 crates.
+These crates are a Biome-shaped language library, used by the plugin. They follow the layout of `biome_graphql_*`. Released Biome does not use them: `biome_service` has no 4GL language, and its plugin loader loads only lint plugins. The [Biome fork](https://github.com/metalshark/biome) loads WebAssembly language plugins through its plugin host; this plugin speaks the fork's lint extension with the [Biome plugin SDK](https://github.com/metalshark/biome-plugin-sdk), so the fork formats and lints 4GL with the same `plugin.wasm` dprint runs. The crates are pinned to the Biome 0.7.3 crates.
 
 What the crates give any host today:
 
