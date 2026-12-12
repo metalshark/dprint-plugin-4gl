@@ -220,30 +220,22 @@ pub(crate) fn marked_names(
     names
 }
 
-/// The identifiers of a statement's text outside string literals, upper case: keywords, names and the names inside
-/// brackets.
-pub(crate) fn identifiers(text: &str) -> Vec<String> {
-    let mut out = Vec::new();
-    let mut quoted = false;
-    let mut current = String::new();
-    for c in text.chars() {
-        let part = c.is_ascii_alphanumeric() || c == '_';
-        if c == '"' || !part || quoted {
-            if !current.is_empty() {
-                out.push(current.to_ascii_uppercase());
-                current.clear();
-            }
-            if c == '"' {
-                quoted = !quoted;
-            }
-        } else if !current.is_empty() || !c.is_ascii_digit() {
-            current.push(c);
-        }
-    }
-    if !current.is_empty() {
-        out.push(current.to_ascii_uppercase());
-    }
-    out
+/// Borrow identifiers outside double-quoted literals, including names in brackets.
+/// The taint lookup accepts the original case and can stop at the first match.
+pub(crate) fn identifiers(text: &str) -> impl Iterator<Item = &str> {
+    text.split('"')
+        .step_by(2)
+        .flat_map(|part| part.split(|c: char| !c.is_ascii_alphanumeric() && c != '_'))
+        .map(|word| word.trim_start_matches(|c: char| c.is_ascii_digit()))
+        .filter(|word| !word.is_empty())
+}
+
+#[test]
+fn identifiers_skip_quotes_and_leading_digits() {
+    assert_eq!(
+        identifiers(r#"12abc [F:Field] 34 _x1 "hidden" tail "unfinished"#).collect::<Vec<_>>(),
+        ["abc", "F", "Field", "_x1", "tail"]
+    );
 }
 
 /// The text after the first `=` that is outside quotes and brackets: the right-hand side of an assignment.
