@@ -65,31 +65,18 @@ impl FixPass {
     comments: CommentOptions<'_>,
   ) {
     let offset = span.start();
-    // Standalone comments share the next token's leading trivia. Editing that
-    // token per finding would copy the whole block and lose all but one edit.
     // Keep the first placement on the normal path for collision ordering.
-    // Insert subsequent lines directly without rebuilding that token.
     let start = usize::from(offset);
     if text.as_bytes().get(start) == Some(&b'#')
       && let Some(last) = self.placements.get_mut(category)
       && !same_line(text, last.offset, offset)
+      && let Some(replacement) = comments.standalone(text, start, category)
     {
-      let prefix = &text[..start];
-      let indent = prefix.rsplit(['\r', '\n']).next().unwrap_or_default();
-      let indent = if indent.len() == start {
-        indent.trim_start_matches('\u{feff}')
-      } else {
-        indent
-      };
-      if indent.trim_matches([' ', '\t']).is_empty() {
-        last.offset = offset;
-        let reason = comments.reason.unwrap_or("<explanation>");
-        let replacement = format!("# biome-ignore {category}: {reason}{}{indent}", comments.newline);
-        if let Some(edit) = text_edit(text, (start..start, replacement)) {
-          self.edits.push(edit);
-        }
-        return;
+      last.offset = offset;
+      if let Some(edit) = text_edit(text, (start..start, replacement)) {
+        self.edits.push(edit);
       }
+      return;
     }
     let (old, new) = if let Some(last) = self.placements.get_mut(category)
       && same_line(text, last.offset, offset)

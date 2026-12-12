@@ -137,6 +137,19 @@ fn lint_scaling() {
       .with_only(vec!["style/noCommentedCode".into()])
       .with_fix_mode(FixMode::Suppressions)
       .with_suppression_reason("reviewed");
+    let actions = request.clone().with_actions(true);
+    measure("comment actions", n, || {
+      let result = lint_text(
+        &actions,
+        &LintInput {
+          text: &comments,
+          ..input
+        },
+      )
+      .unwrap();
+      assert_eq!(result.diagnostics.len(), n);
+      assert!(result.diagnostics.iter().all(|d| d.actions.len() == 2));
+    });
     measure("consecutive comments", n, || {
       let (fixed, analysis) = fix_text(
         &request,

@@ -140,6 +140,21 @@ impl CommentOptions<'_> {
     biome_l4g_analyze::inline_suppression_tokens_with_newline(root, span, category, self.reason, self.newline)
   }
 
+  /// Standalone comments share the next token's leading trivia. A direct
+  /// insertion avoids rebuilding the entire block for every line.
+  pub(super) fn standalone(self, text: &str, start: usize, category: &str) -> Option<String> {
+    if text.as_bytes().get(start) != Some(&b'#') {
+      return None;
+    }
+    let prefix = text[..start].strip_prefix('\u{feff}').unwrap_or(&text[..start]);
+    let indent = prefix.rsplit(['\r', '\n']).next()?;
+    if !indent.trim_matches([' ', '\t']).is_empty() {
+      return None;
+    }
+    let reason = self.reason.unwrap_or("<explanation>");
+    Some(format!("# biome-ignore {category}: {reason}{}{indent}", self.newline))
+  }
+
   fn normalize(self, edit: &mut TextEdit, file: bool) {
     if file && let Some(reason) = self.reason {
       edit.replacement = edit.replacement.replacen("<explanation>", reason, 1);
@@ -246,6 +261,13 @@ fn inline_edit(
   category: &str,
   comments: CommentOptions<'_>,
 ) -> Option<TextEdit> {
+  let start = usize::from(span.start());
+  if let Some(mut insertion) = comments.standalone(text, start, category) {
+    // Match the tree diff's minimal range when both comments start with "# ".
+    let original = text[start..].split(['\r', '\n']).next()?;
+    insertion.push_str(original);
+    return text_edit(text, trim_edit(start, original, &insertion));
+  }
   let (old, new) = comments.tokens(root, span, category)?;
   token_edit(text, &old, &new)
 }
