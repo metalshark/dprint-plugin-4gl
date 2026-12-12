@@ -62,7 +62,7 @@ biome_ungrammar   = { path = "xtask/ungrammar" }
 tests_macros      = { path = "crates/tests_macros" }
 
 # Pin the SDK and its re-exported lint protocol together.
-biome_plugin_sdk = { git = "https://github.com/metalshark/biome-plugin-sdk", rev = "8a129251296c229e5bd5cf9436a41f5a97e9d7cb" }
+biome_plugin_sdk = { git = "https://github.com/metalshark/biome-plugin-sdk", rev = "e1bca398840826b82ad3d37180f1d98c5d57c584" }
 
 # dprint's plugin protocol, schema 4. Upgrading `dprint-core` is a reviewed change, never a lock refresh.
 # The SDK enables dprint-core's wasm feature. Leave the formatting arena disabled.
