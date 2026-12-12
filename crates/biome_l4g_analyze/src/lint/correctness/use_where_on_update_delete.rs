@@ -10,7 +10,7 @@ use crate::utils::sql_findings;
 declare_lint_rule! {
     /// Require a `WHERE` on `UPDATE` and `DELETE`.
     ///
-    /// An `UPDATE` or `DELETE` without a `WHERE` changes every row of the table. The rule reports a statement that starts with one of the two words and holds no `WHERE`.
+    /// An `UPDATE` or `DELETE` without a `WHERE` changes every row of the table. The rule checks each semicolon-separated statement starting with either word for an outer `WHERE`.
     ///
     /// The SQL text is assembled from the literal pieces of the `Execsql` or `For ... Sql` statement and, when it names a variable, every assignment to that variable before the statement in the same unit, from the last one that sets it afresh, with a placeholder for every variable piece. It is read from tokens, not from a SQL parser: words in strings and comments are not keywords.
     ///

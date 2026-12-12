@@ -10,7 +10,7 @@ use crate::utils::sql_findings;
 declare_lint_rule! {
     /// Require a row limit with `ORDER BY`.
     ///
-    /// Sorting an open-ended result sorts every row before the first is returned. The rule reports `ORDER BY` in a text that has no `TOP n`, `FETCH NEXT` or `OFFSET`.
+    /// Sorting an open-ended result sorts every row before the first is returned. The rule reports outer `ORDER BY` in a statement with no outer `TOP n`, `TOP (n)`, `FETCH NEXT` or `OFFSET`.
     ///
     /// The SQL text is assembled from the literal pieces of the `Execsql` or `For ... Sql` statement and, when it names a variable, every assignment to that variable before the statement in the same unit, from the last one that sets it afresh, with a placeholder for every variable piece. It is read from tokens, not from a SQL parser: words in strings and comments are not keywords.
     ///
