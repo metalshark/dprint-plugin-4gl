@@ -1,7 +1,7 @@
 //! Run with cargo test --release -p dprint-plugin-4gl --test performance -- --ignored --nocapture.
 //! Compare the medians on the same machine. CI does not assert wall-clock thresholds.
 
-use biome_plugin_sdk::types::{ByteRange, LintRequest};
+use biome_plugin_sdk::types::{ByteRange, FixMode, LintRequest};
 use dprint_plugin_4gl::{
   lint::{LintInput, fix_text, lint_text},
   linter::LinterSettings,
@@ -100,6 +100,23 @@ fn lint_scaling() {
           .diagnostics
           .is_empty()
       );
+    });
+    let mut suffixes = String::from("Subprog SAMPLE\n");
+    for i in 0..n {
+      writeln!(suffixes, "Local Integer COU{i:04}AAA\nCOU{i:04}BBB = 1").unwrap();
+    }
+    suffixes.push_str("End\n");
+    let suffix_input = LintInput {
+      text: &suffixes,
+      ..input
+    };
+    measure("late spelling mismatches", n, || {
+      assert!(lint_text(&spelling, &suffix_input).unwrap().diagnostics.is_empty());
+    });
+    let suppress = spelling.with_fix_mode(FixMode::Suppressions);
+    measure("unchanged suppression pass", n, || {
+      let (fixed, analysis) = fix_text(&suppress, &suffix_input).unwrap();
+      assert!(fixed.is_none() && analysis.diagnostics.is_empty());
     });
     let input = LintInput {
       text: &handlers,
