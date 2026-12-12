@@ -1,6 +1,7 @@
 #!/usr/bin/env bash
 # The release workflow's version check and release notes, kept in one tested script (scripts/release.test.sh).
 #
+#   scripts/release.sh candidate            emit version=x.y.z only for an unreleased main commit with green CI
 #   scripts/release.sh version              print the workspace version of Cargo.toml (x.y.z, nothing else)
 #   scripts/release.sh released VERSION     print "yes" when the tag VERSION exists in $GITHUB_REPOSITORY, else "no"
 #   scripts/release.sh changes VERSION      print the user-facing commits since the previous release, as a list
@@ -46,6 +47,46 @@ released() {
   else
     die "Could not tell whether ${version} is released: $out"
   fi
+}
+
+# Only a successful candidate writes to the job output. A newer push can cancel
+# this commit's CI even when the push does not trigger another release.
+candidate() {
+  local tag exists head state missing=0
+  tag=$(version)
+  if [ "$tag" = 0.0.0 ]; then
+    echo "Skipping development version 0.0.0" >&2
+    return
+  fi
+  exists=$(released "$tag")
+  if [ "$exists" = yes ]; then
+    echo "Skipping existing tag $tag" >&2
+    return
+  fi
+  while true; do
+    state=$(gh run list --repo "$GITHUB_REPOSITORY" --workflow ci.yml --branch main --commit "${GITHUB_SHA:?}" \
+      --json status,conclusion | jq -er '
+        if . == [] then "missing"
+        elif any(.[]; .status != "completed") then "waiting"
+        elif .[0].conclusion == "success" then "passed"
+        else "failed" end')
+    head=$(gh api "repos/$GITHUB_REPOSITORY/git/ref/heads/main" --jq .object.sha)
+    [[ "$head" =~ ^[0-9a-f]{40}$ ]] || die "Could not identify the head of main"
+    if [ "$head" != "$GITHUB_SHA" ]; then
+      echo "Skipping superseded commit $GITHUB_SHA" >&2
+      return
+    fi
+    case "$state" in
+      missing)
+        [ "$missing" -lt 10 ] || die "No CI run found for $GITHUB_SHA within five minutes"
+        missing=$((missing + 1))
+        ;;
+      waiting) ;;
+      passed) echo "version=$tag"; return ;;
+      *) die "CI did not pass on $GITHUB_SHA" ;;
+    esac
+    sleep 30
+  done
 }
 
 changes() {
@@ -113,8 +154,9 @@ SHA-256 of \`plugin.wasm\`: \`${sum}\`. \`SHA256SUMS\` lists both assets. Proven
 EOF
 }
 
-usage="usage: release.sh version | released VERSION | changes VERSION | notes VERSION SHA256"
+usage="usage: release.sh candidate | version | released VERSION | changes VERSION | notes VERSION SHA256"
 case "${1:-}" in
+  candidate) [ $# -eq 1 ] || die "$usage"; candidate ;;
   version) [ $# -eq 1 ] || die "$usage"; version ;;
   released) [ $# -eq 2 ] || die "$usage"; released "$2" ;;
   changes) [ $# -eq 2 ] || die "$usage"; changes "$2" ;;

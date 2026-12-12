@@ -259,12 +259,11 @@ patch version, never rewritten. Rehearse with a pull request build, never with a
 
 1. In a normal pull request to `main`, raise `version` under `[workspace.package]` in `Cargo.toml` (and `Cargo.lock`
    with `cargo check`). Version `0.0.0` is never released.
-2. Merge it. The `Release` workflow starts on the push to `main` that changes `Cargo.toml` (or by hand), and its first
-   job waits for the CI run on the same commit: a CI run that failed, or no run within five minutes, stops the release.
-   A later push cancels the CI run of an earlier commit, which stops the release of that commit; run the workflow by
-   hand on the commit that is kept if it did not change `Cargo.toml`.
-3. The next job reads the version with `scripts/release.sh`. It fails on a version that is not `x.y.z`. It makes no
-   release, and the run still passes, when the version is `0.0.0` or its tag already exists.
+2. Merge it. The `Release` workflow starts on a push to `main` that changes `Cargo.toml`, or by hand.
+   It checks the version first. Invalid versions fail. Version `0.0.0` and existing tags skip the release without waiting for CI.
+3. For an unreleased version, the workflow waits for CI on that exact commit. Failed or cancelled CI on the current
+   head, or no run within five minutes, stops the release. If a newer push supersedes the commit while waiting, the
+   workflow skips it successfully. Run the workflow by hand on the new head if it did not change `Cargo.toml`.
 4. The build job builds the `wasm32-unknown-unknown` plugin, runs it in dprint on the spec fixtures, writes the tag into
    the `$id` of the release copy of `schema.json`, writes `SHA256SUMS`, and attests the provenance of `plugin.wasm`
    and `schema.json`.

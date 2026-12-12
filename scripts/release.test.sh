@@ -12,6 +12,21 @@ export PATH="$work/bin:$PATH" GITHUB_REPOSITORY=owner/plugin CARGO_TOML="$work/C
 # The stand-in gh answers from $GH_ANSWER: found, missing, or broken.
 cat > "$work/bin/gh" <<'EOF'
 #!/bin/sh
+case "$1 $2" in
+  "run list")
+    case "$*" in
+      *"--workflow ci.yml --branch main --commit $GITHUB_SHA "*) ;;
+      *) exit 1 ;;
+    esac
+    if [ -f "$CARGO_TOML.wait" ]; then
+      rm "$CARGO_TOML.wait"
+      echo '[{"status":"in_progress"}]'
+    else
+      echo "$CI_RUNS"
+    fi
+    exit ;;
+  "api repos/$GITHUB_REPOSITORY/git/ref/heads/main") echo "$MAIN_SHA"; exit ;;
+esac
 case "$GH_ANSWER" in
   found) echo '{"ref":"refs/tags/1.2.3"}' ;;
   missing) echo 'gh: Not Found (HTTP 404)' >&2; exit 1 ;;
@@ -90,6 +105,34 @@ check released_yes pass 'yes' env GH_ANSWER=found bash "$release" released 1.2.3
 check released_no pass 'no' env GH_ANSWER=missing bash "$release" released 1.2.3
 check released_error fail 'Could not tell' env GH_ANSWER=broken bash "$release" released 1.2.3
 check released_bad_version fail 'not x.y.z' env GH_ANSWER=found bash "$release" released 1.2.3-rc
+
+# Simulate polling without waiting. A skipped run must never set a build output.
+printf '#!/bin/sh\nexit 0\n' > "$work/bin/sleep"
+chmod +x "$work/bin/sleep"
+export GITHUB_SHA=1111111111111111111111111111111111111111
+export MAIN_SHA=$GITHUB_SHA GH_ANSWER=missing
+export CI_RUNS='[{"status":"completed","conclusion":"success"}]'
+manifest 0.0.0
+check development pass 'Skipping development' env GH_ANSWER=broken bash "$release" candidate
+manifest 1.2.3
+check existing pass 'Skipping existing' env GH_ANSWER=found bash "$release" candidate
+check tag_error fail 'Could not tell' env GH_ANSWER=broken bash "$release" candidate
+check green pass 'version=1.2.3' bash "$release" candidate
+touch "$CARGO_TOML.wait"
+check pending_then_green pass 'version=1.2.3' bash "$release" candidate
+check missing_ci fail 'No CI run found' env CI_RUNS='[]' bash "$release" candidate
+check invalid_head fail 'Could not identify' env MAIN_SHA='' bash "$release" candidate
+check invalid_response fail '' env CI_RUNS='invalid' bash "$release" candidate
+check failed_ci fail 'CI did not pass' env CI_RUNS='[{"status":"completed","conclusion":"failure"}]' bash "$release" candidate
+export CI_RUNS='[{"status":"completed","conclusion":"cancelled"}]'
+check older_success fail 'CI did not pass' env CI_RUNS='[{"status":"completed","conclusion":"failure"},{"status":"completed","conclusion":"success"}]' bash "$release" candidate
+check cancelled_ci fail 'CI did not pass' bash "$release" candidate
+export MAIN_SHA=2222222222222222222222222222222222222222
+check superseded pass 'Skipping superseded' bash "$release" candidate
+if [ -n "$(bash "$release" candidate 2>/dev/null)" ]; then
+  echo "FAIL superseded commit enabled the build"
+  failures=$((failures + 1))
+fi
 
 check usage fail 'usage:' bash "$release" nonsense
 check usage_arguments fail 'usage:' bash "$release" notes 1.2.3
