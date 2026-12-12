@@ -65,3 +65,51 @@ fn lint_scaling() {
     });
   }
 }
+
+#[test]
+#[ignore = "native release benchmark"]
+fn repeated_requests() {
+  use dprint_plugin_4gl::{Configuration, format_text, linter::parse_linter};
+  let names: Vec<_> = (0..256).map(|i| format!("FOLDER{i}")).collect();
+  let value = serde_json::from_value(serde_json::json!({
+    "rules": {"security": {"noHardCodedLocation": {"options": {"folderNames": names}}}}
+  }))
+  .unwrap();
+  let (settings, issues) = parse_linter(&value);
+  assert!(issues.is_empty());
+  let request = LintRequest::new(1).with_only(vec!["security/noHardCodedLocation".into()]);
+  let input = LintInput {
+    text: "Subprog SAMPLE\nEnd\n",
+    path: "sample.src",
+    settings: &settings,
+    is_cancelled: &|| false,
+  };
+  measure("configured files", 1000, || {
+    for _ in 0..1000 {
+      assert!(lint_text(&request, &input).unwrap().diagnostics.is_empty());
+    }
+  });
+  let body = "A=1\n".repeat(5000);
+  measure("format assignments", 5000, || {
+    assert!(
+      format_text(&body, &Configuration::default(), &|| false)
+        .unwrap()
+        .is_some()
+    );
+  });
+  let mut text = String::from("Subprog SAMPLE\n");
+  for i in 0..64 {
+    writeln!(text, "Local Integer COUNT{i:03}").unwrap();
+  }
+  text.push_str(&"COUOTHER = 1\n".repeat(1000));
+  text.push_str("End\n");
+  let request = LintRequest::new(1).with_only(vec!["suspicious/noMisspelledAssignment".into()]);
+  measure("near misses", 1000, || {
+    assert!(
+      lint_text(&request, &LintInput { text: &text, ..input })
+        .unwrap()
+        .diagnostics
+        .is_empty()
+    );
+  });
+}
