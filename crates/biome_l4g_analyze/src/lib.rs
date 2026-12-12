@@ -16,7 +16,7 @@ mod suppression;
 mod suppression_action;
 mod utils;
 
-pub use crate::utils::is_generated;
+pub use crate::utils::{is_generated, spelling_distance};
 
 pub use crate::registry::visit_registry;
 pub use crate::suppression::L4gSuppression;

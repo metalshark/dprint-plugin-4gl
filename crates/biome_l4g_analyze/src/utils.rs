@@ -144,22 +144,39 @@ pub(crate) fn file_start_range(root: &L4gRoot) -> TextRange {
     TextRange::new(size(start), size(line_end.max(start + 1)))
 }
 
-/// The Levenshtein distance between two names.
-pub(crate) fn edit_distance(a: &str, b: &str) -> usize {
-    let b: Vec<char> = b.chars().collect();
-    let mut row: Vec<usize> = (0..=b.len()).collect();
-    for (i, ca) in a.chars().enumerate() {
-        let mut previous = row[0];
-        row[0] = i + 1;
-        for (j, cb) in b.iter().enumerate() {
-            let held = row[j + 1];
-            row[j + 1] = (row[j + 1] + 1)
-                .min(row[j] + 1)
-                .min(previous + usize::from(ca != *cb));
-            previous = held;
+/// Levenshtein distance in characters, capped at three. Both spelling checks
+/// accept at most two edits, so only the five diagonals within two of a match
+/// matter. Configuration keys ignore ASCII case, variable names are normalized.
+pub fn spelling_distance(a: &str, b: &str, ignore_ascii_case: bool) -> usize {
+    const FAR: usize = 3;
+    let mut window = b.chars();
+    // Column j of row i lives at j - i + 3, with sentinels at either end.
+    let mut row = [FAR, FAR, FAR, 0, 1, 2, FAR];
+    let mut len = 0usize;
+    for ca in a.chars() {
+        len += 1;
+        let mut next = [FAR; 7];
+        if len <= 2 {
+            next[3 - len] = len;
+        }
+        let start = 4usize.saturating_sub(len).max(1);
+        for (k, cb) in (start..=5).zip(window.clone()) {
+            let same = ca == cb || (ignore_ascii_case && ca.eq_ignore_ascii_case(&cb));
+            next[k] = (row[k] + usize::from(!same))
+                .min(next[k - 1] + 1)
+                .min(row[k + 1] + 1);
+        }
+        if next.iter().all(|&d| d >= FAR) {
+            return FAR;
+        }
+        row = next;
+        if len >= 3 {
+            window.next();
         }
     }
-    row[b.len()]
+    // The window now starts at column max(0, len - 2).
+    let end = 3 - len.min(2) + window.take(5).count();
+    row.get(end).copied().unwrap_or(FAR).min(FAR)
 }
 
 /// `true` when the token that follows the name at `range` is an opening parenthesis.
