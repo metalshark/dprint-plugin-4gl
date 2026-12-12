@@ -7,7 +7,9 @@ use biome_l4g_syntax::{
 };
 use biome_rowan::{AstNode, TextRange};
 
+use crate::flow::Flow;
 use crate::services::semantic::Semantic;
+use std::collections::BTreeMap;
 
 /// The names a handler may assign a status to, as parts of a variable name (upper case).
 const STATUS_NAME_PARTS: &[&str] = &["RET", "STAT", "RES", "ERR", "MESS", "MSG", "ZZ"];
@@ -80,6 +82,7 @@ impl Rule for NoSwallowedError {
     fn run(ctx: &RuleContext<Self>) -> Self::Signals {
         let flow = ctx.flow();
         let mut found = Vec::new();
+        let mut labels = None;
         for entry in &flow.entries {
             let Some(handler) = L4gOnErrorStatement::cast_ref(&entry.node) else {
                 continue;
@@ -94,52 +97,29 @@ impl Rule for NoSwallowedError {
             else {
                 continue;
             };
-            let start = flow.entries.iter().position(|e| {
-                e.unit == entry.unit
-                    && L4gLabelStatement::cast_ref(&e.node)
+            // Build the index only for scripts with handlers. As in a source-order search,
+            // the first matching label in the same program unit wins.
+            let index = labels.get_or_insert_with(|| {
+                let mut index = BTreeMap::new();
+                for (i, candidate) in flow.entries.iter().enumerate() {
+                    if let Some(token) = L4gLabelStatement::cast_ref(&candidate.node)
                         .and_then(|l| l.label().ok())
                         .and_then(|l| l.value_token().ok())
-                        .is_some_and(|t| normalize_name(t.text_trimmed()) == label)
+                    {
+                        index
+                            .entry((candidate.unit, normalize_name(token.text_trimmed())))
+                            .or_insert((i, None));
+                    }
+                }
+                index
             });
-            let Some(start) = start else {
+            let key = (entry.unit, label);
+            let Some((start, reports)) = index.get_mut(&key) else {
                 continue;
             };
-            let mut reports = false;
-            for next in start + 1..flow.entries.len() {
-                let other = &flow.entries[next];
-                if other.unit != entry.unit
-                    || matches!(
-                        other.kind,
-                        L4gSyntaxKind::L4G_LABEL_STATEMENT | L4gSyntaxKind::L4G_SUBPROG_STATEMENT
-                    )
-                {
-                    break;
-                }
-                let trace = L4gCallStatement::cast_ref(&other.node)
-                    .and_then(|c| c.name_text())
-                    .is_some_and(|n| n.eq_ignore_ascii_case("ECR_TRACE"));
-                let verb = flow.command_verb(next);
-                reports = reports
-                    || trace
-                    || flow
-                        .table_accesses(next, L4gTableAccess::Write)
-                        .next()
-                        .is_some()
-                    || verb
-                        .is_some_and(|v| FILE_WRITES.contains(&v) || REPORT_COMMANDS.contains(&v))
-                    || other
-                        .names
-                        .iter()
-                        .any(|n| REPORT_COMMANDS.iter().any(|c| c.eq_ignore_ascii_case(n)))
-                    || flow.transaction_verb(next) == Some(L4gDatabaseVerb::Rollback)
-                    || flow.assigned_variable(next).is_some_and(|name| {
-                        STATUS_NAME_PARTS.iter().any(|part| name.contains(part))
-                    });
-                if other.kind == L4gSyntaxKind::L4G_RETURN_STATEMENT {
-                    break;
-                }
-            }
-            if !reports {
+            let (_, label) = key;
+            // Several handlers can refer to the same label. Inspect its body once.
+            if !*reports.get_or_insert_with(|| reports_error(flow, *start)) {
                 found.push(Swallowed {
                     handler: entry.range,
                     label,
@@ -166,4 +146,43 @@ impl Rule for NoSwallowedError {
             }),
         )
     }
+}
+
+fn reports_error(flow: &Flow, start: usize) -> bool {
+    for next in start + 1..flow.entries.len() {
+        let other = &flow.entries[next];
+        if other.unit != flow.entries[start].unit
+            || matches!(
+                other.kind,
+                L4gSyntaxKind::L4G_LABEL_STATEMENT | L4gSyntaxKind::L4G_SUBPROG_STATEMENT
+            )
+        {
+            break;
+        }
+        let trace = L4gCallStatement::cast_ref(&other.node)
+            .and_then(|c| c.name_text())
+            .is_some_and(|n| n.eq_ignore_ascii_case("ECR_TRACE"));
+        let verb = flow.command_verb(next);
+        if trace
+            || flow
+                .table_accesses(next, L4gTableAccess::Write)
+                .next()
+                .is_some()
+            || verb.is_some_and(|v| FILE_WRITES.contains(&v) || REPORT_COMMANDS.contains(&v))
+            || other
+                .names
+                .iter()
+                .any(|n| REPORT_COMMANDS.iter().any(|c| c.eq_ignore_ascii_case(n)))
+            || flow.transaction_verb(next) == Some(L4gDatabaseVerb::Rollback)
+            || flow
+                .assigned_variable(next)
+                .is_some_and(|name| STATUS_NAME_PARTS.iter().any(|part| name.contains(part)))
+        {
+            return true;
+        }
+        if other.kind == L4gSyntaxKind::L4G_RETURN_STATEMENT {
+            break;
+        }
+    }
+    false
 }
