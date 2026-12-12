@@ -225,6 +225,50 @@ pub fn lint_text(request: &LintRequest, input: &LintInput<'_>) -> Result<Analysi
   lint_selected(request, input, &selected)
 }
 
+/// Coalesce overlapping ranges once. Touching endpoints count, including empty ranges.
+/// The common zero- and one-range requests need no allocation.
+fn range_filter(ranges: &[ByteRange]) -> impl Fn(Option<ByteRange>) -> bool + '_ {
+  let mut merged = Vec::new();
+  if ranges.len() > 1 {
+    merged.extend(ranges.iter().map(|r| (r.start(), r.end())));
+    merged.sort_unstable();
+    merged.dedup_by(|next, prev| {
+      if next.0 > prev.1 {
+        return false;
+      }
+      prev.1 = prev.1.max(next.1);
+      true
+    });
+  }
+  move |range| {
+    range.is_none_or(|r| match ranges {
+      [] => true,
+      [only] => r.start() <= only.end() && only.start() <= r.end(),
+      _ => {
+        let index = merged.partition_point(|&(_, end)| end < r.start());
+        merged.get(index).is_some_and(|&(start, _)| start <= r.end())
+      }
+    })
+  }
+}
+
+#[test]
+fn indexed_ranges_match_inclusive_intersection() {
+  let ranges = [(20, 22), (5, 12), (3, 8), (4, 4), (12, 13), (16, 16), (3, 8)]
+    .map(|(start, end)| ByteRange::new(start, end).unwrap());
+  for count in 0..=ranges.len() {
+    let ranges = &ranges[..count];
+    let wanted = range_filter(ranges);
+    assert!(wanted(None));
+    for start in 0..=24 {
+      for end in start..=24 {
+        let expected = ranges.is_empty() || ranges.iter().any(|r| start <= r.end() && r.start() <= end);
+        assert_eq!(wanted(ByteRange::new(start, end)), expected);
+      }
+    }
+  }
+}
+
 fn lint_selected(request: &LintRequest, input: &LintInput<'_>, selected: &[SelectedRule]) -> Result<Analysis, String> {
   let syntax = wants(request, AnalysisCategory::Syntax);
   let lint = wants(request, AnalysisCategory::Lint);
@@ -235,15 +279,7 @@ fn lint_selected(request: &LintRequest, input: &LintInput<'_>, selected: &[Selec
   let parse = parse_l4g(input.text);
   input.check()?;
   let text = input.text;
-  let wanted = |range: Option<ByteRange>| {
-    request.ranges.is_empty()
-      || range.is_none_or(|range| {
-        request
-          .ranges
-          .iter()
-          .any(|wanted| range.start() <= wanted.end() && wanted.start() <= range.end())
-      })
-  };
+  let wanted = range_filter(&request.ranges);
   // Only the diagnostics the host keeps get actions; all are reported, so the host's count of the rest is right.
   let action_limit = request
     .max_diagnostics
@@ -262,7 +298,7 @@ fn lint_selected(request: &LintRequest, input: &LintInput<'_>, selected: &[Selec
     }));
   }
   if lint {
-    let mut file_actions = BTreeMap::new();
+    let mut suppressions = BTreeMap::new();
     run_rules(
       &parse.tree(),
       input,
@@ -282,7 +318,7 @@ fn lint_selected(request: &LintRequest, input: &LintInput<'_>, selected: &[Selec
               signal,
               span,
               request.suppression_reason.as_deref(),
-              &mut file_actions,
+              &mut suppressions,
             ));
           }
           diagnostics.push(converted);
@@ -598,35 +634,60 @@ fn convert_signal(
   converted
 }
 
-/// The whole-file suppression is identical for every finding of this rule in this request.
-/// Biome orders actions as rule fix, inline suppression, then whole-file suppression.
+/// Per rule and request. Only the inline edit varies between findings.
+#[derive(Default)]
+struct Suppressions {
+  file: Option<Action>,
+  inline: Option<(SyntaxNode<L4gLanguage>, Action)>,
+}
+
 fn signal_actions(
   text: &str,
   rule: &RuleEntry,
   signal: &dyn AnalyzerSignal<L4gLanguage>,
   span: Option<TextRange>,
   reason: Option<&str>,
-  file_actions: &mut BTreeMap<&'static str, Action>,
+  suppressions: &mut BTreeMap<&'static str, Suppressions>,
 ) -> Vec<Action> {
   let category = rule.category.name();
+  let cached = suppressions.entry(category).or_default();
   let mut filter = ActionFilter::all();
-  if file_actions.contains_key(category) {
+  if cached.file.is_some() {
     filter.0.remove(ActionFilter::toplevel_suppression().0);
   }
-  let mut actions = Vec::new();
-  for action in signal.actions(filter) {
-    let Some(converted) = convert_action(text, rule, &action, span, reason) else {
-      continue;
-    };
-    if action.is_top_level_suppression() {
-      file_actions.insert(category, converted);
-    } else {
-      actions.push(converted);
+  let inline = cached.inline.as_ref().and_then(|(root, template)| {
+    let edit = inline_edit(text, root, span?, category, reason)?;
+    let mut action = template.clone();
+    action.edits.push(edit);
+    Some(action)
+  });
+  if inline.is_some() {
+    filter.0.remove(ActionFilter::inline_suppression().0);
+  }
+  if matches!(rule.fix_kind, FixKind::None) {
+    filter.0.remove(ActionFilter::rule_fix().0);
+  }
+  let mut actions = Vec::with_capacity(2);
+  if filter.has_actions() {
+    for action in signal.actions(filter) {
+      let Some(converted) = convert_action(text, rule, &action, span, reason) else {
+        continue;
+      };
+      if action.is_top_level_suppression() {
+        cached.file = Some(converted);
+      } else {
+        if action.is_inline_suppression() {
+          let mut template = converted.clone();
+          template.edits = Vec::new();
+          cached.inline = Some((action.mutation.root().clone(), template));
+        }
+        actions.push(converted);
+      }
     }
   }
-  if let Some(file) = file_actions.get(category) {
-    actions.push(file.clone());
-  }
+  // Biome orders actions as rule fix, inline suppression, then whole-file suppression.
+  actions.extend(inline);
+  actions.extend(cached.file.iter().cloned());
   // Compare the optimized result with a fresh mutation for every action in tests.
   // Omitting the span forces the general tree diff even for inline suppressions.
   #[cfg(test)]
@@ -638,6 +699,28 @@ fn signal_actions(
       .collect::<Vec<_>>()
   );
   actions
+}
+
+fn inline_edit(
+  text: &str,
+  root: &SyntaxNode<L4gLanguage>,
+  span: TextRange,
+  category: &str,
+  reason: Option<&str>,
+) -> Option<TextEdit> {
+  let (old, new) = biome_l4g_analyze::inline_suppression_tokens(root, span, category, reason)?;
+  text_edit(
+    text,
+    trim_edit(usize::from(old.text_range().start()), old.text(), new.text()),
+  )
+}
+
+fn text_edit(text: &str, (range, replacement): (std::ops::Range<usize>, String)) -> Option<TextEdit> {
+  let range = TextRange::new(
+    TextSize::try_from(range.start).ok()?,
+    TextSize::try_from(range.end).ok()?,
+  );
+  Some(TextEdit::new(byte_range(text, range), replacement))
 }
 
 fn convert_action(
@@ -659,25 +742,11 @@ fn convert_action(
     biome_diagnostics::Applicability::MaybeIncorrect => Applicability::MaybeIncorrect,
   };
   let inline = if action.is_inline_suppression() {
-    span
-      .and_then(|range| {
-        biome_l4g_analyze::inline_suppression_tokens(action.mutation.root(), range, rule.category.name(), reason)
-      })
-      .map(|(old, new)| trim_edit(usize::from(old.text_range().start()), old.text(), new.text()))
+    span.and_then(|range| inline_edit(text, action.mutation.root(), range, rule.category.name(), reason))
   } else {
     None
   };
-  let (range, replacement) = inline.or_else(|| action_edit(text, action))?;
-  let edit = TextEdit::new(
-    byte_range(
-      text,
-      TextRange::new(
-        TextSize::try_from(range.start).ok()?,
-        TextSize::try_from(range.end).ok()?,
-      ),
-    ),
-    replacement,
-  );
+  let edit = inline.or_else(|| text_edit(text, action_edit(text, action)?))?;
   let title = markup_to_string(&action.message).unwrap_or_default();
   Some(
     Action::new(ActionCategory::new(kind), applicability, message(&title), vec![edit])
