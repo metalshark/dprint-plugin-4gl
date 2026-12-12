@@ -10,14 +10,45 @@ use rustc_hash::FxHashMap;
 use std::collections::HashSet;
 
 use crate::services::semantic::Semantic;
-use crate::utils::spelling_distance;
-
-/// The most declared names a finding is compared with for a near miss, so that the cost per finding is bounded.
-const MAX_NEAR_CANDIDATES: usize = 64;
+use crate::utils::spelling_distance_or_prefix;
 
 /// The order of the near-miss candidates: the first three letters, then the length.
 fn near_key(name: &str) -> (&str, usize) {
     (name.get(..3).unwrap_or_default(), name.len())
+}
+
+/// Search one visibility group. Names of the same length are sorted lexically
+/// for pruning, but ties still go to the earliest declaration.
+fn near_miss<'a>(mut candidates: &[&'a Binding], name: &str) -> Option<&'a Binding> {
+    let prefix = name.get(..3)?;
+    let low = (prefix, name.len().saturating_sub(2));
+    let high = (prefix, name.len() + 2);
+    let start = candidates.partition_point(|b| near_key(&b.name) < low);
+    candidates = &candidates[start..];
+    let mut best: Option<&Binding> = None;
+    while let Some((&candidate, rest)) = candidates.split_first() {
+        let key = near_key(&candidate.name);
+        if key > high || best.is_some_and(|b| b.name.len() < candidate.name.len()) {
+            break;
+        }
+        candidates = rest;
+        if best.is_some_and(|b| b.id <= candidate.id) {
+            continue;
+        }
+        match spelling_distance_or_prefix(&candidate.name, name, false) {
+            Ok(1 | 2) => best = Some(candidate),
+            Ok(_) => {}
+            Err(rejected) => {
+                // Only within this length bucket are equal prefixes contiguous.
+                let same_prefix =
+                    |b: &&Binding| near_key(&b.name) == key && b.name.starts_with(rejected);
+                if rest.first().is_some_and(same_prefix) {
+                    candidates = &rest[rest.partition_point(same_prefix)..];
+                }
+            }
+        }
+    }
+    best
 }
 
 /// An assignment to an undeclared name next to a declared one.
@@ -138,50 +169,36 @@ impl Rule for NoMisspelledAssignment {
         if near_candidates.is_empty() {
             return Box::default();
         }
-        near_candidates.sort_unstable_by_key(|b| (near_key(&b.name), b.id));
-        // Index the sorted positions so a lookup skips unrelated units. A caller-scope
-        // label sees only its own declarations, even for script and file bindings.
+        near_candidates.sort_unstable_by_key(|b| (near_key(&b.name), &b.name, b.id));
+        // Each list inherits the same ordering. Caller-scope labels can suggest
+        // only their own declarations, even for script and file bindings.
         let mut shared = Vec::new();
-        let mut groups = FxHashMap::<usize, Vec<usize>>::default();
-        let mut callers = FxHashMap::<UnitId, Vec<usize>>::default();
-        for (index, binding) in near_candidates.iter().enumerate() {
+        let mut groups = FxHashMap::<usize, Vec<&Binding>>::default();
+        let mut callers = FxHashMap::<UnitId, Vec<&Binding>>::default();
+        for binding in near_candidates {
             if model.runs_in_caller_scope(binding.unit) {
-                callers.entry(binding.unit).or_default().push(index);
+                callers.entry(binding.unit).or_default().push(binding);
             }
             if matches!(binding.scope, BindingScope::Script | BindingScope::File) {
-                shared.push(index);
+                shared.push(binding);
             } else {
                 groups
                     .entry(model.scope_group(binding.unit))
                     .or_default()
-                    .push(index);
+                    .push(binding);
             }
         }
-        let near_miss = |name: &str, unit: UnitId| {
-            let prefix = name.get(..3)?;
-            let (local, common) = if model.runs_in_caller_scope(unit) {
-                (callers.get(&unit), &[][..])
-            } else {
-                (groups.get(&model.scope_group(unit)), shared.as_slice())
-            };
-            let low = (prefix, name.len().saturating_sub(2));
-            let high = (prefix, name.len() + 2);
-            let start = |indices: &[usize]| {
-                indices.partition_point(|&i| near_key(&near_candidates[i].name) < low)
-            };
-            let local = local.map_or(&[][..], Vec::as_slice);
-            let mut local = local[start(local)..].iter().peekable();
-            let mut common = common[start(common)..].iter().peekable();
-            // Merge by original rank before applying the cap or choosing a suggestion.
-            std::iter::from_fn(|| match (local.peek(), common.peek()) {
-                (Some(a), Some(b)) if a < b => local.next(),
-                (_, Some(_)) => common.next(),
-                _ => local.next(),
-            })
-            .map(|&i| near_candidates[i].name.as_str())
-            .take_while(|candidate| near_key(candidate) <= high)
-            .take(MAX_NEAR_CANDIDATES)
-            .find(|candidate| (1..=2).contains(&spelling_distance(candidate, name, false)))
+        let suggest = |name: &str, unit: UnitId| {
+            if model.runs_in_caller_scope(unit) {
+                return near_miss(callers.get(&unit)?, name);
+            }
+            let local = groups
+                .get(&model.scope_group(unit))
+                .and_then(|group| near_miss(group, name));
+            local
+                .into_iter()
+                .chain(near_miss(&shared, name))
+                .min_by_key(|b| (b.name.len(), b.id))
         };
         let mut suggestions = FxHashMap::default();
         let mut found = Vec::new();
@@ -202,12 +219,12 @@ impl Rule for NoMisspelledAssignment {
             let key = (reference.unit, reference.name.as_str());
             if let Some(near) = *suggestions
                 .entry(key)
-                .or_insert_with(|| near_miss(key.1, key.0))
+                .or_insert_with(|| suggest(key.1, key.0))
             {
                 found.push(Misspelled {
                     range: reference.range,
                     name: reference.name.clone(),
-                    near: near.to_owned(),
+                    near: near.name.clone(),
                 });
             }
         }
@@ -230,5 +247,40 @@ impl Rule for NoMisspelledAssignment {
                 "Correct the name to the declared one, or declare the new variable."
             }),
         )
+    }
+}
+
+#[test]
+fn prefix_pruning_agrees_with_a_full_search() {
+    use std::fmt::Write;
+
+    let mut source = String::from("Subprog SAMPLE\n");
+    for i in (0..256).rev() {
+        writeln!(
+            source,
+            "Local Integer ABC{i:02X}\nLocal Integer ABC000{i:02X}"
+        )
+        .unwrap();
+    }
+    source.push_str("End\n");
+    let parse = biome_l4g_parser::parse_l4g(&source);
+    assert!(parse.diagnostics().is_empty());
+    let model = biome_l4g_semantic::semantic_model(&parse.tree());
+    let mut bindings: Vec<_> = model.bindings().iter().collect();
+    assert_eq!(bindings.len(), 512);
+    bindings.sort_unstable_by_key(|b| (near_key(&b.name), &b.name, b.id));
+    for i in 0..32 {
+        for name in [
+            format!("ABC{i:02X}"),
+            format!("ABC00Z{i:02X}"),
+            format!("ABCZZZ{i:02X}"),
+        ] {
+            let expected = bindings
+                .iter()
+                .copied()
+                .filter(|b| matches!(crate::spelling_distance(&b.name, &name, false), 1 | 2))
+                .min_by_key(|b| (b.name.len(), b.id));
+            assert_eq!(near_miss(&bindings, &name), expected, "{name}");
+        }
     }
 }

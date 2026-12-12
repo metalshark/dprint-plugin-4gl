@@ -148,12 +148,23 @@ pub(crate) fn file_start_range(root: &L4gRoot) -> TextRange {
 /// accept at most two edits, so only the five diagonals within two of a match
 /// matter. Configuration keys ignore ASCII case, variable names are normalized.
 pub fn spelling_distance(a: &str, b: &str, ignore_ascii_case: bool) -> usize {
+    spelling_distance_or_prefix(a, b, ignore_ascii_case).unwrap_or(3)
+}
+
+/// When every alignment of a prefix already costs more than two edits, no
+/// extension of that prefix can match. Return it so a sorted search can skip
+/// other candidates with the same prefix.
+pub(crate) fn spelling_distance_or_prefix<'a>(
+    a: &'a str,
+    b: &str,
+    ignore_ascii_case: bool,
+) -> Result<usize, &'a str> {
     const FAR: usize = 3;
     let mut window = b.chars();
     // Column j of row i lives at j - i + 3, with sentinels at either end.
     let mut row = [FAR, FAR, FAR, 0, 1, 2, FAR];
     let mut len = 0usize;
-    for ca in a.chars() {
+    for (offset, ca) in a.char_indices() {
         len += 1;
         let mut next = [FAR; 7];
         if len <= 2 {
@@ -167,7 +178,7 @@ pub fn spelling_distance(a: &str, b: &str, ignore_ascii_case: bool) -> usize {
                 .min(row[k + 1] + 1);
         }
         if next.iter().all(|&d| d >= FAR) {
-            return FAR;
+            return Err(&a[..offset + ca.len_utf8()]);
         }
         row = next;
         if len >= 3 {
@@ -176,7 +187,7 @@ pub fn spelling_distance(a: &str, b: &str, ignore_ascii_case: bool) -> usize {
     }
     // The window now starts at column max(0, len - 2).
     let end = 3 - len.min(2) + window.take(5).count();
-    row.get(end).copied().unwrap_or(FAR).min(FAR)
+    Ok(row.get(end).copied().unwrap_or(FAR).min(FAR))
 }
 
 /// `true` when the token that follows the name at `range` is an opening parenthesis.
