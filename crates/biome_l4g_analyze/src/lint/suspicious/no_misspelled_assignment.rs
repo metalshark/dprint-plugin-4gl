@@ -17,6 +17,36 @@ fn near_key(name: &str) -> (&str, usize) {
     (name.get(..3).unwrap_or_default(), name.len())
 }
 
+/// With at most two edits, at least one of a candidate's final three
+/// characters must survive in the target's final five. Collisions in the
+/// mask only cause extra distance checks, never a rejected match.
+fn suffix_mask(name: &str, count: usize) -> u64 {
+    name.chars()
+        .rev()
+        .take(count)
+        .fold(0, |bits, ch| bits | 1_u64.wrapping_shl(ch as u32))
+}
+
+#[derive(Default)]
+struct Candidates<'a> {
+    names: Vec<&'a Binding>,
+    endings: u64,
+}
+
+impl<'a> Candidates<'a> {
+    fn push(&mut self, binding: &'a Binding) {
+        self.endings |= suffix_mask(&binding.name, 3);
+        self.names.push(binding);
+    }
+
+    fn suggest(&self, name: &str) -> Option<&'a Binding> {
+        if self.endings & suffix_mask(name, 5) == 0 {
+            return None;
+        }
+        near_miss(&self.names, name)
+    }
+}
+
 /// Search one visibility group. Names of the same length are sorted lexically
 /// for pruning, but ties still go to the earliest declaration.
 fn near_miss<'a>(mut candidates: &[&'a Binding], name: &str) -> Option<&'a Binding> {
@@ -172,9 +202,9 @@ impl Rule for NoMisspelledAssignment {
         near_candidates.sort_unstable_by_key(|b| (near_key(&b.name), &b.name, b.id));
         // Each list inherits the same ordering. Caller-scope labels can suggest
         // only their own declarations, even for script and file bindings.
-        let mut shared = Vec::new();
-        let mut groups = FxHashMap::<usize, Vec<&Binding>>::default();
-        let mut callers = FxHashMap::<UnitId, Vec<&Binding>>::default();
+        let mut shared = Candidates::default();
+        let mut groups = FxHashMap::<usize, Candidates>::default();
+        let mut callers = FxHashMap::<UnitId, Candidates>::default();
         for binding in near_candidates {
             if model.runs_in_caller_scope(binding.unit) {
                 callers.entry(binding.unit).or_default().push(binding);
@@ -190,14 +220,14 @@ impl Rule for NoMisspelledAssignment {
         }
         let suggest = |name: &str, unit: UnitId| {
             if model.runs_in_caller_scope(unit) {
-                return near_miss(callers.get(&unit)?, name);
+                return callers.get(&unit)?.suggest(name);
             }
             let local = groups
                 .get(&model.scope_group(unit))
-                .and_then(|group| near_miss(group, name));
+                .and_then(|group| group.suggest(name));
             local
                 .into_iter()
-                .chain(near_miss(&shared, name))
+                .chain(shared.suggest(name))
                 .min_by_key(|b| (b.name.len(), b.id))
         };
         let mut suggestions = FxHashMap::default();
@@ -269,6 +299,10 @@ fn prefix_pruning_agrees_with_a_full_search() {
     let mut bindings: Vec<_> = model.bindings().iter().collect();
     assert_eq!(bindings.len(), 512);
     bindings.sort_unstable_by_key(|b| (near_key(&b.name), &b.name, b.id));
+    let mut index = Candidates::default();
+    for binding in &bindings {
+        index.push(binding);
+    }
     for i in 0..32 {
         for name in [
             format!("ABC{i:02X}"),
@@ -280,7 +314,23 @@ fn prefix_pruning_agrees_with_a_full_search() {
                 .copied()
                 .filter(|b| matches!(crate::spelling_distance(&b.name, &name, false), 1 | 2))
                 .min_by_key(|b| (b.name.len(), b.id));
-            assert_eq!(near_miss(&bindings, &name), expected, "{name}");
+            assert_eq!(index.suggest(&name), expected, "{name}");
         }
     }
+}
+
+#[test]
+fn suffix_filter_keeps_insertions_and_deletions_at_the_end() {
+    for (source, target) in [
+        ("ABCXYZ", "ABCX"),
+        ("ABCXYZ", "ABCXYZ12"),
+        ("ABCXYZ", "ABCXYA"),
+        ("ABCXYZ", "ABCXAB"),
+    ] {
+        assert_ne!(suffix_mask(source, 3) & suffix_mask(target, 5), 0);
+    }
+    assert_eq!(
+        suffix_mask("COU0000AAA", 3) & suffix_mask("COU0000BBB", 5),
+        0
+    );
 }
