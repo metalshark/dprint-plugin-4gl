@@ -1,9 +1,7 @@
 name: 'Lint Pull Request Titles'
 
 on:
-  # The job reads only the pull request's title through the API: it checks out nothing and runs no code from the
-  # pull request, which is what makes pull_request_target dangerous.
-  pull_request_target: # zizmor: ignore[dangerous-triggers]
+  pull_request:
     types:
       - opened
       - edited
