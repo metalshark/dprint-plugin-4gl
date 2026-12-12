@@ -493,6 +493,37 @@ mod lint_tests {
   }
 
   #[test]
+  fn an_excluded_diagnostic_leaves_the_action_budget_for_the_next_one() {
+    let text = EQUALS_NULL.replace("End\n", "Execsql From \"5\" Sql QUERY\nEnd\n");
+    let full = lint(&text, &request().with_actions(true));
+    let second = &full.diagnostics[1];
+    let end = second.range.unwrap().end();
+    let ranged = request()
+      .with_ranges(vec![ByteRange::new(end, end).unwrap()])
+      .with_actions(true)
+      .with_max_diagnostics(1);
+    let result = lint(&text, &ranged);
+    assert_eq!(result.diagnostics, full.diagnostics[1..]);
+    assert!(!result.diagnostics[0].actions.is_empty());
+    assert_eq!(fix(&text, &ranged).analysis, result);
+  }
+
+  #[test]
+  fn handlers_use_the_first_matching_label_in_their_own_unit() {
+    let text = "Subprog FIRST\nOnerrgo $failed\nOnerrgo $FAILED\nReturn\n$FAILED\nReturn\n$FAILED\nInfbox 1\nReturn\nEnd\nSubprog SECOND\nOnerrgo $FAILED\nOnerrgo $MISSING\nReturn\n$FAILED\nInfbox 1\nReturn\nEnd\n";
+    let req = request().with_only(vec!["suspicious/noSwallowedError".into()]);
+    let result = lint(text, &req);
+    assert_eq!(categories(&result), ["lint/suspicious/noSwallowedError"; 2]);
+    let second = text.find("Subprog SECOND").unwrap();
+    assert!(
+      result
+        .diagnostics
+        .iter()
+        .all(|d| (d.range.unwrap().start() as usize) < second)
+    );
+  }
+
+  #[test]
   fn ranges_are_on_character_boundaries() {
     let text = "# é ü ñ\nIf 'éé' )\nSubprog SAMPLE\nLocal Char QUERY(300)\nQUERY = \"select 'é' from ORDERS where b = null\"\nExecsql From \"5\" Sql QUERY\nEnd\n";
     let analysis = lint(text, &request().with_actions(true));

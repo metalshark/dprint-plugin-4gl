@@ -9,8 +9,8 @@ use crate::format_text::MAX_FILE_BYTES;
 use crate::linter::{EnabledRule, LinterSettings, RuleEntry, find_rule, rules};
 use biome_analyze::options::RuleOptions;
 use biome_analyze::{
-  ActionFilter, AnalysisFilter, AnalyzerAction, AnalyzerConfiguration, AnalyzerOptions, AnalyzerRules, AnalyzerSignal,
-  ControlFlow, FixKind, Never, RuleCategoriesBuilder, RuleFilter, RuleKey,
+  ActionFilter, AnalysisFilter, AnalyzerAction, AnalyzerConfiguration, AnalyzerDiagnostic, AnalyzerOptions,
+  AnalyzerRules, AnalyzerSignal, ControlFlow, FixKind, Never, RuleCategoriesBuilder, RuleFilter, RuleKey,
 };
 use biome_console::fmt::Display as MarkupDisplay;
 use biome_console::markup;
@@ -176,7 +176,7 @@ fn run_rules(
   path: &str,
   selected: &[EnabledRule],
   suppression_reason: Option<&str>,
-  mut on_signal: impl FnMut(Option<&EnabledRule>, &dyn AnalyzerSignal<L4gLanguage>),
+  mut on_signal: impl FnMut(Option<&EnabledRule>, AnalyzerDiagnostic, &dyn AnalyzerSignal<L4gLanguage>),
 ) -> Result<(), String> {
   if selected.is_empty() {
     return Ok(());
@@ -207,11 +207,14 @@ fn run_rules(
     ..AnalysisFilter::default()
   };
   let (_, errors) = biome_l4g_analyze::analyze(root, filter, &options, |signal| {
-    let rule = signal.diagnostic().and_then(|diagnostic| {
-      let name = diagnostic.category()?.name();
+    let Some(diagnostic) = signal.diagnostic() else {
+      return ControlFlow::<Never>::Continue(());
+    };
+    let rule = diagnostic.category().and_then(|category| {
+      let name = category.name();
       selected.iter().find(|enabled| enabled.rule.category.name() == name)
     });
-    on_signal(rule, signal);
+    on_signal(rule, diagnostic, signal);
     ControlFlow::<Never>::Continue(())
   });
   match errors.first() {
@@ -238,9 +241,9 @@ pub fn lint_text(request: &LintRequest, input: &LintInput<'_>) -> Result<Analysi
   let parse = parse_l4g(input.text);
   input.check()?;
   let text = input.text;
-  let wanted = |diagnostic: &Diagnostic| {
+  let wanted = |range: Option<ByteRange>| {
     request.ranges.is_empty()
-      || diagnostic.range.is_none_or(|range| {
+      || range.is_none_or(|range| {
         request
           .ranges
           .iter()
@@ -253,20 +256,16 @@ pub fn lint_text(request: &LintRequest, input: &LintInput<'_>) -> Result<Analysi
     .map_or(DEFAULT_ACTION_LIMIT, |limit| limit as usize);
   let mut diagnostics = Vec::new();
   if syntax {
-    diagnostics.extend(
-      parse
-        .diagnostics()
-        .iter()
-        .map(|diagnostic| {
-          let mut converted =
-            Diagnostic::new(Severity::Error, message(&PrintDescription(diagnostic).to_string())).with_category("parse");
-          if let Some(span) = diagnostic.span() {
-            converted = converted.with_range(byte_range(text, span));
-          }
-          converted
-        })
-        .filter(|diagnostic| wanted(diagnostic)),
-    );
+    diagnostics.extend(parse.diagnostics().iter().filter_map(|diagnostic| {
+      let range = diagnostic.span().map(|span| byte_range(text, span));
+      if !wanted(range) {
+        return None;
+      }
+      let mut converted =
+        Diagnostic::new(Severity::Error, message(&PrintDescription(diagnostic).to_string())).with_category("parse");
+      converted.range = range;
+      Some(converted)
+    }));
   }
   if lint {
     run_rules(
@@ -274,12 +273,12 @@ pub fn lint_text(request: &LintRequest, input: &LintInput<'_>) -> Result<Analysi
       input.path,
       &selected,
       request.suppression_reason.as_deref(),
-      |rule, signal| {
-        let with_actions = request.actions && diagnostics.len() < action_limit;
-        if let Some(diagnostic) = convert_signal(text, rule, signal, with_actions)
-          && wanted(&diagnostic)
-        {
-          diagnostics.push(diagnostic);
+      |rule, diagnostic, signal| {
+        // Rejected signals must neither build actions nor count against the host's action limit.
+        let range = diagnostic.location().span.map(|span| byte_range(text, span));
+        if wanted(range) {
+          let with_actions = request.actions && diagnostics.len() < action_limit;
+          diagnostics.push(convert_signal(text, rule, signal, diagnostic, range, with_actions));
         }
       },
     )?;
@@ -303,6 +302,14 @@ pub fn fix_text(request: &LintRequest, input: &LintInput<'_>) -> Result<(Option<
   } else {
     Vec::new()
   };
+  // Suppressions are available even when none of the selected rules declares a fix.
+  if mode != FixMode::Suppressions
+    && selected
+      .iter()
+      .all(|enabled| matches!(enabled.rule.fix_kind, FixKind::None))
+  {
+    return Ok((None, lint_text(request, input)?));
+  }
   let mut text = input.text.to_string();
   // In suppression mode, the rule diagnostics of the previous pass and the text it started from: when this pass has
   // as many, the previous pass's comments silenced nothing, so they come out and the fix stops.
@@ -322,7 +329,7 @@ pub fn fix_text(request: &LintRequest, input: &LintInput<'_>) -> Result<(Option<
       input.path,
       &selected,
       request.suppression_reason.as_deref(),
-      |rule, signal| {
+      |rule, _, signal| {
         if rule.is_none() {
           return;
         }
@@ -348,14 +355,11 @@ pub fn fix_text(request: &LintRequest, input: &LintInput<'_>) -> Result<(Option<
         }
       },
     )?;
-    if mode == FixMode::Suppressions {
-      if let Some((before, start)) = previous.take()
-        && count >= before
-      {
-        text = start;
-        break;
-      }
-      previous = Some((count, text.clone()));
+    if let Some((before, start)) = previous.take()
+      && count >= before
+    {
+      text = start;
+      break;
     }
     let fixed = match suppressions {
       Some(mutation) => mutation.commit().to_string(),
@@ -370,6 +374,9 @@ pub fn fix_text(request: &LintRequest, input: &LintInput<'_>) -> Result<(Option<
         "the fixes would make the file {} bytes, over the {MAX_FILE_BYTES} bytes the plugin reads",
         fixed.len()
       ));
+    }
+    if mode == FixMode::Suppressions {
+      previous = Some((count, text));
     }
     text = fixed;
   }
@@ -546,9 +553,10 @@ fn convert_signal(
   text: &str,
   rule: Option<&EnabledRule>,
   signal: &dyn AnalyzerSignal<L4gLanguage>,
+  diagnostic: AnalyzerDiagnostic,
+  range: Option<ByteRange>,
   with_actions: bool,
-) -> Option<Diagnostic> {
-  let diagnostic = signal.diagnostic()?;
+) -> Diagnostic {
   let level = rule.map_or_else(|| diagnostic.severity(), |rule| rule.severity);
   let mut converted = Diagnostic::new(severity(level), message(&PrintDescription(&diagnostic).to_string()));
   if let Some(rule) = rule {
@@ -561,9 +569,7 @@ fn convert_signal(
     // the host reads a diagnostic without a category at error severity as a syntax error.
     converted = converted.with_category(category.name());
   }
-  if let Some(span) = diagnostic.location().span {
-    converted = converted.with_range(byte_range(text, span));
-  }
+  converted.range = range;
   let mut advices = AdviceCollector::new(text);
   // An advice that cannot be read is left out; the diagnostic itself still counts.
   let _ = diagnostic.advices(&mut advices);
@@ -591,7 +597,7 @@ fn convert_signal(
       .collect();
     converted = converted.with_actions(actions);
   }
-  Some(converted)
+  converted
 }
 
 fn convert_action(text: &str, rule: &RuleEntry, action: &AnalyzerAction<L4gLanguage>) -> Option<Action> {
