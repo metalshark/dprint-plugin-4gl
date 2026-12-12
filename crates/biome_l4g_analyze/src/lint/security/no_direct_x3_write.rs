@@ -86,11 +86,10 @@ impl Rule for NoDirectX3Write {
     fn run(ctx: &RuleContext<Self>) -> Self::Signals {
         let options = ctx.options();
         ctx.model()
-            .sql_statements()
-            .iter()
-            .filter(|s| s.kind == ExecsqlKind::Execsql)
-            .filter_map(|s| {
-                let write = SqlView::new(&s.text, &s.tokens).direct_write()?;
+            .sql_with_tokens()
+            .filter(|(s, _)| s.kind == ExecsqlKind::Execsql)
+            .filter_map(|(s, tokens)| {
+                let write = SqlView::new(&s.text, tokens).direct_write()?;
                 (!options.is_custom_table(&write.table)).then_some((
                     s.range,
                     write.table,

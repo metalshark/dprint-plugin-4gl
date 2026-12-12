@@ -253,6 +253,7 @@ pub(crate) fn build(root: &L4gRoot) -> SemanticModel {
         visibility,
         sql,
         sql_by_start,
+        sql_code: Default::default(),
         taint,
     })
 }

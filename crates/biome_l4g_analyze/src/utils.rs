@@ -212,10 +212,9 @@ pub(crate) fn sql_findings(
     test: impl Fn(&biome_l4g_semantic::assembly::SqlStatement, &crate::sql_checks::SqlView) -> bool,
 ) -> Box<[TextRange]> {
     model
-        .sql_statements()
-        .iter()
-        .filter(|s| test(s, &crate::sql_checks::SqlView::new(&s.text, &s.tokens)))
-        .map(|s| s.range)
+        .sql_with_tokens()
+        .filter(|(s, tokens)| test(s, &crate::sql_checks::SqlView::new(&s.text, tokens)))
+        .map(|(s, _)| s.range)
         .collect()
 }
 

@@ -55,6 +55,22 @@ pub struct SqlTokens {
     pub balanced: bool,
 }
 
+impl SqlTokens {
+    /// Borrow the original slice unless comments need to be removed.
+    pub fn significant(&self) -> std::borrow::Cow<'_, [SqlToken]> {
+        if self.tokens.iter().any(|t| t.kind == SqlTokenKind::Comment) {
+            self.tokens
+                .iter()
+                .filter(|t| t.kind != SqlTokenKind::Comment)
+                .cloned()
+                .collect::<Vec<_>>()
+                .into()
+        } else {
+            self.tokens.as_slice().into()
+        }
+    }
+}
+
 fn is_word_start(c: char) -> bool {
     c.is_alphabetic() || matches!(c, '_' | '@' | '#')
 }

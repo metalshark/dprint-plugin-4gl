@@ -61,11 +61,10 @@ impl Rule for NoUnassembledSql {
 
     fn run(ctx: &RuleContext<Self>) -> Self::Signals {
         ctx.model()
-            .sql_statements()
-            .iter()
-            .filter(|s| s.kind == ExecsqlKind::Execsql)
-            .filter_map(|s| {
-                SqlView::new(&s.text, &s.tokens)
+            .sql_with_tokens()
+            .filter(|(s, _)| s.kind == ExecsqlKind::Execsql)
+            .filter_map(|(s, tokens)| {
+                SqlView::new(&s.text, tokens)
                     .unassembled(&s.tokens)
                     .map(|reason| (s.range, reason))
             })
