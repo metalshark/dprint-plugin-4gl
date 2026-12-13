@@ -12,8 +12,6 @@ declare_lint_rule! {
     ///
     /// A pattern that starts with `%` cannot use an index range and scans the table. The rule reports `LIKE` followed by a string that starts with `%`.
     ///
-    /// The SQL text is assembled from the literal pieces of the `Execsql` or `For ... Sql` statement and, when it names a variable, every assignment to that variable before the statement in the same unit, from the last one that sets it afresh, with a placeholder for every variable piece. It is read from tokens, not from a SQL parser: words in strings and comments are not keywords.
-    ///
     /// There is no fix.
     ///
     /// ## Examples

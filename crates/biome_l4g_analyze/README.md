@@ -4,6 +4,10 @@ Biome's Sage X3 4GL linter: 50 rules in seven groups, read from the syntax tree 
 
 The entry point is `analyze(root, filter, options, emit_signal)`. Set the file path so `is_generated` can [skip generated scripts](../../README.md#biome). A rule's options are the structs in `options`, put in the `AnalyzerOptions` under the rule's key; a rule without options takes none. `AnalysisFilter::default()` runs every rule; "recommended" marks the rules a host should turn on by default.
 
+## SQL analysis
+
+SQL rules read [assembled SQL tokens](../../L4G.md#semantic-model) from `Execsql` and `For ... Sql`. `noDirectX3Write`, `noLongSqlStatement`, `noQuotedInputInSql`, `noSqlConcatenation` and `noUnassembledSql` check only `Execsql`. A parenthesised `SELECT` has its own scope. Alias and schema checks accept bare, bracketed and double-quoted names with optional spaces around dots.
+
 ## Rules
 
 Options below show their defaults. Lists contain strings and replace the entire default list. Numeric thresholds are non-negative integers.
@@ -70,7 +74,7 @@ Disallow a correlated subquery. Recommended.
 
 #### `noFunctionOnColumn`
 
-Disallow a function on a column in `WHERE`. Numbers and parameters such as `YEAR(2025)` and `YEAR(@p)` are ignored. Recommended.
+Disallow a function on a column in `WHERE`. A nested query’s select list is excluded. Numbers and parameters such as `YEAR(2025)` and `YEAR(@p)` are ignored. Recommended.
 
 #### `noLeadingLikeWildcard`
 
@@ -128,7 +132,7 @@ Disallow system catalogues and names in another database. Recommended.
 
 #### `noDirectX3Write`
 
-Disallow a direct SQL write to a standard table. Recommended. **Options** `customPrefixes` (`["Y", "Z"]`).
+Report each direct write to a standard table in a semicolon-separated batch. Audit advice applies to that statement alone. Recommended. **Options** `customPrefixes` (`["Y", "Z"]`).
 
 #### `noDynamicEvalue`
 
