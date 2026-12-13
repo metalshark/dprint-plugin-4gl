@@ -12,8 +12,6 @@ declare_lint_rule! {
     ///
     /// Reads of a system catalogue or of another database reach beyond the folder and its rights. The rule reports a three-part name (`database.schema.table`), a `SYS.` name, `INFORMATION_SCHEMA` and `MASTER.DBO`.
     ///
-    /// The SQL text is assembled from the literal pieces of the `Execsql` or `For ... Sql` statement and, when it names a variable, every assignment to that variable before the statement in the same unit, from the last one that sets it afresh, with a placeholder for every variable piece. It is read from tokens, not from a SQL parser: words in strings and comments are not keywords.
-    ///
     /// There is no fix.
     ///
     /// ## Examples

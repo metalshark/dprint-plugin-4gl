@@ -12,8 +12,6 @@ declare_lint_rule! {
     ///
     /// The statement will not run on another database. The folder is on SQL Server, so this is a portability note only. The rule reports `TOP n`, `TOP (n)`, `GETDATE(`, `ISNULL(`, `NOLOCK`, `SCOPE_IDENTITY`, `TRY_CONVERT`, `IIF(`, a bracketed name and a `#` temporary table.
     ///
-    /// The SQL text is assembled from the literal pieces of the `Execsql` or `For ... Sql` statement and, when it names a variable, every assignment to that variable before the statement in the same unit, from the last one that sets it afresh, with a placeholder for every variable piece. It is read from tokens, not from a SQL parser: words in strings and comments are not keywords.
-    ///
     /// There is no fix.
     ///
     /// ## Examples

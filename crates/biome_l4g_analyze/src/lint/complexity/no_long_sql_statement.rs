@@ -15,8 +15,7 @@ declare_lint_rule! {
     /// longer than the `maxLength` option, 1000 characters by default. Variable pieces count as the placeholder that
     /// stands in for them.
     ///
-    /// The SQL text is assembled from the literal pieces of the statement and, when it names a variable, every
-    /// assignment to that variable before the statement in the same unit, from the last one that sets it afresh. A `For ... Sql` loop is not checked.
+    /// This rule checks only `Execsql`.
     ///
     /// There is no fix.
     ///

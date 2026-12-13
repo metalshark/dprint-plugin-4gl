@@ -12,8 +12,6 @@ declare_lint_rule! {
     ///
     /// A function that wraps a column stops the index being used for the search. The rule reports `UPPER`, `LOWER`, `YEAR`, `MONTH`, `DAY`, `CONVERT`, `CAST`, `ISNULL`, `COALESCE`, `LEFT`, `RIGHT`, `SUBSTRING`, `LTRIM`, `RTRIM`, `DATEPART` and `DATEADD` applied to one column in the `WHERE` clause.
     ///
-    /// The SQL text is assembled from the literal pieces of the `Execsql` or `For ... Sql` statement and, when it names a variable, every assignment to that variable before the statement in the same unit, from the last one that sets it afresh, with a placeholder for every variable piece. It is read from tokens, not from a SQL parser: words in strings and comments are not keywords.
-    ///
     /// There is no fix.
     ///
     /// ## Examples

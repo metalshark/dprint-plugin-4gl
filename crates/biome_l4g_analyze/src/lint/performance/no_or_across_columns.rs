@@ -12,8 +12,6 @@ declare_lint_rule! {
     ///
     /// An `OR` between different columns usually needs two index reads or a scan. The rule reads the `WHERE` clause, splits it at each `OR` outside parentheses, and reports it when the parts test more than one column. A column is the word before the first operator of the part.
     ///
-    /// The SQL text is assembled from the literal pieces of the `Execsql` or `For ... Sql` statement and, when it names a variable, every assignment to that variable before the statement in the same unit, from the last one that sets it afresh, with a placeholder for every variable piece. It is read from tokens, not from a SQL parser: words in strings and comments are not keywords.
-    ///
     /// There is no fix.
     ///
     /// ## Examples

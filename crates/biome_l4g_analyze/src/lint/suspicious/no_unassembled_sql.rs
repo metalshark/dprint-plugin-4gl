@@ -15,10 +15,7 @@ declare_lint_rule! {
     /// or has a string, comment, bracketed name or parenthesis that is not closed, they read it with less certainty. The
     /// rule reports those statements.
     ///
-    /// The SQL text is assembled from the literal pieces of the statement and, when it names a variable, every
-    /// assignment to that variable before the statement in the same unit, from the last one that sets it afresh, with a placeholder for every variable piece. Biome has no T-SQL parser:
-    /// the rule does not check that the text is valid T-SQL, only that it can be read as tokens. Text that is balanced
-    /// but not valid SQL is not reported. A `For ... Sql` loop is not checked.
+    /// This rule checks token balance in `Execsql` only. Balanced text can still be invalid SQL.
     ///
     /// There is no fix.
     ///

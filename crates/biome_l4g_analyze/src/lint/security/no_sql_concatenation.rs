@@ -19,9 +19,7 @@ declare_lint_rule! {
     /// that reads input, to a fixed point. A parameter declared `Date`, `Datetime`, `Integer`, `Shortint`, `Tinyint`,
     /// `Decimal`, `Double`, `Float` or `Boolean` cannot carry a quote or an operator and does not count.
     ///
-    /// The SQL text is assembled from the literal pieces of the statement and, when it names a variable, every
-    /// assignment to that variable before the statement in the same unit, from the last one that sets it afresh, with a placeholder for every variable piece. A `For ... Sql` loop is
-    /// not checked.
+    /// This rule checks only `Execsql`.
     ///
     /// There is no fix.
     ///
