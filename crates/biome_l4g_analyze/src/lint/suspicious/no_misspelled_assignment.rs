@@ -93,12 +93,23 @@ impl<'a> Candidates<'a> {
         let start = self.groups.partition_point(|group| group.key < low);
         let ending = suffix_mask(name);
         let mut best: Option<&Binding> = None;
-        for group in &self.groups[start..] {
+        let mut groups = &self.groups[start..];
+        while let Some((group, rest)) = groups.split_first() {
+            groups = rest;
             if group.key > high || best.is_some_and(|b| group.key.1 > b.name.len()) {
                 break;
             }
-            if group.endings.possible(ending) {
-                best = near_miss(&self.names[group.range.clone()], name, best);
+            if group.endings.possible(ending)
+                && let Some(prefix) = near_miss(&self.names[group.range.clone()], name, &mut best)
+            {
+                // Within a key, names sharing the rejected prefix are contiguous.
+                // Keep the first mixed block so we still search its other names.
+                let rejected = |next: &NameGroup| {
+                    next.key == group.key && self.names[next.range.end - 1].name.starts_with(prefix)
+                };
+                if rest.first().is_some_and(rejected) {
+                    groups = &rest[rest.partition_point(rejected)..];
+                }
             }
         }
         best
@@ -109,25 +120,28 @@ impl<'a> Candidates<'a> {
 fn near_miss<'a>(
     mut candidates: &[&'a Binding],
     name: &str,
-    mut best: Option<&'a Binding>,
-) -> Option<&'a Binding> {
+    best: &mut Option<&'a Binding>,
+) -> Option<&'a str> {
     while let Some((&candidate, rest)) = candidates.split_first() {
         candidates = rest;
         if best.is_some_and(|b| b.id <= candidate.id) {
             continue;
         }
         match spelling_distance_or_prefix(&candidate.name, name, false) {
-            Ok(1 | 2) => best = Some(candidate),
+            Ok(1 | 2) => *best = Some(candidate),
             Ok(_) => {}
             Err(rejected) => {
                 let same_prefix = |b: &&Binding| b.name.starts_with(rejected);
+                if rest.last().is_none_or(same_prefix) {
+                    return Some(rejected);
+                }
                 if rest.first().is_some_and(same_prefix) {
                     candidates = &rest[rest.partition_point(same_prefix)..];
                 }
             }
         }
     }
-    best
+    None
 }
 
 /// An assignment to an undeclared name next to a declared one.
@@ -341,12 +355,12 @@ fn prefix_pruning_agrees_with_a_full_search() {
         )
         .unwrap();
     }
-    source.push_str("Local Integer EXTRAITEMZ\nEnd\n");
+    source.push_str("Local Integer ABC00101\nLocal Integer ABCZZZ01\nLocal Integer ABCZZZ02\nLocal Integer EXTRAITEMZ\nEnd\n");
     let parse = biome_l4g_parser::parse_l4g(&source);
     assert!(parse.diagnostics().is_empty());
     let model = biome_l4g_semantic::semantic_model(&parse.tree());
     let mut bindings: Vec<_> = model.bindings().iter().collect();
-    assert_eq!(bindings.len(), 513);
+    assert_eq!(bindings.len(), 516);
     bindings.sort_unstable_by_key(|b| (near_key(&b.name), &b.name, b.id));
     let mut index = Candidates::default();
     for binding in &bindings {
