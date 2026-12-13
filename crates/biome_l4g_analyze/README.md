@@ -1,10 +1,12 @@
 # `biome_l4g_analyze`
 
-Biome's Sage X3 4GL linter: 50 rules in seven groups, read from the syntax tree and the semantic model of `biome_l4g_semantic`, with Biome's suppression comments (`# biome-ignore lint/<group>/<rule>: reason`, `# biome-ignore-all ...`, and `# biome-ignore-start ...` / `# biome-ignore-end ...`). See [L4G.md](../../L4G.md#lint-rules) for how to run it.
+Biome's Sage X3 4GL linter: rules in seven groups, read from the syntax tree and the semantic model of `biome_l4g_semantic`, with Biome's suppression comments (`# biome-ignore lint/<group>/<rule>: reason`, `# biome-ignore-all ...`, and `# biome-ignore-start ...` / `# biome-ignore-end ...`). See [L4G.md](../../L4G.md#lint-rules) for how to run it.
 
 The entry point is `analyze(root, filter, options, emit_signal)`. Set the file path so `is_generated` can [skip generated scripts](../../README.md#biome). A rule's options are the structs in `options`, put in the `AnalyzerOptions` under the rule's key; a rule without options takes none. `AnalysisFilter::default()` runs every rule; "recommended" marks the rules a host should turn on by default.
 
 ## SQL analysis
+
+The literal `From` selector chooses SQL Server (`5`, `S`, `s`) or Oracle (`3`, `O`, `o`). For dynamic or unknown selectors the analyser recognises both dialects. The optional nursery rules flag portability issues even when the selected database supports the syntax. These checks do not validate SQL grammar.
 
 SQL rules read [assembled SQL tokens](../../L4G.md#semantic-model) from `Execsql` and `For ... Sql`. `noDirectX3Write`, `noLongSqlStatement`, `noQuotedInputInSql`, `noSqlConcatenation` and `noUnassembledSql` check only `Execsql`. A parenthesised `SELECT` has its own scope. Alias and schema checks accept bare, bracketed and double-quoted names with optional spaces around dots.
 
@@ -62,6 +64,10 @@ Require a `WHERE` on each `UPDATE` and `DELETE`. A filter inside a subquery or a
 
 ### nursery
 
+#### `noOracleOnlySyntax`
+
+Report Oracle-specific syntax such as `ROWNUM`, `NVL`, `CONNECT BY` and alternative quoting.
+
 #### `noSqlServerOnlySyntax`
 
 Report SQL Server-only syntax.
@@ -74,11 +80,11 @@ Disallow a correlated subquery. Recommended.
 
 #### `noFunctionOnColumn`
 
-Disallow a function on a column in `WHERE`. A nested query’s select list is excluded. Numbers and parameters such as `YEAR(2025)` and `YEAR(@p)` are ignored. Recommended.
+Disallow a function on a column in `WHERE`. A nested query’s select list is excluded. Oracle checks include `TRUNC` and `NVL`. Numeric arguments and parameters such as `@p` and `:p` are ignored. Recommended.
 
 #### `noLeadingLikeWildcard`
 
-Disallow `LIKE` with a leading wildcard. Recommended.
+Disallow a leading `%` or `_` in a `LIKE` pattern, including `N'…'` and Oracle `q'[…]'` literals. Recommended.
 
 #### `noNotInSubquery`
 
@@ -86,7 +92,7 @@ Disallow `NOT IN` with a subquery. Recommended.
 
 #### `noOpenEndedRead`
 
-Disallow a read with no outer `TOP` or `WHERE`. Each `UNION` branch is checked separately. Both `TOP n` and `TOP (n)` count. Recommended.
+Require an outer `WHERE` or [row limit](#usesqlrowlimit) on each `UNION` branch. Recommended.
 
 #### `noOrAcrossColumns`
 
@@ -122,7 +128,7 @@ Disallow `Order By` on a read that has no key and no `Where`.
 
 #### `useSqlRowLimit`
 
-Require a row limit with outer `ORDER BY`. Each `UNION` branch needs its own `TOP` unless the result has an outer `OFFSET` or `FETCH NEXT`.
+Require a row limit with outer `ORDER BY`. SQL Server `TOP` expressions and Oracle `ROWNUM` upper bounds apply per branch. An outer `FETCH FIRST` or `FETCH NEXT` limits the entire result. `OFFSET` alone skips rows.
 
 ### security
 
@@ -132,7 +138,7 @@ Disallow system catalogues and names in another database. Recommended.
 
 #### `noDirectX3Write`
 
-Report each direct write to a standard table in a semicolon-separated batch. Audit advice applies to that statement alone. Recommended. **Options** `customPrefixes` (`["Y", "Z"]`).
+Check each `INSERT`, `UPDATE`, `DELETE` and `MERGE` in a batch, including after a CTE. SQL Server temporary tables and table variables are excluded. Audit advice applies to that statement alone. Recommended. **Options** `customPrefixes` (`["Y", "Z"]`).
 
 #### `noDynamicEvalue`
 
