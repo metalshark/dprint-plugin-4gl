@@ -1,4 +1,4 @@
-//! A small T-SQL tokeniser and the facts read from it.
+//! A SQL Server and Oracle tokeniser and the facts read from it.
 //!
 //! A script builds SQL as a string from literal pieces and variables. The assembled text, with a placeholder for every
 //! variable piece, is tokenized here: strings, comments, quoted identifiers, brackets and words are kept apart, so a rule
@@ -7,6 +7,25 @@
 //! reported through [`SqlTokens::balanced`].
 
 use std::ops::Range;
+
+/// Database selected by an X3 `From` expression. Dynamic selectors can use either dialect.
+#[derive(Debug, Default, Clone, Copy, PartialEq, Eq)]
+pub enum SqlDialect {
+    SqlServer,
+    Oracle,
+    #[default]
+    Unknown,
+}
+
+impl SqlDialect {
+    pub fn from_selector(selector: Option<&str>) -> Self {
+        match selector {
+            Some("5" | "S" | "s") => Self::SqlServer,
+            Some("3" | "O" | "o") => Self::Oracle,
+            _ => Self::Unknown,
+        }
+    }
+}
 
 /// The text that stands for a variable piece in assembled SQL.
 pub const PLACEHOLDER: &str = "QQPH";
@@ -41,6 +60,17 @@ pub struct SqlToken {
 }
 
 impl SqlToken {
+    /// Remove one pair of identifier delimiters, keeping the contents intact.
+    pub fn identifier<'a>(&self, source: &'a str) -> &'a str {
+        let raw = self.text(source);
+        match self.kind {
+            SqlTokenKind::BracketIdent => raw.strip_prefix('[').and_then(|s| s.strip_suffix(']')),
+            SqlTokenKind::QuotedIdent => raw.strip_prefix('"').and_then(|s| s.strip_suffix('"')),
+            _ => None,
+        }
+        .unwrap_or(raw)
+    }
+
     /// The token text.
     pub fn text<'a>(&self, source: &'a str) -> &'a str {
         &source[self.range.clone()]
@@ -81,6 +111,10 @@ fn is_word_part(c: char) -> bool {
 
 /// Splits `text` into tokens.
 pub fn tokenize(text: &str) -> SqlTokens {
+    tokenize_for(text, SqlDialect::Unknown)
+}
+
+fn tokenize_for(text: &str, dialect: SqlDialect) -> SqlTokens {
     let bytes = text.as_bytes();
     let mut tokens = Vec::new();
     let mut balanced = true;
@@ -99,11 +133,11 @@ pub fn tokenize(text: &str) -> SqlTokens {
             (SqlTokenKind::Comment, end)
         } else if rest.starts_with("/*") {
             // T-SQL block comments nest.
-            let mut level = 0usize;
-            let mut j = i;
+            let mut level = 1usize;
+            let mut j = i + 2;
             let mut closed = false;
             while j < bytes.len() {
-                if text[j..].starts_with("/*") {
+                if dialect != SqlDialect::Oracle && text[j..].starts_with("/*") {
                     level += 1;
                     j += 2;
                 } else if text[j..].starts_with("*/") {
@@ -137,9 +171,11 @@ pub fn tokenize(text: &str) -> SqlTokens {
                 j += 1;
             }
             (SqlTokenKind::Number, j)
-        } else if is_word_start(c) {
-            let mut j = i;
-            for ch in rest.chars() {
+        } else if is_word_start(c)
+            || (c == ':' && dialect != SqlDialect::SqlServer && rest[1..].starts_with(is_word_part))
+        {
+            let mut j = i + c.len_utf8();
+            for ch in rest.chars().skip(1) {
                 if is_word_part(ch) {
                     j += ch.len_utf8();
                 } else {
@@ -147,7 +183,18 @@ pub fn tokenize(text: &str) -> SqlTokens {
                 }
             }
             let word = &text[i..j];
-            if word.eq_ignore_ascii_case(PLACEHOLDER) {
+            if bytes.get(j) == Some(&b'\'') && word.eq_ignore_ascii_case("N") {
+                let (end, closed) = scan_quoted(text, j, '\'');
+                balanced &= closed;
+                (SqlTokenKind::String, end)
+            } else if dialect != SqlDialect::SqlServer
+                && bytes.get(j) == Some(&b'\'')
+                && (word.eq_ignore_ascii_case("Q") || word.eq_ignore_ascii_case("NQ"))
+            {
+                let end = alternative_quote_end(&text[j + 1..]);
+                balanced &= end.is_some();
+                (SqlTokenKind::String, end.map_or(text.len(), |n| j + 1 + n))
+            } else if word.eq_ignore_ascii_case(PLACEHOLDER) {
                 (SqlTokenKind::Placeholder, j)
             } else {
                 (SqlTokenKind::Word, j)
@@ -176,6 +223,23 @@ pub fn tokenize(text: &str) -> SqlTokens {
     }
     balanced &= depth == 0;
     SqlTokens { tokens, balanced }
+}
+
+/// Oracle q'…' uses paired brackets or a repeated delimiter, including multibyte characters.
+fn alternative_quote_end(body: &str) -> Option<usize> {
+    let open = body.chars().next()?;
+    let close = match open {
+        '[' => ']',
+        '(' => ')',
+        '{' => '}',
+        '<' => '>',
+        c if c.is_whitespace() => return None,
+        c => c,
+    };
+    body.char_indices().skip(1).find_map(|(i, c)| {
+        let end = i + c.len_utf8();
+        (c == close && body.as_bytes().get(end) == Some(&b'\'')).then_some(end + 1)
+    })
 }
 
 /// The end of a string that starts at `start` with `quote`, doubling the quote to escape it, and whether it closed.
@@ -215,7 +279,7 @@ pub struct SqlFacts {
     pub verb: String,
     /// Tables named after `FROM` and `JOIN`, upper case, sorted, without duplicates.
     pub read_tables: Vec<String>,
-    /// Tables named after `INSERT INTO`, `MERGE INTO`, `UPDATE`, `DELETE FROM`, `TRUNCATE TABLE`, `DROP TABLE`,
+    /// Tables targeted by `INSERT`, `MERGE`, `UPDATE`, `DELETE`, `TRUNCATE TABLE`, `DROP TABLE`,
     /// `CREATE TABLE` and `ALTER TABLE`, upper case, sorted, without duplicates.
     pub write_tables: Vec<String>,
     /// `Some(true)` when a write statement is found, `Some(false)` for a `SELECT` with no write, `None` when no literal
@@ -225,140 +289,188 @@ pub struct SqlFacts {
     pub unresolved: bool,
 }
 
-fn significant(tokens: &[SqlToken], mut index: usize) -> Option<usize> {
-    while index < tokens.len() {
-        if tokens[index].kind != SqlTokenKind::Comment {
-            return Some(index);
-        }
-        index += 1;
-    }
-    None
-}
-
 fn word_is(tokens: &[SqlToken], text: &str, index: usize, word: &str) -> bool {
     tokens
         .get(index)
         .is_some_and(|t| t.kind == SqlTokenKind::Word && t.text(text).eq_ignore_ascii_case(word))
 }
 
-fn unquote(raw: &str) -> String {
-    raw.trim_matches(|c| matches!(c, '[' | ']' | '"'))
-        .to_ascii_uppercase()
+/// Split significant tokens on outer semicolons.
+pub fn statements<'a>(
+    text: &'a str,
+    tokens: &'a [SqlToken],
+) -> impl Iterator<Item = &'a [SqlToken]> {
+    tokens
+        .split(move |t| t.depth == 0 && t.kind == SqlTokenKind::Punct && t.text(text) == ";")
+        .filter(|s| !s.is_empty())
 }
 
-/// The table name that starts at `index`: `a.b.c` gives `C`. `None` when no name starts there (a `(` for a subquery).
-/// The flag is `true` when the last part is a placeholder or empty.
-fn object_name(tokens: &[SqlToken], text: &str, index: usize) -> Option<(Option<String>, bool)> {
-    let first = significant(tokens, index)?;
-    let part = |i: usize| -> Option<(Option<String>, bool)> {
-        let t = tokens.get(i)?;
-        match t.kind {
-            SqlTokenKind::Word | SqlTokenKind::BracketIdent | SqlTokenKind::QuotedIdent => {
-                Some((Some(unquote(t.text(text))), false))
-            }
-            SqlTokenKind::Placeholder => Some((None, true)),
-            _ => None,
-        }
-    };
-    let mut last = part(first)?;
-    let mut at = first;
-    loop {
-        let dot = significant(tokens, at + 1);
-        let is_dot = dot
-            .is_some_and(|d| tokens[d].kind == SqlTokenKind::Punct && tokens[d].text(text) == ".");
-        if !is_dot {
-            break;
-        }
-        let Some(next) = dot.and_then(|d| significant(tokens, d + 1)) else {
-            // A trailing dot leaves the name empty.
-            return Some((None, true));
-        };
-        let Some(next_part) = part(next) else {
-            return Some((None, true));
-        };
-        last = next_part;
-        at = next;
+/// A CTE body lives inside parentheses, so its verbs never start the main query.
+pub fn main_query<'a>(text: &str, s: &'a [SqlToken]) -> &'a [SqlToken] {
+    if word_is(s, text, 0, "WITH")
+        && let Some(i) = s.iter().position(|t| {
+            t.depth == 0
+                && t.kind == SqlTokenKind::Word
+                && ["SELECT", "UPDATE", "DELETE", "INSERT", "MERGE"]
+                    .iter()
+                    .any(|w| t.text(text).eq_ignore_ascii_case(w))
+        })
+    {
+        &s[i..]
+    } else {
+        s
     }
-    Some(last)
+}
+
+fn punct(tokens: &[SqlToken], text: &str, i: usize, p: &str) -> bool {
+    tokens
+        .get(i)
+        .is_some_and(|t| t.kind == SqlTokenKind::Punct && t.text(text) == p)
+}
+
+/// Skip a numeric TOP or a parenthesised expression, plus optional PERCENT and WITH TIES.
+pub fn after_top(tokens: &[SqlToken], text: &str, i: usize) -> Option<usize> {
+    if !word_is(tokens, text, i, "TOP") {
+        return None;
+    }
+    let mut end = if tokens.get(i + 1)?.kind == SqlTokenKind::Number {
+        i + 2
+    } else if punct(tokens, text, i + 1, "(") {
+        let depth = tokens[i].depth + 1;
+        let close = (i + 2..tokens.len())
+            .find(|&j| tokens[j].depth == depth && punct(tokens, text, j, ")"))?;
+        if close == i + 2 {
+            return None;
+        }
+        close + 1
+    } else {
+        return None;
+    };
+    end += usize::from(word_is(tokens, text, end, "PERCENT"));
+    if word_is(tokens, text, end, "WITH") && word_is(tokens, text, end + 1, "TIES") {
+        end += 2;
+    }
+    Some(end)
+}
+
+fn last_part(tokens: &[SqlToken], text: &str, start: usize) -> Option<usize> {
+    let name = |i| {
+        tokens.get(i).is_some_and(|t: &SqlToken| {
+            matches!(
+                t.kind,
+                SqlTokenKind::Word
+                    | SqlTokenKind::BracketIdent
+                    | SqlTokenKind::QuotedIdent
+                    | SqlTokenKind::Placeholder
+            )
+        })
+    };
+    if !name(start) {
+        return None;
+    }
+    let mut at = start;
+    while punct(tokens, text, at + 1, ".") && name(at + 2) {
+        at += 2;
+    }
+    Some(at)
+}
+
+/// Last name part written by one statement. Resolve T-SQL UPDATE/DELETE aliases against outer sources.
+pub fn write_target<'a>(tokens: &'a [SqlToken], text: &str) -> Option<&'a SqlToken> {
+    let word = |i, w| word_is(tokens, text, i, w);
+    let update = word(0, "UPDATE");
+    let delete = word(0, "DELETE");
+    if !(update || delete || word(0, "INSERT") || word(0, "MERGE")) {
+        return None;
+    }
+    let mut start = after_top(tokens, text, 1).unwrap_or(1);
+    let from = delete && word(start, "FROM");
+    if from || word(start, "INTO") {
+        start += 1;
+    }
+    let last = last_part(tokens, text, start)?;
+    let target = &tokens[last];
+    if (update || (delete && !from)) && start == last && target.kind != SqlTokenKind::Placeholder {
+        let alias = target.identifier(text);
+        for i in last + 1..tokens.len() {
+            if tokens[i].depth != 0 || !(word(i, "FROM") || word(i, "JOIN")) {
+                continue;
+            }
+            let Some(table) = last_part(tokens, text, i + 1) else {
+                continue;
+            };
+            let a = table + 1 + usize::from(word(table + 1, "AS"));
+            if tokens
+                .get(a)
+                .is_some_and(|t| t.identifier(text).eq_ignore_ascii_case(alias))
+            {
+                return Some(&tokens[table]);
+            }
+        }
+    }
+    Some(target)
 }
 
 /// Reads the tables a SQL text reads and writes.
 pub(crate) fn facts(tokens: &SqlTokens, text: &str) -> SqlFacts {
-    let toks = &tokens.tokens;
-    let Some(first) = significant(toks, 0) else {
+    let code = tokens.significant();
+    let toks = code.as_ref();
+    let Some(first) = toks.first() else {
         return SqlFacts {
-            writes: None,
             unresolved: true,
             ..SqlFacts::default()
         };
     };
-    let verb = toks[first].text(text).to_ascii_uppercase();
-    let mut reads: Vec<String> = Vec::new();
-    let mut writes: Vec<String> = Vec::new();
+    let verb = first.text(text).to_ascii_uppercase();
+    let mut reads = Vec::new();
+    let mut writes = Vec::new();
     let mut unresolved = false;
-    let mut add = |set: &mut Vec<String>, name: Option<(Option<String>, bool)>| {
-        if let Some((name, placeholder)) = name {
-            match name {
-                // Temporary tables (`#t`) and table variables (`@t`) are not tables of the database.
-                Some(name) if name.starts_with(['#', '@']) => {}
-                Some(name) if !name.is_empty() && !placeholder => {
-                    if !set.contains(&name) {
-                        set.push(name);
-                    }
-                }
-                _ => unresolved = true,
+    let mut add = |set: &mut Vec<String>, token: &SqlToken| {
+        let name = token.identifier(text);
+        if token.kind == SqlTokenKind::Placeholder || name.is_empty() {
+            unresolved = true;
+        } else if !name.starts_with(['#', '@']) {
+            let name = name.to_ascii_uppercase();
+            if !set.contains(&name) {
+                set.push(name);
             }
         }
     };
-    let write_phrases: [(&str, Option<&str>); 8] = [
-        ("INSERT", Some("INTO")),
-        ("MERGE", Some("INTO")),
-        ("UPDATE", None),
-        ("DELETE", Some("FROM")),
-        ("TRUNCATE", Some("TABLE")),
-        ("DROP", Some("TABLE")),
-        ("CREATE", Some("TABLE")),
-        ("ALTER", Some("TABLE")),
-    ];
-    for (index, token) in toks.iter().enumerate() {
+    let mut select = false;
+    let mut incomplete_name = false;
+    for statement in statements(text, toks) {
+        let query = main_query(text, statement);
+        select |= word_is(query, text, 0, "SELECT");
+        if let Some(target) = write_target(query, text) {
+            add(&mut writes, target);
+        }
+    }
+    let word = |i, w| word_is(toks, text, i, w);
+    for (i, token) in toks.iter().enumerate() {
         if token.kind != SqlTokenKind::Word {
             continue;
         }
-        let word = token.text(text);
-        if word.eq_ignore_ascii_case("FROM") || word.eq_ignore_ascii_case("JOIN") {
-            add(&mut reads, object_name(toks, text, index + 1));
-            continue;
-        }
-        for (lead, follow) in write_phrases {
-            if !word.eq_ignore_ascii_case(lead) {
-                continue;
-            }
-            match follow {
-                None => add(&mut writes, object_name(toks, text, index + 1)),
-                Some(follow) => {
-                    if let Some(next) = significant(toks, index + 1)
-                        && word_is(toks, text, next, follow)
-                    {
-                        let mut at = next + 1;
-                        // `IF EXISTS` and `IF NOT EXISTS` come before the name.
-                        if let Some(i) =
-                            significant(toks, at).filter(|i| word_is(toks, text, *i, "IF"))
-                        {
-                            at = i + 1;
-                            if let Some(n) =
-                                significant(toks, at).filter(|n| word_is(toks, text, *n, "NOT"))
-                            {
-                                at = n + 1;
-                            }
-                            if let Some(e) =
-                                significant(toks, at).filter(|e| word_is(toks, text, *e, "EXISTS"))
-                            {
-                                at = e + 1;
-                            }
-                        }
-                        add(&mut writes, object_name(toks, text, at));
-                    }
+        if word(i, "FROM") || word(i, "JOIN") {
+            if let Some(at) = last_part(toks, text, i + 1) {
+                if punct(toks, text, at + 1, ".") {
+                    incomplete_name = true;
+                } else {
+                    add(&mut reads, &toks[at]);
                 }
+            }
+        } else if word(i + 1, "TABLE")
+            && ["TRUNCATE", "DROP", "CREATE", "ALTER"]
+                .iter()
+                .any(|w| word(i, w))
+        {
+            let mut at = i + 2;
+            if word(at, "IF") {
+                at += 1;
+                at += usize::from(word(at, "NOT"));
+                at += usize::from(word(at, "EXISTS"));
+            }
+            if let Some(last) = last_part(toks, text, at) {
+                add(&mut writes, &toks[last]);
             }
         }
     }
@@ -366,7 +478,7 @@ pub(crate) fn facts(tokens: &SqlTokens, text: &str) -> SqlFacts {
     writes.sort();
     let write_flag = if !writes.is_empty() {
         Some(true)
-    } else if verb == "SELECT" {
+    } else if select {
         Some(false)
     } else {
         unresolved = true;
@@ -377,13 +489,18 @@ pub(crate) fn facts(tokens: &SqlTokens, text: &str) -> SqlFacts {
         read_tables: reads,
         write_tables: writes,
         writes: write_flag,
-        unresolved,
+        unresolved: unresolved || incomplete_name,
     }
 }
 
 /// Tokenises `text` and reads its facts.
-pub(crate) fn analyse(text: &str) -> (SqlTokens, SqlFacts) {
-    let tokens = tokenize(text);
+#[cfg(test)]
+fn analyse(text: &str) -> (SqlTokens, SqlFacts) {
+    analyse_for(text, SqlDialect::Unknown)
+}
+
+pub(crate) fn analyse_for(text: &str, dialect: SqlDialect) -> (SqlTokens, SqlFacts) {
+    let tokens = tokenize_for(text, dialect);
     let facts = facts(&tokens, text);
     (tokens, facts)
 }
@@ -394,6 +511,57 @@ mod tests {
 
     fn kinds(text: &str) -> Vec<SqlTokenKind> {
         tokenize(text).tokens.iter().map(|t| t.kind).collect()
+    }
+
+    #[test]
+    fn dialect_literals_preserve_offsets_and_hide_keywords() {
+        for literal in [
+            "q'[it's select *]'",
+            "Q'{it's } here}'",
+            "nq'<a''b>'",
+            "q'(a)'",
+            "q'λit's λ'",
+            "N'it''s'",
+        ] {
+            let text = format!("select {literal} from t");
+            let (tokens, facts) = analyse_for(&text, SqlDialect::Oracle);
+            assert!(tokens.balanced, "{text}");
+            assert_eq!(tokens.tokens.len(), 4, "{text}");
+            assert_eq!(tokens.tokens[1].kind, SqlTokenKind::String);
+            assert_eq!(tokens.tokens[1].text(&text), literal);
+            assert_eq!(facts.read_tables, ["T"]);
+        }
+        for text in ["q'", "q'[missing'", "nq'ñbroken"] {
+            assert!(!tokenize(text).balanced);
+        }
+        for bind in [":id", ":123", ":café"] {
+            let parts = tokenize_for(bind, SqlDialect::Oracle);
+            assert_eq!(parts.tokens.len(), 1);
+            assert_eq!(parts.tokens[0].text(bind), bind);
+        }
+        let sql = "select 1 /* outer /* inner */ 2";
+        assert!(tokenize_for(sql, SqlDialect::Oracle).balanced);
+        assert!(!tokenize_for(sql, SqlDialect::SqlServer).balanced);
+    }
+
+    #[test]
+    fn writes_resolve_the_target_of_each_statement() {
+        for text in [
+            "update top (1) dbo.Orders set a=1",
+            "update [o] set a=1 from dbo.Orders as o where o.id=1",
+            "delete o from u join Orders o on u.id=o.id",
+            "with src as (select a from u where id=1) update Orders set a=1",
+            "merge into Orders o using u on (o.id=u.id) when matched then update set a=1",
+            "merge Orders using u on u.id=Orders.id when matched then delete;",
+        ] {
+            assert_eq!(analyse(text).1.write_tables, ["ORDERS"], "{text}");
+        }
+        assert!(
+            analyse("update #tmp set a=1; delete from @tmp")
+                .1
+                .write_tables
+                .is_empty()
+        );
     }
 
     #[test]
@@ -453,6 +621,8 @@ mod tests {
 
     #[test]
     fn placeholders_leave_a_table_unresolved() {
+        let f = analyse("select a from dbo.").1;
+        assert!(f.unresolved && f.read_tables.is_empty());
         let f = analyse("select a from QQPH where b = 1").1;
         assert!(f.unresolved);
         assert!(f.read_tables.is_empty());

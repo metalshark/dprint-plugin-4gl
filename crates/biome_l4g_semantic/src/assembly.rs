@@ -10,7 +10,7 @@
 //! came from, so a rule can report a range inside the string it is about.
 
 use crate::events::ExecsqlKind;
-use crate::sql::{PLACEHOLDER, SqlFacts, SqlTokens, analyse};
+use crate::sql::{PLACEHOLDER, SqlDialect, SqlFacts, SqlTokens, analyse_for};
 use biome_l4g_syntax::syntax_ext::{L4gClassKind, L4gStringValue, normalize_name};
 use biome_l4g_syntax::{AnyL4gExpression, L4gSyntaxKind};
 use biome_rowan::{AstNode, TextRange};
@@ -58,7 +58,7 @@ pub struct SqlStatement {
     pub source: SqlSource,
     /// The variable that holds the text, upper case.
     pub variable: Option<String>,
-    /// The folder or endpoint in the `From` clause, when it is a literal.
+    /// The database selector in the `From` clause, when it is a literal.
     pub from: Option<String>,
     /// The assembled text, with a placeholder for every variable piece. It is not trimmed, so piece offsets hold.
     pub text: String,
@@ -70,6 +70,10 @@ pub struct SqlStatement {
 }
 
 impl SqlStatement {
+    pub fn dialect(&self) -> SqlDialect {
+        SqlDialect::from_selector(self.from.as_deref())
+    }
+
     /// The source range of `local`, a byte range of [`Self::text`]. `None` when it falls on a separator or a placeholder.
     pub fn source_range(&self, local: Range<usize>) -> Option<TextRange> {
         let piece = self
@@ -196,8 +200,11 @@ impl Assembly {
     }
 
     /// Finishes the text: tokenises it and reads the facts. The text is not trimmed, so the pieces keep their offsets.
-    pub(crate) fn finish(self) -> (String, Vec<SqlPiece>, SqlTokens, SqlFacts) {
-        let (tokens, facts) = analyse(&self.text);
+    pub(crate) fn finish(
+        self,
+        selector: Option<&str>,
+    ) -> (String, Vec<SqlPiece>, SqlTokens, SqlFacts) {
+        let (tokens, facts) = analyse_for(&self.text, SqlDialect::from_selector(selector));
         (self.text, self.pieces, tokens, facts)
     }
 }
