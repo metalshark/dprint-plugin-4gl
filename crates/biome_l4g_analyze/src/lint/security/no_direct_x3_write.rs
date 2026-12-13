@@ -18,8 +18,7 @@ declare_lint_rule! {
     ///
     /// A table named by a variable piece is not a table name and is not reported here; `noDynamicTableName` reports it.
     ///
-    /// The SQL text is assembled from the literal pieces of the statement and, when it names a variable, every
-    /// assignment to that variable before the statement in the same unit, from the last one that sets it afresh. A `For ... Sql` loop is not checked.
+    /// This rule checks only `Execsql`.
     ///
     /// There is no fix.
     ///
@@ -88,13 +87,11 @@ impl Rule for NoDirectX3Write {
         ctx.model()
             .sql_with_tokens()
             .filter(|(s, _)| s.kind == ExecsqlKind::Execsql)
-            .filter_map(|(s, tokens)| {
-                let write = SqlView::new(&s.text, tokens).direct_write()?;
-                (!options.is_custom_table(&write.table)).then_some((
-                    s.range,
-                    write.table,
-                    write.audit_referenced,
-                ))
+            .flat_map(|(s, tokens)| {
+                SqlView::new(&s.text, tokens)
+                    .direct_writes()
+                    .filter(|write| !options.is_custom_table(&write.table))
+                    .map(move |write| (s.range, write.table, write.audit_referenced))
             })
             .collect()
     }

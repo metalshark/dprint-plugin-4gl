@@ -6,6 +6,8 @@
 //! it reads.
 
 use biome_l4g_semantic::sql::{SqlToken, SqlTokenKind, SqlTokens};
+use biome_string_case::StrLikeExtension;
+use rustc_hash::FxHashSet;
 use std::ops::Range;
 
 /// Functions that stop an index being used when they wrap a column.
@@ -35,6 +37,7 @@ const AFTER_TABLE_KEYWORDS: &[&str] = &[
 ];
 
 /// The significant tokens of a statement (comments left out) with the text they index.
+#[derive(Clone, Copy)]
 pub(crate) struct SqlView<'a> {
     text: &'a str,
     toks: &'a [SqlToken],
@@ -81,14 +84,6 @@ impl<'a> SqlView<'a> {
         self.kind(i) == Some(SqlTokenKind::Punct) && self.text_at(i) == punct
     }
 
-    /// `true` when token `i + 1` starts where token `i` ends.
-    fn touches_next(&self, i: usize) -> bool {
-        match (self.toks.get(i), self.toks.get(i + 1)) {
-            (Some(a), Some(b)) => a.range.end == b.range.start,
-            _ => false,
-        }
-    }
-
     fn any_word(&self, word: &str) -> bool {
         (0..self.toks.len()).any(|i| self.is_word(i, word))
     }
@@ -110,11 +105,13 @@ impl<'a> SqlView<'a> {
     }
 
     /// A single assembled string may hold multiple statements.
-    fn statements(&self) -> impl Iterator<Item = Self> + '_ {
+    fn statements(self) -> impl Iterator<Item = Self> {
         self.toks
-            .split(|t| t.depth == 0 && t.kind == SqlTokenKind::Punct && t.text(self.text) == ";")
+            .split(move |t| {
+                t.depth == 0 && t.kind == SqlTokenKind::Punct && t.text(self.text) == ";"
+            })
             .filter(|tokens| !tokens.is_empty())
-            .map(|tokens| Self::new(self.text, tokens))
+            .map(move |tokens| Self::new(self.text, tokens))
     }
 
     fn branches(self) -> impl Iterator<Item = Self> {
@@ -301,7 +298,7 @@ impl<'a> SqlView<'a> {
 
     pub(crate) fn function_on_column_in_where(&self) -> bool {
         self.where_ranges().any(|range| {
-            range.clone().any(|i| {
+            self.query_indices(range.clone()).any(|i| {
                 if !self.is_punct(i + 1, "(")
                     || !COLUMN_FUNCTIONS.iter().any(|f| self.is_word(i, f))
                 {
@@ -487,87 +484,71 @@ impl<'a> SqlView<'a> {
         )
     }
 
-    /// The first alias a subquery uses that it neither declares nor names as a table, upper case.
-    ///
-    /// A subquery is a `(` followed by `SELECT`; its extent runs to the matching `)`. An alias is the word that follows a
-    /// table name after `FROM` or `JOIN`, with or without `AS`, unless it is a keyword that can follow a table
-    /// (`FROM t WHERE` declares no alias). Every part of a dotted table name counts as a table.
+    // Keep grouped expressions, but let each nested SELECT handle its own clauses.
+    fn query_indices(&self, mut range: Range<usize>) -> impl Iterator<Item = usize> + '_ {
+        std::iter::from_fn(move || {
+            while let Some(i) = range.next() {
+                if let Some(close) = self.subquery_end(i) {
+                    range.start = close + 1;
+                } else {
+                    return Some(i);
+                }
+            }
+            None
+        })
+    }
+
+    /// The first qualifier a subquery neither declares nor names as a table.
     pub(crate) fn correlated_alias(&self) -> Option<String> {
-        let n = self.toks.len();
-        for open in 0..n {
+        let mut local = FxHashSet::default();
+        for open in 0..self.toks.len() {
             let Some(close) = self.subquery_end(open) else {
                 continue;
             };
-            let mut defined: Vec<String> = Vec::new();
-            let mut tables: Vec<String> = Vec::new();
-            for i in open..close {
-                if !(self.is_word(i, "FROM") || self.is_word(i, "JOIN")) {
+            local.clear();
+            let body = open + 2..close;
+            for i in self.query_indices(body.clone()) {
+                if !(self.is_word(i, "FROM") || self.is_word(i, "JOIN"))
+                    || !self.is_name_part(i + 1)
+                {
                     continue;
                 }
-                // The table name: a run of touching parts and dots. Every part counts as seen, so the schema of
-                // `dbo.TBL` is not read as an outer alias.
-                let mut at = i + 1;
-                if !self.is_name_part(at) {
-                    continue;
+                let end = self.column_end(i + 1, close);
+                for part in (i + 1..end).step_by(2) {
+                    local.insert(self.identifier(part).to_ascii_lowercase_cow());
                 }
-                tables.push(self.part_name(at));
-                while at + 2 < close
-                    && self.is_punct(at + 1, ".")
-                    && self.touches_next(at)
-                    && self.touches_next(at + 1)
-                    && self.is_name_part(at + 2)
+                let alias = end + usize::from(self.is_word(end, "AS"));
+                if alias < close
+                    && self.is_name_part(alias)
+                    && !AFTER_TABLE_KEYWORDS.iter().any(|k| self.is_word(alias, k))
                 {
-                    at += 2;
-                    tables.push(self.part_name(at));
-                }
-                let mut alias_at = at + 1;
-                if self.is_word(alias_at, "AS") {
-                    alias_at += 1;
-                }
-                if alias_at < close
-                    && self.kind(alias_at) == Some(SqlTokenKind::Word)
-                    && !AFTER_TABLE_KEYWORDS
-                        .iter()
-                        .any(|k| self.is_word(alias_at, k))
-                {
-                    defined.push(self.text_at(alias_at).to_ascii_uppercase());
+                    local.insert(self.identifier(alias).to_ascii_lowercase_cow());
                 }
             }
-            let mut i = open;
-            while i + 2 < close {
-                let word_like = |k: usize| {
-                    matches!(
-                        self.kind(k),
-                        Some(SqlTokenKind::Word | SqlTokenKind::Placeholder)
-                    )
-                };
-                if word_like(i)
+            for i in self.query_indices(body) {
+                if self.is_name_part(i)
                     && self.is_punct(i + 1, ".")
-                    && self.touches_next(i)
-                    && self.touches_next(i + 1)
-                    && word_like(i + 2)
+                    && self.is_name_part(i + 2)
+                    && !self.is_punct(i - 1, ".")
                 {
-                    let alias = self.text_at(i).to_ascii_uppercase();
-                    if !defined.contains(&alias) && !tables.contains(&alias) {
-                        return Some(alias);
+                    let alias = self.identifier(i);
+                    if !local.contains(alias.to_ascii_lowercase_cow().as_ref()) {
+                        return Some(alias.to_ascii_uppercase());
                     }
-                    i += 3;
-                } else {
-                    i += 1;
                 }
             }
         }
         None
     }
 
-    fn part_name(&self, i: usize) -> String {
-        self.identifier(i).to_ascii_uppercase()
+    pub(crate) fn direct_writes(self) -> impl Iterator<Item = DirectWrite> {
+        self.statements().filter_map(|s| s.direct_write())
     }
 
     /// A statement that starts with `INSERT INTO`, `UPDATE`, `DELETE FROM` or `DELETE` and the table it names.
     ///
     /// A table named by a placeholder is not a table name and is not reported.
-    pub(crate) fn direct_write(&self) -> Option<DirectWrite> {
+    fn direct_write(&self) -> Option<DirectWrite> {
         let at = if self.is_word(0, "INSERT") && self.is_word(1, "INTO") {
             2
         } else if self.is_word(0, "UPDATE") {
@@ -580,60 +561,38 @@ impl<'a> SqlView<'a> {
         if !self.is_name_part(at) {
             return None;
         }
-        let mut last = at;
-        while last + 2 < self.toks.len()
-            && self.is_punct(last + 1, ".")
-            && self.is_name_part(last + 2)
-        {
-            last += 2;
-        }
+        let last = self.column_end(at, self.toks.len()) - 1;
         if self.kind(last) == Some(SqlTokenKind::Placeholder) {
             return None;
         }
-        let audit_referenced = self.toks.iter().any(|t| {
-            let word = t.text(self.text).to_ascii_uppercase();
-            t.kind == SqlTokenKind::Word
-                && ["UPDDATTIM", "UPDUSR", "UPDTICK"]
-                    .iter()
-                    .any(|a| word.contains(a))
+        let audit_referenced = (0..self.toks.len()).any(|i| {
+            if !self.is_name_part(i) {
+                return false;
+            }
+            let name = self.identifier(i);
+            ["UPDDATTIM", "UPDUSR", "UPDTICK"].iter().any(|a| {
+                name.as_bytes()
+                    .windows(a.len())
+                    .any(|w| w.eq_ignore_ascii_case(a.as_bytes()))
+            })
         });
         Some(DirectWrite {
-            table: self.part_name(last),
+            table: self.identifier(last).to_ascii_uppercase(),
             audit_referenced,
         })
     }
 
-    /// The first of `names` used as a schema or folder name: a name followed by `.`, a bracketed or quoted name, or a bare
-    /// word. Compared without regard to case.
-    pub(crate) fn names_used(&self, names: &[&str]) -> Option<String> {
-        for (i, t) in self.toks.iter().enumerate() {
-            let named = match t.kind {
-                SqlTokenKind::Word | SqlTokenKind::BracketIdent | SqlTokenKind::QuotedIdent => {
-                    let part = self.part_name(i);
-                    names.iter().find(|n| n.eq_ignore_ascii_case(&part))
-                }
-                _ => None,
-            };
-            if let Some(name) = named {
-                return Some((*name).to_ascii_uppercase());
-            }
-        }
-        None
-    }
-
-    /// `X3.name`: the vendor's default schema written in front of a table.
-    pub(crate) fn default_schema_prefix(&self) -> bool {
+    /// A configured folder anywhere or the default schema before a table.
+    pub(crate) fn hard_coded_schema(&self, names: &[Box<str>]) -> bool {
         (0..self.toks.len()).any(|i| {
-            self.is_word(i, "X3")
+            if !self.is_name_part(i) || self.kind(i) == Some(SqlTokenKind::Placeholder) {
+                return false;
+            }
+            let name = self.identifier(i);
+            (name.eq_ignore_ascii_case("X3")
                 && self.is_punct(i + 1, ".")
-                && self.touches_next(i)
-                && self.touches_next(i + 1)
-                && matches!(
-                    self.kind(i + 2),
-                    Some(
-                        SqlTokenKind::Word | SqlTokenKind::BracketIdent | SqlTokenKind::Placeholder
-                    )
-                )
+                && self.is_name_part(i + 2))
+                || names.iter().any(|n| name.eq_ignore_ascii_case(n))
         })
     }
 
@@ -890,6 +849,74 @@ mod tests {
     }
 
     #[test]
+    fn functions_belong_to_their_own_where_clause() {
+        for (predicate, expected) in [
+            ("a in (select year(b) from u)", false),
+            (
+                "exists (select 1 from u order by year(b) offset 0 rows)",
+                false,
+            ),
+            ("a in (select year(b) from u where month(c)=1)", true),
+            ("(a in (select b from u) or year(c)=1)", true),
+        ] {
+            let sql = format!("select a from t where {predicate}");
+            assert_eq!(
+                check(&sql, |v, _| v.function_on_column_in_where()),
+                expected,
+                "{sql}"
+            );
+        }
+    }
+
+    #[test]
+    fn delimited_schema_and_alias_names() {
+        for table in ["[X3].[t]", "x3 . t", r#""X3" /* gap */ . "t""#] {
+            assert!(
+                check(&format!("select a from {table}"), |v, _| v
+                    .hard_coded_schema(&[])),
+                "{table}"
+            );
+        }
+        assert!(!check("select 'X3.t' from [X3.t]", |v, _| v.hard_coded_schema(&[])));
+        for (predicate, expected) in [
+            ("i.b=[o].[b]", true),
+            ("i.b=o . b", true),
+            (r#"i.b="O"."b""#, true),
+            ("i.b=1", false),
+            ("[i].[b]=1", false),
+        ] {
+            let sql = format!(
+                "select o.a from t o where exists (select 1 from [dbo] . [u] as [i] where {predicate})"
+            );
+            assert_eq!(
+                check(&sql, |v, _| v.correlated_alias().is_some()),
+                expected,
+                "{sql}"
+            );
+        }
+    }
+
+    #[test]
+    fn audit_columns_belong_to_one_write() {
+        for (sql, expected) in [
+            ("update t set a=1; select UPDUSR from u", false),
+            ("update t set [UPDUSR]=1", true),
+            ("update t set UPDDATTIM_0=1", true),
+            ("update t set a='UPDUSR'", false),
+        ] {
+            assert_eq!(
+                check(sql, |v, _| v
+                    .direct_writes()
+                    .next()
+                    .unwrap()
+                    .audit_referenced),
+                expected,
+                "{sql}"
+            );
+        }
+    }
+
+    #[test]
     fn correlated_alias_is_the_outer_alias() {
         let sql = "select a from t where exists (select 1 from u where u.b = t.b)";
         assert_eq!(
@@ -903,11 +930,11 @@ mod tests {
     #[test]
     fn direct_write_skips_custom_and_dynamic_tables() {
         let w = check("update SORDER set a = 1 where b = 2", |v, _| {
-            v.direct_write()
+            v.direct_writes().next()
         });
         assert_eq!(w.map(|w| w.table), Some("SORDER".to_string()));
         assert_eq!(
-            check("update QQPH set a = 1", |v, _| v.direct_write()),
+            check("update QQPH set a = 1", |v, _| v.direct_writes().next()),
             None
         );
     }
