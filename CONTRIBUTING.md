@@ -87,7 +87,7 @@ What the Biome fork sees through the lint extension:
 |---|---|
 | `get_lint_info` | language `l4g`, every rule (group, severity, recommended, fix kind, a link to the rule's heading in the analyzer README), `memoryPerInputByte` and `formatMemoryPerInputByte` (see [Lint memory](#lint-memory)) and the 1 MiB stack |
 | `lint` | syntax errors as category `parse` and rule diagnostics as `lint/<group>/<rule>`, for the requested categories, `only`, `skip` and ranges, with the levels and options of the `linter` key; suppression actions when asked for |
-| `fix_all` | the safe fixes, safe and unsafe fixes, or one suppression comment per diagnostic, applied in passes of edits that do not touch, then the diagnostics left |
+| `fix_all` | the safe fixes, safe and unsafe fixes, or [suppression comments](README.md#biome), applied in passes of edits that do not touch, then the diagnostics left |
 | `get_config_issues` | each wrong key, level or option under `linter`, with its path and the keys known there |
 | Not UTF-8, over 4 MiB, an unknown rule in `only` or `skip`, or a cancel between phases | an error for the call, never a trap |
 
@@ -140,6 +140,8 @@ scripts/release.test.sh
 scripts/lint.sh
 RUSTDOCFLAGS='-D warnings' cargo doc --locked --workspace --no-deps
 ```
+
+For optional timing runs, use `cargo test --locked --release -p dprint-plugin-4gl --test performance -- --ignored --nocapture`.
 
 After the two `xtask_codegen` commands, `git status` must show no change to the generated folders. `--locked` makes cargo fail when `Cargo.lock` would change, as CI does. `--all-features` turns on the plugin's `wasm` feature, which builds its handler. `cargo test --workspace` includes the documentation tests. The release-mode runs are the full sweeps; a debug run of the same tests stops a word short. `scripts/lint.sh` runs actionlint over the workflows and shellcheck over the scripts, and `scripts/pre-push --tree` is the text scanner over every tracked file.
 

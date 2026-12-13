@@ -124,7 +124,7 @@ fn rule_edit(text: &str, signal: &dyn AnalyzerSignal<L4gLanguage>, mode: FixMode
 }
 
 /// Applies the fixes the request's fix mode selects (`fix_all`): safe fixes, safe and unsafe fixes, or one
-/// suppression comment for each diagnostic. Returns the fixed text, `None` when nothing changed, and the analysis of
+/// suppression comment per rule per line. Returns the fixed text, `None` when nothing changed, and the analysis of
 /// the result.
 pub fn fix_text(request: &LintRequest, input: &LintInput<'_>) -> Result<(Option<String>, Analysis), String> {
   check_size(input.text)?;

@@ -2,19 +2,21 @@
 
 Biome's Sage X3 4GL linter: 50 rules in seven groups, read from the syntax tree and the semantic model of `biome_l4g_semantic`, with Biome's suppression comments (`# biome-ignore lint/<group>/<rule>: reason`, `# biome-ignore-all ...`, and `# biome-ignore-start ...` / `# biome-ignore-end ...`). See [L4G.md](../../L4G.md#lint-rules) for how to run it.
 
-The entry point is `analyze(root, filter, options, emit_signal)`. A script the platform generates is not analysed: a file whose name starts with `W` (masks, windows, objects, classes, import templates, web services, price rules), or that opens with the web-service generator's banner (`is_generated`). A rule's options are the structs in `options`, put in the `AnalyzerOptions` under the rule's key; a rule without options takes none. `AnalysisFilter::default()` runs every rule; "recommended" marks the rules a host should turn on by default.
+The entry point is `analyze(root, filter, options, emit_signal)`. Set the file path so `is_generated` can [skip generated scripts](../../README.md#biome). A rule's options are the structs in `options`, put in the `AnalyzerOptions` under the rule's key; a rule without options takes none. `AnalysisFilter::default()` runs every rule; "recommended" marks the rules a host should turn on by default.
 
 ## Rules
+
+Options below show their defaults. Lists contain strings and replace the entire default list. Numeric thresholds are non-negative integers.
 
 ### complexity
 
 #### `noLongSqlStatement`
 
-Disallow a very long SQL statement. Has options.
+Disallow a very long SQL statement. **Options** `maxLength` (1000 characters).
 
 #### `noLongSubprogram`
 
-Disallow a subprogram that is too long or too deeply nested. Has options.
+Disallow a subprogram that is too long or too deeply nested. **Options** `maxStatements` (150), `maxDepth` (5).
 
 ### correctness
 
@@ -68,7 +70,7 @@ Disallow a correlated subquery. Recommended.
 
 #### `noFunctionOnColumn`
 
-Disallow a function on a column in `WHERE`. Numeric arguments such as `YEAR(2025)` are ignored. Recommended.
+Disallow a function on a column in `WHERE`. Numbers and parameters such as `YEAR(2025)` and `YEAR(@p)` are ignored. Recommended.
 
 #### `noLeadingLikeWildcard`
 
@@ -80,11 +82,11 @@ Disallow `NOT IN` with a subquery. Recommended.
 
 #### `noOpenEndedRead`
 
-Disallow a read with no outer `TOP` or `WHERE`. Both `TOP n` and `TOP (n)` count. Recommended.
+Disallow a read with no outer `TOP` or `WHERE`. Each `UNION` branch is checked separately. Both `TOP n` and `TOP (n)` count. Recommended.
 
 #### `noOrAcrossColumns`
 
-Disallow `OR` between conditions on different columns. Qualified names are compared part by part, so `[t].[A]` and `t.a` refer to the same column.
+Disallow `OR` between conditions on different columns in the same query. Qualified names are compared part by part, so `[t].[A]` and `t.a` refer to the same column.
 
 #### `noReadInLoop`
 
@@ -104,11 +106,11 @@ Disallow an `or` that is not grouped with parentheses. Recommended.
 
 #### `noUnguardedTrace`
 
-Disallow a trace call that runs on every pass. Has options.
+Disallow a trace call that runs on every pass. **Options** `traceCalls` (`["ECR_TRACE"]`).
 
 #### `noUnkeyedLargeRead`
 
-Disallow a `For` or `Filter` with no `Where` on a large table. Recommended. Has options.
+Disallow a `For` or `Filter` with no `Where` on a large table. Recommended. **Options** `largeTables` ([standard tables](src/options.rs#L148)).
 
 #### `noUnkeyedOrderBy`
 
@@ -116,7 +118,7 @@ Disallow `Order By` on a read that has no key and no `Where`.
 
 #### `useSqlRowLimit`
 
-Require a row limit with outer `ORDER BY`. A subquery’s limit applies only to the subquery.
+Require a row limit with outer `ORDER BY`. Each `UNION` branch needs its own `TOP` unless the result has an outer `OFFSET` or `FETCH NEXT`.
 
 ### security
 
@@ -126,7 +128,7 @@ Disallow system catalogues and names in another database. Recommended.
 
 #### `noDirectX3Write`
 
-Disallow a direct SQL write to a standard table. Recommended. Has options.
+Disallow a direct SQL write to a standard table. Recommended. **Options** `customPrefixes` (`["Y", "Z"]`).
 
 #### `noDynamicEvalue`
 
@@ -142,11 +144,11 @@ Disallow a filter or `Where` condition that is built from input. Recommended.
 
 #### `noHardCodedLocation`
 
-Disallow host names, URLs, folders, e-mail addresses and paths written as string literals. Recommended. Has options.
+Disallow host names, URLs, folders, e-mail addresses and paths written as string literals. Recommended. **Options** `folderNames` (`[]`).
 
 #### `noHardCodedSchema`
 
-Disallow a schema or folder name written in SQL text. Recommended. Has options.
+Disallow a schema or folder name written in SQL text. Recommended. **Options** `folderNames` (`[]`).
 
 #### `noQuotedInputInSql`
 
@@ -154,7 +156,7 @@ Disallow input joined inside a quoted SQL value. Recommended.
 
 #### `noSecretInOutput`
 
-Disallow a credential that reaches a trace, a file, a URL, a table or a caller. Recommended. Has options.
+Disallow a credential that reaches a trace, a file, a URL, a table or a caller. Recommended. **Options** `traceCalls` (`["ECR_TRACE"]`), `urlMarkers` (`["http://", "https://"]`).
 
 #### `noSqlConcatenation`
 
@@ -170,7 +172,7 @@ Disallow operating-system commands, and file opens on a path chosen by input. Re
 
 #### `useServiceAccessCheck`
 
-Require a user, site or company check in a web-service entry that writes. Has options.
+Require a user, site or company check in a web-service entry that writes. **Options** `checkNames` (`["GUSER"]`).
 
 ### style
 
