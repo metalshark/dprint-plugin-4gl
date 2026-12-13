@@ -549,7 +549,7 @@ mod tests {
         .and_then(|rest| rest.split("\n#").next())
         .unwrap_or_default();
       let has_options = rule_options(rule.name, &serde_json::json!({})).is_some();
-      assert_eq!(section.contains("Has options."), has_options, "{}", rule.name);
+      assert_eq!(section.contains("**Options**"), has_options, "{}", rule.name);
       if has_options {
         assert!(
           rule_options(rule.name, &serde_json::json!({})).unwrap().is_ok(),
