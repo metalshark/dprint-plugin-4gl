@@ -7,7 +7,7 @@
 
 mod actions;
 mod diagnostics;
-mod fixes;
+pub(crate) mod fixes;
 use crate::format_text::MAX_FILE_BYTES;
 use crate::linter::{LinterSettings, RuleEntry, find_rule, rules};
 use actions::{CommentOptions, signal_actions};
@@ -318,7 +318,8 @@ fn lint_selected(
         .take(syntax_limit),
     );
   }
-  if lint && diagnostics.len() < limit {
+  // A fix pass must visit every finding, even when the host wants no diagnostics.
+  if lint && (fixes.is_some() || diagnostics.len() < limit) {
     let mut suppressions = BTreeMap::new();
     let reason = request
       .suppression_reason
@@ -343,7 +344,7 @@ fn lint_selected(
             if let Some(rule) = rule {
               pass.record(text, &root, rule, signal, span, comments);
             }
-            if pass.has_edits() {
+            if pass.has_edits() || diagnostics.len() >= limit {
               return ControlFlow::Continue(());
             }
           }
@@ -360,7 +361,7 @@ fn lint_selected(
             ));
           }
           diagnostics.push(converted);
-          if diagnostics.len() == limit {
+          if fixes.is_none() && diagnostics.len() == limit {
             return ControlFlow::Break(());
           }
         }

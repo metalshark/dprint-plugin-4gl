@@ -6,7 +6,7 @@
 
 use crate::configuration::{Configuration, resolve_config};
 use crate::format_text::{FormatFailure, decode, format_text};
-use crate::lint::{LintInput, debug_tree, fix_text, lint_info, lint_with_limit};
+use crate::lint::{LintInput, debug_tree, fixes::fix_with_limit, lint_info, lint_with_limit};
 use crate::linter::linter_issues;
 use biome_plugin_sdk::types::{Analysis, ConfigIssue, LintInfo, LintInfoRequest, LintRequest};
 use biome_plugin_sdk::{AnalysisInput, FixOutcome, LintHandler};
@@ -110,18 +110,25 @@ fn with_input<R>(input: &AnalysisInput<'_, Configuration>, action: impl FnOnce(&
   })
 }
 
+fn diagnostic_limit(request: &LintRequest) -> usize {
+  request.max_diagnostics.map_or(usize::MAX, |n| n as usize)
+}
+
 impl LintHandler<Configuration> for L4gPluginHandler {
   fn lint_info(&mut self, _request: &LintInfoRequest) -> LintInfo {
     lint_info()
   }
 
   fn lint(&mut self, request: &LintRequest, input: AnalysisInput<'_, Configuration>) -> Result<Analysis, String> {
-    let limit = request.max_diagnostics.map_or(usize::MAX, |n| n as usize);
-    with_input(&input, |input| lint_with_limit(request, input, limit))
+    with_input(&input, |input| {
+      lint_with_limit(request, input, diagnostic_limit(request))
+    })
   }
 
   fn fix_all(&mut self, request: &LintRequest, input: AnalysisInput<'_, Configuration>) -> Result<FixOutcome, String> {
-    let (text, analysis) = with_input(&input, |input| fix_text(request, input))?;
+    let (text, analysis) = with_input(&input, |input| {
+      fix_with_limit(request, input, diagnostic_limit(request))
+    })?;
     Ok(FixOutcome { text, analysis })
   }
 
@@ -873,6 +880,35 @@ End
       assert_eq!(outcome.text, None);
       assert_eq!(categories(&outcome.analysis), ["lint/suspicious/noEqualsNull"]);
     }
+  }
+
+  #[test]
+  fn fix_limits_cap_reporting_without_losing_edits_or_parse_errors() {
+    let text = "Subprog SAMPLE\nLocal Integer FIRST\nLocal Integer SECOND\nEnd\n";
+    let req = request()
+      .with_only(vec!["style/noUnusedLocals".into()])
+      .with_actions(true);
+    for mode in [FixMode::Safe, FixMode::SafeAndUnsafe] {
+      let all = req.clone().with_fix_mode(mode);
+      let expected = fix(text, &all);
+      assert_eq!(expected.analysis.diagnostics.len(), 2);
+      for n in [0, 1] {
+        let limited = fix(text, &all.clone().with_max_diagnostics(n));
+        assert_eq!(
+          limited.analysis.diagnostics,
+          expected.analysis.diagnostics[..n as usize]
+        );
+      }
+    }
+    let suppress = req
+      .with_fix_mode(FixMode::Suppressions)
+      .with_suppression_reason("reviewed")
+      .with_max_diagnostics(0);
+    let fixed = fix(text, &suppress).text.unwrap();
+    assert_eq!(fixed.matches("# biome-ignore").count(), 2);
+    let broken = fix(BROKEN, &request().with_max_diagnostics(0).with_fix_mode(FixMode::Safe));
+    assert!(broken.analysis.has_errors);
+    assert!(broken.analysis.diagnostics.is_empty());
   }
 
   #[test]

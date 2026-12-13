@@ -127,6 +127,14 @@ fn rule_edit(text: &str, signal: &dyn AnalyzerSignal<L4gLanguage>, mode: FixMode
 /// suppression comment per rule per line. Returns the fixed text, `None` when nothing changed, and the analysis of
 /// the result.
 pub fn fix_text(request: &LintRequest, input: &LintInput<'_>) -> Result<(Option<String>, Analysis), String> {
+  fix_with_limit(request, input, usize::MAX)
+}
+
+pub(crate) fn fix_with_limit(
+  request: &LintRequest,
+  input: &LintInput<'_>,
+  limit: usize,
+) -> Result<(Option<String>, Analysis), String> {
   check_size(input.text)?;
   let mode = request.fix_mode.unwrap_or(FixMode::Safe);
   let selected = selected_rules(input.settings, request)?;
@@ -138,7 +146,7 @@ pub fn fix_text(request: &LintRequest, input: &LintInput<'_>) -> Result<(Option<
   {
     return Ok((
       None,
-      lint_selected(request, input, &selected, &request.ranges, None, usize::MAX)?,
+      lint_selected(request, input, &selected, &request.ranges, None, limit)?,
     ));
   }
   let mut text = std::borrow::Cow::Borrowed(input.text);
@@ -159,7 +167,7 @@ pub fn fix_text(request: &LintRequest, input: &LintInput<'_>) -> Result<(Option<
       &selected,
       &ranges,
       Some(&mut pass),
-      usize::MAX,
+      limit,
     )?;
     // Roll back comments that did not silence a finding, including the range shifts.
     if let Some((before, original, old_ranges)) = previous.take()
@@ -195,7 +203,7 @@ pub fn fix_text(request: &LintRequest, input: &LintInput<'_>) -> Result<(Option<
     &selected,
     &ranges,
     None,
-    usize::MAX,
+    limit,
   )?;
   Ok(((text != input.text).then(|| text.into_owned()), analysis))
 }
