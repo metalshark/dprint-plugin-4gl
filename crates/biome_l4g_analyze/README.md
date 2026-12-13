@@ -6,7 +6,7 @@ The entry point is `analyze(root, filter, options, emit_signal)`. Set the file p
 
 ## SQL analysis
 
-The literal `From` selector chooses SQL Server (`5`, `S`, `s`) or Oracle (`3`, `O`, `o`). For dynamic or unknown selectors the analyser recognises both dialects. The optional nursery rules flag portability issues even when the selected database supports the syntax. These checks do not validate SQL grammar.
+In [`Execsql`](https://developer.sage.com/x3/docs/latest/guides/x3-development-platform/platform-reference/4gl/instructions/execsql.md) and [`For ... Sql`](https://developer.sage.com/x3/docs/latest/guides/x3-development-platform/platform-reference/4gl/instructions/sql.md), a literal `From` selector chooses SQL Server (`5`, `S`, `s`) or Oracle (`3`, `O`, `o`). For dynamic or unknown selectors the analyser recognises both dialects. The optional nursery rules flag portability issues even when the selected database supports the syntax. These checks do not validate SQL grammar.
 
 SQL rules read [assembled SQL tokens](../../L4G.md#semantic-model) from `Execsql` and `For ... Sql`. `noDirectX3Write`, `noLongSqlStatement`, `noQuotedInputInSql`, `noSqlConcatenation` and `noUnassembledSql` check only `Execsql`. A parenthesised `SELECT` has its own scope. Alias and schema checks accept bare, bracketed and double-quoted names with optional spaces around dots.
 
@@ -44,11 +44,11 @@ Disallow cleanup that can never run. Recommended.
 
 #### `useFstatAfterWrite`
 
-Require `fstat` to be tested after a write. Recommended.
+Require [`fstat`][fstat] to be tested after a write. Recommended.
 
 #### `useFstatCheck`
 
-Require `fstat` to be tested before the fields of a record that was just read are used. Recommended.
+Require [`fstat`][fstat] to be tested before the fields of a record that was just read are used. Recommended.
 
 #### `useInputValidation`
 
@@ -56,7 +56,7 @@ Require a test of each input before the script uses it.
 
 #### `useRollbackOnTrbegin`
 
-Require a `Rollback` in a script that opens a transaction. Recommended.
+Require [`Rollback`](https://developer.sage.com/x3/docs/latest/guides/x3-development-platform/platform-reference/4gl/instructions/rollback.md) in a script that opens a transaction with [`Trbegin`](https://developer.sage.com/x3/docs/latest/guides/x3-development-platform/platform-reference/4gl/instructions/trbegin.md). Recommended.
 
 #### `useWhereOnUpdateDelete`
 
@@ -232,8 +232,10 @@ Disallow SQL text that the tokeniser could not assemble. Recommended.
 
 #### `useOnerrgo`
 
-Require an `Onerrgo` handler in a script that writes. Recommended.
+Require an [`Onerrgo`](https://developer.sage.com/x3/docs/latest/guides/x3-development-platform/platform-reference/4gl/instructions/onerrgo.md) handler in a script that writes. Recommended.
 
 ## Tests
 
 `tests/specs/<group>/<rule>/` holds the fixtures of each rule and `tests/suppression/` the suppression tests. The test files and the ignored corpus test are listed in [CONTRIBUTING.md](../../CONTRIBUTING.md#test-files).
+
+[fstat]: https://developer.sage.com/x3/docs/latest/guides/x3-development-platform/platform-reference/4gl/variables/fstat.md
