@@ -10,6 +10,14 @@ In [`Execsql`](https://developer.sage.com/x3/docs/latest/guides/x3-development-p
 
 SQL rules read [assembled SQL tokens](../../L4G.md#semantic-model) from `Execsql` and `For ... Sql`. `noDirectX3Write`, `noLongSqlStatement`, `noQuotedInputInSql`, `noSqlConcatenation` and `noUnassembledSql` check only `Execsql`. A parenthesised `SELECT` has its own scope. Alias and schema checks accept bare, bracketed and double-quoted names with optional spaces around dots.
 
+### SQL dialect references
+
+| Syntax | SQL Server (Microsoft Learn) | Oracle Database 19c (SQL Language Reference) |
+| --- | --- | --- |
+| Row limits | [`TOP`](https://learn.microsoft.com/en-us/sql/t-sql/queries/top-transact-sql?view=sql-server-ver17), [`OFFSET` and `FETCH`](https://learn.microsoft.com/en-us/sql/t-sql/queries/select-order-by-clause-transact-sql?view=sql-server-ver17) | [`ROWNUM`](https://docs.oracle.com/en/database/oracle/oracle-database/19/sqlrf/ROWNUM-Pseudocolumn.html), [`SELECT` row limiting clause](https://docs.oracle.com/en/database/oracle/oracle-database/19/sqlrf/SELECT.html) |
+| Strings and patterns | [Unicode constants](https://learn.microsoft.com/en-us/sql/t-sql/data-types/constants-transact-sql?view=sql-server-ver17), [`LIKE`](https://learn.microsoft.com/en-us/sql/t-sql/language-elements/like-transact-sql?view=sql-server-ver17) | [Alternative quoting](https://docs.oracle.com/en/database/oracle/oracle-database/19/sqlrf/Literals.html), [`LIKE`](https://docs.oracle.com/en/database/oracle/oracle-database/19/sqlrf/Pattern-matching-Conditions.html) |
+| Write targets | [`UPDATE` with CTEs and aliases](https://learn.microsoft.com/en-us/sql/t-sql/queries/update-transact-sql?view=sql-server-ver17), [`MERGE`](https://learn.microsoft.com/en-us/sql/t-sql/statements/merge-transact-sql?view=sql-server-ver17) | [`UPDATE`](https://docs.oracle.com/en/database/oracle/oracle-database/19/sqlrf/UPDATE.html), [`MERGE`](https://docs.oracle.com/en/database/oracle/oracle-database/19/sqlrf/MERGE.html) |
+
 ## Rules
 
 Options below show their defaults. Lists contain strings and replace the entire default list. Numeric thresholds are non-negative integers.
@@ -80,7 +88,7 @@ Disallow a correlated subquery. Recommended.
 
 #### `noFunctionOnColumn`
 
-Disallow a function on a column in `WHERE`. A nested query’s select list is excluded. Oracle checks include `TRUNC` and `NVL`. Numeric arguments and parameters such as `@p` and `:p` are ignored. Recommended.
+Disallow a function on a column in `WHERE`. A nested query’s select list is excluded. Oracle checks include [`TRUNC`](https://docs.oracle.com/en/database/oracle/oracle-database/19/sqlrf/TRUNC-date.html) and [`NVL`](https://docs.oracle.com/en/database/oracle/oracle-database/19/sqlrf/NVL.html). Numeric arguments and parameters such as `@p` and `:p` are ignored. Recommended.
 
 #### `noLeadingLikeWildcard`
 
