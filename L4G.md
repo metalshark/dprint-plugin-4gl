@@ -56,7 +56,7 @@ The fixtures, test files and corpus tests are described in [CONTRIBUTING.md](CON
 - A declaration with no scope word (`Integer N`) is read as a `Local`; no Sage page settles its class.
 - Not modelled: `Onevent` and `Onkey` handlers (their names are not variables, and they are not calls), `Call =EXPRESSION`, the columns and alias of `Local File (...) From Variable`, and the aliases of form controls.
 - The SQL text of an `Execsql` or `For ... Sql` that names a variable is assembled from the assignments to it in the same program unit written before the statement, from the last one that sets it afresh; an assignment to one element of an array adds to the text. A label outside every program unit runs in the main body's scope, so the main body's earlier assignments start its text unless the label sets the variable afresh. Variable pieces become placeholders. Assembly checks the 4 KiB threshold before each assignment and keeps the whole assignment that crosses it. A single literal can therefore exceed 4 KiB. `noLongSqlStatement` counts characters in the trimmed result.
-- The SQL tokeniser is not a SQL parser: it tracks parenthesis depth, keeps strings and comments apart from words, and reads the tables a statement names.
+- The SQL tokeniser tracks parenthesis depth, separates strings and comments from keywords, and reads table names. See the [SQL Server and Oracle syntax references](crates/biome_l4g_analyze/README.md#sql-dialect-references) for the dialects the analyser recognises.
 
 ## Lint rules
 
