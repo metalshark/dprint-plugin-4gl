@@ -94,11 +94,11 @@ impl<'a> SqlView<'a> {
     }
 
     fn is_word(&self, i: usize, word: &str) -> bool {
-        self.kind(i) == Some(SqlTokenKind::Word) && self.text_at(i).eq_ignore_ascii_case(word)
+        sql::word_is(self.toks, self.text, i, word)
     }
 
     fn is_punct(&self, i: usize, punct: &str) -> bool {
-        self.kind(i) == Some(SqlTokenKind::Punct) && self.text_at(i) == punct
+        sql::punct(self.toks, self.text, i, punct)
     }
 
     fn any_word(&self, word: &str) -> bool {
@@ -688,6 +688,18 @@ mod tests {
         let code = tokens.significant();
         let view = SqlView::new(sql, &code, SqlDialect::Unknown);
         f(&view, &tokens)
+    }
+
+    #[test]
+    fn token_matches_respect_kind_case_and_byte_offsets() {
+        check("é SeLeCt [SELECT] 'select' , selection", |view, _| {
+            assert!(view.is_word(1, "SELECT"));
+            for i in [0, 2, 3, 4, 5, 6] {
+                assert!(!view.is_word(i, "SELECT"));
+            }
+            assert!(view.is_punct(4, ","));
+            assert!(!view.is_punct(6, ","));
+        });
     }
 
     #[test]
