@@ -211,7 +211,7 @@ fn run_rules(
   }
 }
 
-/// Lints `input.text` (`lint`, and `get_syntax_diagnostics` with only the `syntax` category).
+/// Lints `input.text` for the requested categories.
 pub fn lint_text(request: &LintRequest, input: &LintInput<'_>) -> Result<Analysis, String> {
   check_size(input.text)?;
   let selected = selected_rules(input.settings, request)?;
@@ -283,7 +283,22 @@ fn lint_selected(
   let action_limit = request.max_diagnostics.map_or(usize::MAX, |limit| limit as usize);
   let mut diagnostics = Vec::new();
   if syntax {
-    diagnostics.extend(parse.diagnostics().iter().filter_map(|diagnostic| {
+    // Mirror the SDK's whole-file syntax path. Other requests need all
+    // matching diagnostics for counts, range filtering and fix passes.
+    let syntax_limit = if request.categories == [AnalysisCategory::Syntax]
+      && ranges.is_empty()
+      && request.only.is_empty()
+      && request.skip.is_empty()
+      && !request.actions
+      && request.suppression_reason.is_none()
+      && request.fix_mode.is_none()
+      && fixes.is_none()
+    {
+      action_limit
+    } else {
+      usize::MAX
+    };
+    diagnostics.extend(parse.diagnostics().iter().take(syntax_limit).filter_map(|diagnostic| {
       let range = diagnostic.span().map(|span| byte_range(text, span));
       if !wanted(range) {
         return None;
