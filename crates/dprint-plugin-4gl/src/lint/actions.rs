@@ -328,7 +328,7 @@ fn convert_action(
   };
   let title = markup_to_string(&action.message).unwrap_or_default();
   Some(
-    Action::new(ActionCategory::new(kind), applicability, message(&title), vec![edit])
+    Action::new(ActionCategory::new(kind), applicability, message(title), vec![edit])
       .with_rule(format!("{}/{}", rule.group, rule.name)),
   )
 }

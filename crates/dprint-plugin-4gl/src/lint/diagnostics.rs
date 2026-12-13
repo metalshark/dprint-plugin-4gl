@@ -14,8 +14,30 @@ use biome_plugin_sdk::types::{
 use std::io;
 
 /// A message on one line, as the extension requires.
-pub(super) fn message(text: &str) -> Vec<Span> {
-  vec![Span::plain(text.split_whitespace().collect::<Vec<_>>().join(" "))]
+pub(super) fn message(mut text: String) -> Vec<Span> {
+  // Most descriptions already use single spaces. Reuse their allocation.
+  let mut after_space = true;
+  for ch in text.chars() {
+    if ch.is_whitespace() && (after_space || ch != ' ') {
+      return vec![Span::plain(text.split_whitespace().collect::<Vec<_>>().join(" "))];
+    }
+    after_space = ch == ' ';
+  }
+  if after_space {
+    text.pop();
+  }
+  vec![Span::plain(text)]
+}
+
+#[test]
+fn messages_match_whitespace_normalization() {
+  for left in ["", " ", "  ", "é", "a ", "a  ", "\t", "\u{a0}"] {
+    for right in ["", " ", "  ", "b", " b", "β ", "\r\n", "\u{2003}c"] {
+      let text = format!("{left}{right}");
+      let expected = text.split_whitespace().collect::<Vec<_>>().join(" ");
+      assert_eq!(message(text), [Span::plain(expected)]);
+    }
+  }
 }
 
 pub(super) fn severity(severity: biome_diagnostics::Severity) -> Severity {
@@ -36,7 +58,7 @@ pub(super) fn convert_signal(
   range: Option<ByteRange>,
 ) -> Diagnostic {
   let level = rule.map_or_else(|| diagnostic.severity(), |rule| rule.severity);
-  let mut converted = Diagnostic::new(severity(level), message(&PrintDescription(diagnostic).to_string()));
+  let mut converted = Diagnostic::new(severity(level), message(PrintDescription(diagnostic).to_string()));
   if let Some(rule) = rule {
     converted = converted.with_category(rule.rule.category.name());
     if let Some(link) = rule.rule.category.link() {
@@ -101,12 +123,12 @@ impl Visit for AdviceCollector<'_> {
     };
     self
       .advices
-      .push(Advice::Log(LogAdvice::new(category, message(&plain(text)))));
+      .push(Advice::Log(LogAdvice::new(category, message(plain(text)))));
     Ok(())
   }
 
   fn record_list(&mut self, list: &[&dyn MarkupDisplay]) -> io::Result<()> {
-    let items = list.iter().map(|item| message(&plain(*item))).collect();
+    let items = list.iter().map(|item| message(plain(*item))).collect();
     self.advices.push(Advice::List(ListAdvice::new(items)));
     Ok(())
   }
@@ -142,7 +164,7 @@ impl Visit for AdviceCollector<'_> {
       .collect();
     self
       .advices
-      .push(Advice::Group(GroupAdvice::new(message(&plain(title)), leaves)));
+      .push(Advice::Group(GroupAdvice::new(message(plain(title)), leaves)));
     Ok(())
   }
 }
