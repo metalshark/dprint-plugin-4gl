@@ -51,21 +51,23 @@ impl L4gStringValue {
                 content_start: start,
             };
         };
-        let mut text = String::new();
+        let mut rest = &raw[1..];
+        let mut text = String::with_capacity(rest.len());
         let mut dropped_at = Vec::new();
-        let mut chars = raw[1..].chars().peekable();
-        while let Some(c) = chars.next() {
-            if c == delimiter {
-                if chars.peek() == Some(&delimiter) {
-                    chars.next();
-                    dropped_at.push(text.len() + c.len_utf8());
-                    text.push(c);
-                    continue;
-                }
-                // The closing delimiter. Anything after it does not belong to the literal.
+        // Both delimiters are ASCII, so every match is a UTF-8 boundary.
+        let quote = delimiter as u8;
+        loop {
+            let Some(at) = rest.as_bytes().iter().position(|&b| b == quote) else {
+                text.push_str(rest);
+                break;
+            };
+            if rest.as_bytes().get(at + 1) != Some(&quote) {
+                text.push_str(&rest[..at]);
                 break;
             }
-            text.push(c);
+            text.push_str(&rest[..=at]);
+            dropped_at.push(text.len());
+            rest = &rest[at + 2..];
         }
         Self {
             text,
@@ -76,7 +78,7 @@ impl L4gStringValue {
 
     /// The source offset of the byte at `local` in the unescaped text.
     fn source_offset(&self, local: usize) -> TextSize {
-        let dropped = self.dropped_at.iter().filter(|d| **d <= local).count();
+        let dropped = self.dropped_at.partition_point(|&offset| offset <= local);
         let offset = u32::try_from(local + dropped).unwrap_or(u32::MAX);
         self.content_start + TextSize::from(offset)
     }
@@ -87,6 +89,23 @@ impl L4gStringValue {
             self.source_offset(local.start),
             self.source_offset(local.end),
         )
+    }
+}
+
+#[test]
+fn literal_offsets_track_doubled_quotes_after_multibyte_text() {
+    for quote in ['\'', '"'] {
+        let raw = format!("{quote}é{quote}{quote}{quote}{quote}猫{quote}ignored");
+        let value = L4gStringValue::parse(&raw, TextSize::from(10));
+        assert_eq!(value.text, format!("é{quote}{quote}猫"));
+        for (local, source) in [(0, 11), (2, 13), (3, 15), (4, 17), (7, 20)] {
+            assert_eq!(value.source_offset(local), TextSize::from(source));
+        }
+        let open = format!("{quote}é{quote}{quote}猫");
+        assert_eq!(
+            L4gStringValue::parse(&open, TextSize::from(0)).text,
+            format!("é{quote}猫")
+        );
     }
 }
 
