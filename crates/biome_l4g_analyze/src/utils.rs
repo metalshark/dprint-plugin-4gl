@@ -2,7 +2,6 @@
 
 use biome_l4g_syntax::{L4gRoot, L4gSyntaxKind, L4gSyntaxNode};
 use biome_rowan::{AstNode, Direction, TextRange, TextSize};
-use biome_string_case::StrLikeExtension;
 use camino::Utf8Path;
 
 /// The number of leading bytes of a script that carry the banner of a generated web-service wrapper (a copy of one may
@@ -94,20 +93,34 @@ pub fn is_generated(path: &Utf8Path, root: &L4gRoot) -> bool {
     {
         return true;
     }
-    let mut head = String::new();
     for token in root.syntax().descendants_tokens(Direction::Next) {
-        if head.len() >= GENERATED_BANNER_BYTES {
+        if usize::from(token.text_range().start()) >= GENERATED_BANNER_BYTES {
             break;
         }
-        head.push_str(&token.to_string());
+        for piece in token
+            .leading_trivia()
+            .pieces()
+            .chain(token.trailing_trivia().pieces())
+        {
+            let start = usize::from(piece.text_range().start());
+            if start >= GENERATED_BANNER_BYTES {
+                return false;
+            }
+            if piece.is_comments() {
+                let text = piece.text();
+                let head = &text[..text.floor_char_boundary(GENERATED_BANNER_BYTES - start)];
+                if !is_suppression_comment(head)
+                    && head
+                        .as_bytes()
+                        .windows(GENERATED_BANNER.len())
+                        .any(|w| w.eq_ignore_ascii_case(GENERATED_BANNER.as_bytes()))
+                {
+                    return true;
+                }
+            }
+        }
     }
-    let mut end = head.len().min(GENERATED_BANNER_BYTES);
-    while !head.is_char_boundary(end) {
-        end -= 1;
-    }
-    head[..end]
-        .to_ascii_lowercase_cow()
-        .contains(GENERATED_BANNER)
+    false
 }
 
 /// Whether a comment (`#` included) is a suppression comment: `# biome-ignore`, `-all`, `-start` or `-end`.

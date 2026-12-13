@@ -399,6 +399,43 @@ mod lint_tests {
   }
 
   #[test]
+  fn only_a_banner_comment_marks_a_generated_wrapper() {
+    let req = request().with_only(vec!["style/noUnusedLocals".into()]);
+    let banner = "Publication d'un web-service";
+    for (line, generated) in [
+      (format!("# {banner}"), true),
+      (format!("Infbox \"{banner}\""), false),
+      (format!("# biome-ignore lint/style/noUnusedLocals: {banner}"), false),
+      (format!("# {}{banner}", "é".repeat(390)), false),
+    ] {
+      let text = format!("Subprog SAMPLE\nLocal Integer UNUSED\n{line}\nEnd\n");
+      let result = lint(&text, &req);
+      assert_eq!(
+        categories(&result).contains(&"lint/style/noUnusedLocals"),
+        !generated,
+        "{line}"
+      );
+    }
+  }
+
+  #[test]
+  fn whole_file_syntax_limits_preserve_error_state() {
+    let text = "Subprog A(\n".repeat(10);
+    let syntax = request().with_categories(vec![AnalysisCategory::Syntax]);
+    let all = lint(&text, &syntax);
+    assert!(all.diagnostics.len() > 1);
+    for n in [0, 1] {
+      let limited = lint(&text, &syntax.clone().with_max_diagnostics(n));
+      assert!(limited.has_errors);
+      assert_eq!(limited.diagnostics, all.diagnostics[..n as usize]);
+    }
+    let ranged = syntax
+      .with_max_diagnostics(0)
+      .with_ranges(vec![ByteRange::new(0, text.len() as u32).unwrap()]);
+    assert_eq!(lint(&text, &ranged), all);
+  }
+
+  #[test]
   fn the_syntax_category_alone_gives_the_parse_errors_only() {
     let syntax = request().with_categories(vec![AnalysisCategory::Syntax]);
     let analysis = lint(BROKEN, &syntax);
