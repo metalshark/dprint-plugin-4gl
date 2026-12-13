@@ -6,9 +6,7 @@ Names: **4GL** is the language family (Sage X3 script); **l4g** is this implemen
 
 ## Official Sage references
 
-- Keywords glossary (reserved words, status): https://developer.sage.com/x3/docs/latest/guides/x3-development-platform/platform-reference/4gl/x3script-keywords-glossary.md
-- Instructions index: https://developer.sage.com/x3/docs/latest/guides/x3-development-platform/platform-reference/4gl/instructions/
-- Concepts and engine notes: https://developer.sage.com/x3/docs/latest/guides/x3-development-platform/platform-reference/4gl/
+Use the [keyword glossary](https://developer.sage.com/x3/docs/latest/guides/x3-development-platform/platform-reference/4gl/x3script-keywords-glossary.md) to check reserved words and their status. Sage’s [4GL reference](https://developer.sage.com/x3/docs/latest/guides/x3-development-platform/platform-reference/4gl.md) groups the [instructions](https://developer.sage.com/x3/docs/latest/guides/x3-development-platform/platform-reference/4gl/instructions.md), [functions](https://developer.sage.com/x3/docs/latest/guides/x3-development-platform/platform-reference/4gl/functions.md) and [system variables](https://developer.sage.com/x3/docs/latest/guides/x3-development-platform/platform-reference/4gl/variables.md).
 
 ## Supported syntax (overview)
 
