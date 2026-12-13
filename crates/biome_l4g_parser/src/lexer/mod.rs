@@ -444,14 +444,12 @@ impl<'src> L4gLexer<'src> {
 
     fn consume_comment(&mut self) -> L4gSyntaxKind {
         self.assert_byte(b'#');
-        self.advance(1);
-
-        while let Some(chr) = self.current_byte() {
-            match chr {
-                b'\n' | b'\r' => return COMMENT,
-                chr => self.advance_byte_or_char(chr),
-            }
-        }
+        let rest = &self.source.as_bytes()[self.position..];
+        self.advance(
+            rest.iter()
+                .position(|b| matches!(b, b'\n' | b'\r'))
+                .unwrap_or(rest.len()),
+        );
         COMMENT
     }
 
@@ -459,31 +457,34 @@ impl<'src> L4gLexer<'src> {
     /// A string ends at its closing quote or at the end of the line.
     fn consume_string(&mut self, quote: u8) -> L4gSyntaxKind {
         let start = self.text_position();
-        self.advance(1);
-
-        loop {
-            match self.current_byte() {
-                Some(b'\n' | b'\r') | None => {
-                    self.diagnostics.push(
-                        ParseDiagnostic::new(
-                            "String is missing a closing quote.",
-                            start..self.text_position(),
-                        )
-                        .with_hint("Strings end at the line end; close the string with the same quote it opened with."),
-                    );
+        // Quotes and line endings are ASCII. Only update the lexer position at
+        // those boundaries or EOF, even when the literal contains UTF-8.
+        let bytes = self.source.as_bytes();
+        let mut end = self.position + 1;
+        while let Some(&byte) = bytes.get(end) {
+            if matches!(byte, b'\n' | b'\r') {
+                break;
+            }
+            end += 1;
+            if byte == quote {
+                if bytes.get(end) != Some(&quote) {
+                    self.position = end;
                     return L4G_STRING_LITERAL;
                 }
-                Some(chr) if chr == quote => {
-                    self.advance(1);
-                    if self.current_byte() == Some(quote) {
-                        self.advance(1);
-                    } else {
-                        return L4G_STRING_LITERAL;
-                    }
-                }
-                Some(chr) => self.advance_byte_or_char(chr),
+                end += 1;
             }
         }
+        self.position = end;
+        self.diagnostics.push(
+            ParseDiagnostic::new(
+                "String is missing a closing quote.",
+                start..self.text_position(),
+            )
+            .with_hint(
+                "Strings end at the line end; close the string with the same quote it opened with.",
+            ),
+        );
+        L4G_STRING_LITERAL
     }
 
     /// `[`: the opening bracket of `[F:ALIAS]`, `[ALIAS]`, `[L]`, `[M:MASK]` or `[S]`, a date literal such as

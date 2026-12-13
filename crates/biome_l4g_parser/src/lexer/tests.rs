@@ -355,6 +355,24 @@ fn comment_and_continuation_marks_inside_strings_and_brackets() {
 }
 
 #[test]
+fn unicode_comments_and_strings_stop_at_the_same_line_boundaries() {
+    for newline in ["\n", "\r", "\r\n"] {
+        for quote in ['\'', '"'] {
+            let literal = format!("{quote}é{quote}{quote}🙂{quote}");
+            let source = format!("{literal}#猫{newline}X");
+            assert_eq!(lex(&source), [
+                (L4G_STRING_LITERAL, literal),
+                (COMMENT, "#猫".into()),
+                (EOL, newline.into()),
+                (IDENT, "X".into()),
+            ]);
+            let broken = format!("{quote}🙂{newline}X");
+            assert_eq!(diagnostics(&broken), [("String is missing a closing quote.".into(), 0, 5)]);
+        }
+    }
+}
+
+#[test]
 fn quotes_inside_strings() {
     assert_eq!(kinds("\"it's\""), [L4G_STRING_LITERAL]);
     assert_eq!(kinds("'say \"x\"'"), [L4G_STRING_LITERAL]);
