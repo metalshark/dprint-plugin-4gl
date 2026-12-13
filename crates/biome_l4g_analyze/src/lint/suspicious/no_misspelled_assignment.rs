@@ -17,14 +17,34 @@ fn near_key(name: &str) -> (&str, usize) {
     (name.get(..3).unwrap_or_default(), name.len())
 }
 
-/// With at most two edits, at least one of a candidate's final three
-/// characters must survive in the target's final five. Collisions in the
-/// mask only cause extra distance checks, never a rejected match.
-fn suffix_mask(name: &str, count: usize) -> u64 {
+fn bit(ch: char) -> u64 {
+    1_u64.wrapping_shl(ch as u32)
+}
+
+fn suffix_mask(name: &str) -> u64 {
     name.chars()
         .rev()
-        .take(count)
-        .fold(0, |bits, ch| bits | 1_u64.wrapping_shl(ch as u32))
+        .take(6)
+        .fold(0, |bits, ch| bits | bit(ch))
+}
+
+/// With at most two edits, two of the last four positions must survive
+/// in the target's last six characters. Missing positions are wildcards.
+/// Collisions and matches across names only add distance checks.
+#[derive(Default)]
+struct Endings([u64; 4]);
+
+impl Endings {
+    fn insert(&mut self, name: &str) {
+        let mut chars = name.chars().rev();
+        for mask in &mut self.0 {
+            *mask |= chars.next().map_or(u64::MAX, bit);
+        }
+    }
+
+    fn possible(&self, target: u64) -> bool {
+        self.0.iter().filter(|&&m| m & target != 0).nth(1).is_some()
+    }
 }
 
 /// Limit how many neighbors a single matching suffix can pull into a
@@ -41,13 +61,12 @@ struct Candidates<'a> {
 struct NameGroup<'a> {
     key: (&'a str, usize),
     range: std::ops::Range<usize>,
-    endings: u64,
+    endings: Endings,
 }
 
 impl<'a> Candidates<'a> {
     fn push(&mut self, binding: &'a Binding) {
         let key = near_key(&binding.name);
-        let ending = suffix_mask(&binding.name, 3);
         let start = self.names.len();
         self.names.push(binding);
         if let Some(last) = self.groups.last_mut()
@@ -55,12 +74,14 @@ impl<'a> Candidates<'a> {
             && last.range.len() < BLOCK_SIZE
         {
             last.range.end += 1;
-            last.endings |= ending;
+            last.endings.insert(&binding.name);
         } else {
+            let mut endings = Endings::default();
+            endings.insert(&binding.name);
             self.groups.push(NameGroup {
                 key,
                 range: start..start + 1,
-                endings: ending,
+                endings,
             });
         }
     }
@@ -70,13 +91,13 @@ impl<'a> Candidates<'a> {
         let low = (prefix, name.len().saturating_sub(2));
         let high = (prefix, name.len() + 2);
         let start = self.groups.partition_point(|group| group.key < low);
-        let ending = suffix_mask(name, 5);
+        let ending = suffix_mask(name);
         let mut best: Option<&Binding> = None;
         for group in &self.groups[start..] {
             if group.key > high || best.is_some_and(|b| group.key.1 > b.name.len()) {
                 break;
             }
-            if group.endings & ending != 0 {
+            if group.endings.possible(ending) {
                 best = near_miss(&self.names[group.range.clone()], name, best);
             }
         }
@@ -332,7 +353,7 @@ fn prefix_pruning_agrees_with_a_full_search() {
         index.push(binding);
     }
     assert!(index.groups.len() > 3);
-    assert_eq!(index.groups[0].endings & suffix_mask("Z", 1), 0);
+    assert!(!index.groups[0].endings.possible(suffix_mask("Z")));
     for i in 0..32 {
         for name in [
             format!("ABC{i:02X}"),
@@ -353,14 +374,17 @@ fn prefix_pruning_agrees_with_a_full_search() {
 fn suffix_filter_keeps_insertions_and_deletions_at_the_end() {
     for (source, target) in [
         ("ABCXYZ", "ABCX"),
+        ("ABCÉÉÉÉ", "ABCÉÉ"),
+        ("ABC", "ABCXY"),
         ("ABCXYZ", "ABCXYZ12"),
         ("ABCXYZ", "ABCXYA"),
         ("ABCXYZ", "ABCXAB"),
     ] {
-        assert_ne!(suffix_mask(source, 3) & suffix_mask(target, 5), 0);
+        let mut endings = Endings::default();
+        endings.insert(source);
+        assert!(endings.possible(suffix_mask(target)));
     }
-    assert_eq!(
-        suffix_mask("COU0000AAA", 3) & suffix_mask("COU0000BBB", 5),
-        0
-    );
+    let mut endings = Endings::default();
+    endings.insert("COU0000AAAX");
+    assert!(!endings.possible(suffix_mask("COU0000BBBX")));
 }
