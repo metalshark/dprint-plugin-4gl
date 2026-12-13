@@ -10,8 +10,7 @@
 #   3. every export dprint's plugin schema 4 calls is present, and every export of the Biome lint extension the
 #      plugin offers (version 1, with the `fix_all`, `debug_tree` and `config_issues` capabilities);
 #   4. the module has one memory and no start function;
-#   5. the module is at most MAX_BYTES (about 2.9 MiB today, two thirds of it the lint rules and their regex
-#      engine; raise the budget on purpose, not by drift).
+#   5. the module is at most MAX_BYTES (about 2.8 MiB today; raise the budget on purpose, not by drift).
 # wasm-tools is downloaded from its GitHub release at the pinned version, its SHA-256 checked, and unpacked into a
 # temporary folder; nothing is installed. A version bump changes the version and every checksum together; until then
 # the script stops with exit 2 on a platform without an entry. Run it from the repository root.
