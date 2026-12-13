@@ -518,7 +518,7 @@ fn sql_statement(
             assembly.push_expression(expression, None);
         }
     }
-    let (text, mut pieces, tokens, facts) = assembly.finish();
+    let (text, mut pieces, tokens, facts) = assembly.finish(execsql.from.as_deref());
     let mut marked = false;
     for piece in &mut pieces {
         if let SqlPieceKind::Placeholder { names } = &piece.kind {
