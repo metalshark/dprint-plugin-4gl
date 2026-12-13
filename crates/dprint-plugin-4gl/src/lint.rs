@@ -407,5 +407,58 @@ pub fn debug_tree(input: &LintInput<'_>) -> Result<String, String> {
   check_size(input.text)?;
   input.check()?;
   let parse = parse_l4g(input.text);
-  Ok(format!("{:#?}", parse.syntax()))
+  input.check()?;
+  render_tree(parse.syntax()).map_err(|_| "could not allocate the syntax tree output".to_string())
+}
+
+// Rowan's alternate Debug writes two spaces per level per slot. Keep that layout,
+// but write the indentation in one go and leave node and token text to Rowan.
+fn render_tree(root: biome_l4g_syntax::L4gSyntaxNode) -> Result<String, std::fmt::Error> {
+  use biome_rowan::SyntaxSlot;
+  use std::fmt::{self, Write};
+
+  struct Output(String);
+  impl Write for Output {
+    fn write_str(&mut self, text: &str) -> fmt::Result {
+      self.0.try_reserve(text.len()).map_err(|_| fmt::Error)?;
+      self.0.push_str(text);
+      Ok(())
+    }
+  }
+
+  let mut out = Output(String::new());
+  out.0.try_reserve(512).map_err(|_| fmt::Error)?;
+  writeln!(out, "{}: {root:?}", root.index())?;
+  let mut stack = Vec::with_capacity(8);
+  stack.push(root.slots());
+  let mut indent = String::with_capacity(16);
+  indent.push_str("  ");
+  while let Some(slots) = stack.last_mut() {
+    let Some(slot) = slots.next() else {
+      stack.pop();
+      indent.truncate(stack.len() * 2);
+      continue;
+    };
+    out.write_str(&indent)?;
+    match slot {
+      SyntaxSlot::Node(node) => {
+        writeln!(out, "{}: {node:?}", node.index())?;
+        stack.push(node.slots());
+        indent.push_str("  ");
+      }
+      SyntaxSlot::Token(token) => writeln!(out, "{}: {token:?}", token.index())?,
+      SyntaxSlot::Empty { index } => writeln!(out, "{index}: (empty)")?,
+    }
+  }
+  Ok(out.0)
+}
+
+#[test]
+fn debug_output_matches_rowan_including_empty_slots() {
+  let deep = format!("X={}1{}\n", "(".repeat(150), ")".repeat(150));
+  for source in ["", "Subprog A(\n", "# é\r\nX = 1 # note\r\n", &deep] {
+    let root = parse_l4g(source).syntax();
+    let expected = format!("{root:#?}");
+    assert_eq!(render_tree(root).unwrap(), expected);
+  }
 }
