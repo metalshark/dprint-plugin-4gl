@@ -1,7 +1,7 @@
 //! Run with cargo test --release -p dprint-plugin-4gl --test performance -- --ignored --nocapture.
 //! Compare the medians on the same machine. CI does not assert wall-clock thresholds.
 
-use biome_plugin_sdk::types::{ByteRange, FixMode, LintRequest};
+use biome_plugin_sdk::types::{AnalysisCategory, ByteRange, FixMode, LintRequest};
 use dprint_plugin_4gl::{
   lint::{LintInput, fix_text, lint_text},
   linter::LinterSettings,
@@ -132,6 +132,15 @@ fn lint_scaling() {
     measure("late spelling mismatches", n, || {
       assert!(lint_text(&spelling, &suffix_input).unwrap().diagnostics.is_empty());
     });
+    let shared = suffixes.replace("AAA\n", "AAAX\n").replace("BBB =", "BBBX =");
+    measure("shared final character", n, || {
+      assert!(
+        lint_text(&spelling, &LintInput { text: &shared, ..input })
+          .unwrap()
+          .diagnostics
+          .is_empty()
+      );
+    });
     let comments = "# Call LOGGER(1)\n".repeat(n) + "End\n";
     let request = LintRequest::new(1)
       .with_only(vec!["style/noCommentedCode".into()])
@@ -217,6 +226,15 @@ fn repeated_requests() {
     for _ in 0..1000 {
       assert!(lint_text(&request, &input).unwrap().diagnostics.is_empty());
     }
+  });
+  let broken = "Subprog A(\n".repeat(5000);
+  let syntax = LintRequest::new(1)
+    .with_categories(vec![AnalysisCategory::Syntax])
+    .with_max_diagnostics(1);
+  measure("limited syntax diagnostics", 5000, || {
+    let result = lint_text(&syntax, &LintInput { text: &broken, ..input }).unwrap();
+    assert!(result.has_errors);
+    assert_eq!(result.diagnostics.len(), 1);
   });
   let body = "A=1\n".repeat(5000);
   measure("format assignments", 5000, || {
