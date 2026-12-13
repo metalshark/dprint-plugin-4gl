@@ -291,3 +291,30 @@ fn sql_or_columns() {
     });
   }
 }
+
+#[test]
+#[ignore = "native release benchmark"]
+fn sql_qualifiers() {
+  for n in [100, 400, 1600] {
+    let mut query = String::from("select a from t where exists (select 1 from t z");
+    for i in 0..n {
+      write!(query, " join t x{i:04} on 1=1").unwrap();
+    }
+    query.push_str(" where 1=1");
+    query.push_str(&format!(" and x{:04}.b=1", n - 1).repeat(n));
+    let text =
+      format!("Subprog SAMPLE\nLocal Char QUERY(4096)\nQUERY = \"{query})\"\nExecsql From \"5\" Sql QUERY\nEnd\n");
+    let input = LintInput {
+      text: &text,
+      path: "sample.src",
+      settings: &LinterSettings::default(),
+      is_cancelled: &|| false,
+    };
+    for rule in ["performance/noCorrelatedSubquery", "security/noHardCodedSchema"] {
+      let request = LintRequest::new(1).with_only(vec![rule.into()]);
+      measure(rule, n, || {
+        assert!(lint_text(&request, &input).unwrap().diagnostics.is_empty())
+      });
+    }
+  }
+}
