@@ -136,7 +136,10 @@ pub fn fix_text(request: &LintRequest, input: &LintInput<'_>) -> Result<(Option<
       .iter()
       .all(|enabled| matches!(enabled.rule.fix_kind, FixKind::None))
   {
-    return Ok((None, lint_selected(request, input, &selected, &request.ranges, None)?));
+    return Ok((
+      None,
+      lint_selected(request, input, &selected, &request.ranges, None, usize::MAX)?,
+    ));
   }
   let mut text = std::borrow::Cow::Borrowed(input.text);
   let mut ranges = request.ranges.clone();
@@ -156,6 +159,7 @@ pub fn fix_text(request: &LintRequest, input: &LintInput<'_>) -> Result<(Option<
       &selected,
       &ranges,
       Some(&mut pass),
+      usize::MAX,
     )?;
     // Roll back comments that did not silence a finding, including the range shifts.
     if let Some((before, original, old_ranges)) = previous.take()
@@ -185,7 +189,14 @@ pub fn fix_text(request: &LintRequest, input: &LintInput<'_>) -> Result<(Option<
     text = std::borrow::Cow::Owned(fixed);
     ranges = next_ranges;
   }
-  let analysis = lint_selected(request, &LintInput { text: &text, ..*input }, &selected, &ranges, None)?;
+  let analysis = lint_selected(
+    request,
+    &LintInput { text: &text, ..*input },
+    &selected,
+    &ranges,
+    None,
+    usize::MAX,
+  )?;
   Ok(((text != input.text).then(|| text.into_owned()), analysis))
 }
 

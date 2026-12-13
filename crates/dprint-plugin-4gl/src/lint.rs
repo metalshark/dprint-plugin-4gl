@@ -12,8 +12,8 @@ use crate::format_text::MAX_FILE_BYTES;
 use crate::linter::{LinterSettings, RuleEntry, find_rule, rules};
 use actions::{CommentOptions, signal_actions};
 use biome_analyze::{
-  AnalysisFilter, AnalyzerDiagnostic, AnalyzerOptions, AnalyzerSignal, ControlFlow, FixKind, Never,
-  RuleCategoriesBuilder, RuleFilter,
+  AnalysisFilter, AnalyzerDiagnostic, AnalyzerOptions, AnalyzerSignal, ControlFlow, FixKind, RuleCategoriesBuilder,
+  RuleFilter,
 };
 use biome_diagnostics::{Diagnostic as _, PrintDescription};
 use biome_l4g_parser::parse_l4g;
@@ -171,7 +171,7 @@ fn run_rules(
   input: &LintInput<'_>,
   selected: &[SelectedRule],
   suppression_reason: Option<&str>,
-  mut on_signal: impl FnMut(Option<&SelectedRule>, AnalyzerDiagnostic, &dyn AnalyzerSignal<L4gLanguage>),
+  mut on_signal: impl FnMut(Option<&SelectedRule>, AnalyzerDiagnostic, &dyn AnalyzerSignal<L4gLanguage>) -> ControlFlow<()>,
 ) -> Result<(), String> {
   if selected.is_empty() {
     return Ok(());
@@ -193,7 +193,7 @@ fn run_rules(
   let mut last_rule: Option<&SelectedRule> = None;
   let (_, errors) = biome_l4g_analyze::analyze(root, filter, &options, |signal| {
     let Some(diagnostic) = signal.diagnostic() else {
-      return ControlFlow::<Never>::Continue(());
+      return ControlFlow::Continue(());
     };
     let rule = diagnostic.category().and_then(|category| {
       let name = category.name();
@@ -202,8 +202,7 @@ fn run_rules(
       }
       last_rule
     });
-    on_signal(rule, diagnostic, signal);
-    ControlFlow::<Never>::Continue(())
+    on_signal(rule, diagnostic, signal)
   });
   match errors.first() {
     Some(error) => Err(PrintDescription(error).to_string()),
@@ -213,9 +212,14 @@ fn run_rules(
 
 /// Lints `input.text` for the requested categories.
 pub fn lint_text(request: &LintRequest, input: &LintInput<'_>) -> Result<Analysis, String> {
+  lint_with_limit(request, input, usize::MAX)
+}
+
+// The SDK truncates host responses. Native callers can still request all findings with limited actions.
+pub(crate) fn lint_with_limit(request: &LintRequest, input: &LintInput<'_>, limit: usize) -> Result<Analysis, String> {
   check_size(input.text)?;
   let selected = selected_rules(input.settings, request)?;
-  lint_selected(request, input, &selected, &request.ranges, None)
+  lint_selected(request, input, &selected, &request.ranges, None, limit)
 }
 
 /// Coalesce overlapping ranges once. Touching endpoints count, including empty ranges.
@@ -268,6 +272,7 @@ fn lint_selected(
   selected: &[SelectedRule],
   ranges: &[ByteRange],
   mut fixes: Option<&mut FixPass>,
+  limit: usize,
 ) -> Result<Analysis, String> {
   let syntax = wants(request, AnalysisCategory::Syntax);
   let lint = wants(request, AnalysisCategory::Lint);
@@ -279,12 +284,10 @@ fn lint_selected(
   input.check()?;
   let text = input.text;
   let wanted = range_filter(ranges);
-  // Only the diagnostics the host keeps get actions; all are reported, so the host's count of the rest is right.
   let action_limit = request.max_diagnostics.map_or(usize::MAX, |limit| limit as usize);
   let mut diagnostics = Vec::new();
   if syntax {
-    // Mirror the SDK's whole-file syntax path. Other requests need all
-    // matching diagnostics for counts, range filtering and fix passes.
+    // Native callers also cap plain whole-file syntax requests.
     let syntax_limit = if request.categories == [AnalysisCategory::Syntax]
       && ranges.is_empty()
       && request.only.is_empty()
@@ -296,20 +299,26 @@ fn lint_selected(
     {
       action_limit
     } else {
-      usize::MAX
+      limit
     };
-    diagnostics.extend(parse.diagnostics().iter().take(syntax_limit).filter_map(|diagnostic| {
-      let range = diagnostic.span().map(|span| byte_range(text, span));
-      if !wanted(range) {
-        return None;
-      }
-      let mut converted =
-        Diagnostic::new(Severity::Error, message(&PrintDescription(diagnostic).to_string())).with_category("parse");
-      converted.range = range;
-      Some(converted)
-    }));
+    diagnostics.extend(
+      parse
+        .diagnostics()
+        .iter()
+        .filter_map(|diagnostic| {
+          let range = diagnostic.span().map(|span| byte_range(text, span));
+          if !wanted(range) {
+            return None;
+          }
+          let mut converted =
+            Diagnostic::new(Severity::Error, message(&PrintDescription(diagnostic).to_string())).with_category("parse");
+          converted.range = range;
+          Some(converted)
+        })
+        .take(syntax_limit),
+    );
   }
-  if lint {
+  if lint && diagnostics.len() < limit {
     let mut suppressions = BTreeMap::new();
     let reason = request
       .suppression_reason
@@ -335,7 +344,7 @@ fn lint_selected(
               pass.record(text, &root, rule, signal, span, comments);
             }
             if pass.has_edits() {
-              return;
+              return ControlFlow::Continue(());
             }
           }
           let with_actions = request.actions && diagnostics.len() < action_limit;
@@ -351,7 +360,11 @@ fn lint_selected(
             ));
           }
           diagnostics.push(converted);
+          if diagnostics.len() == limit {
+            return ControlFlow::Break(());
+          }
         }
+        ControlFlow::Continue(())
       },
     )?;
     input.check()?;

@@ -6,7 +6,7 @@
 
 use crate::configuration::{Configuration, resolve_config};
 use crate::format_text::{FormatFailure, decode, format_text};
-use crate::lint::{LintInput, debug_tree, fix_text, lint_info, lint_text};
+use crate::lint::{LintInput, debug_tree, fix_text, lint_info, lint_with_limit};
 use crate::linter::linter_issues;
 use biome_plugin_sdk::types::{Analysis, ConfigIssue, LintInfo, LintInfoRequest, LintRequest};
 use biome_plugin_sdk::{AnalysisInput, FixOutcome, LintHandler};
@@ -116,7 +116,8 @@ impl LintHandler<Configuration> for L4gPluginHandler {
   }
 
   fn lint(&mut self, request: &LintRequest, input: AnalysisInput<'_, Configuration>) -> Result<Analysis, String> {
-    with_input(&input, |input| lint_text(request, input))
+    let limit = request.max_diagnostics.map_or(usize::MAX, |n| n as usize);
+    with_input(&input, |input| lint_with_limit(request, input, limit))
   }
 
   fn fix_all(&mut self, request: &LintRequest, input: AnalysisInput<'_, Configuration>) -> Result<FixOutcome, String> {
@@ -562,7 +563,10 @@ mod lint_tests {
     let ranged = syntax
       .with_max_diagnostics(0)
       .with_ranges(vec![ByteRange::new(0, text.len() as u32).unwrap()]);
-    assert_eq!(lint(&text, &ranged), all);
+    let limited = lint(&text, &ranged);
+    assert!(limited.has_errors);
+    assert!(limited.diagnostics.is_empty());
+    assert_eq!(native_lint(&text, &ranged), all);
   }
 
   #[test]
@@ -822,11 +826,22 @@ End
     assert!(lint(&fixed, &request()).diagnostics.is_empty(), "{fixed}");
   }
 
-  /// Past the host's `maxDiagnostics`, diagnostics are still reported, without the actions it would drop.
+  fn native_lint(text: &str, request: &LintRequest) -> Analysis {
+    let config = Configuration::default();
+    crate::wasm_plugin::with_input(&input(text, &config, &NullCancellationToken), |input| {
+      crate::lint::lint_text(request, input)
+    })
+    .unwrap()
+  }
+
+  /// The native API retains all findings. Host responses only need the prefix the SDK keeps.
   #[test]
   fn only_the_diagnostics_the_host_keeps_carry_actions() {
     let text = EQUALS_NULL.replace("End\n", "Execsql From \"5\" Sql QUERY\nEnd\n");
-    let analysis = lint(&text, &request().with_actions(true).with_max_diagnostics(1));
+    let limited = request().with_actions(true).with_max_diagnostics(1);
+    let analysis = native_lint(&text, &limited);
+    assert_eq!(lint(&text, &limited).diagnostics, analysis.diagnostics[..1]);
+    assert!(lint(&text, &limited.with_max_diagnostics(0)).diagnostics.is_empty());
     let diagnostics = &analysis.diagnostics;
     assert_eq!(categories(&analysis), ["lint/suspicious/noEqualsNull"; 2]);
     assert!(!diagnostics[0].actions.is_empty());
