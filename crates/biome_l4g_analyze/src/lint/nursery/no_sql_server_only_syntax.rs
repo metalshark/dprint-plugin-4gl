@@ -10,7 +10,7 @@ use crate::utils::sql_findings;
 declare_lint_rule! {
     /// Report SQL Server-only syntax.
     ///
-    /// The statement will not run on another database. The folder is on SQL Server, so this is a portability note only. The rule reports `TOP n`, `TOP (n)`, `GETDATE(`, `ISNULL(`, `NOLOCK`, `SCOPE_IDENTITY`, `TRY_CONVERT`, `IIF(`, a bracketed name and a `#` temporary table.
+    /// This optional rule flags SQL Server dependencies. The rule reports `TOP n`, `TOP (expression)`, `GETDATE(`, `ISNULL(`, `NOLOCK`, `SCOPE_IDENTITY`, `TRY_CONVERT`, `IIF(`, a bracketed name and a `#` temporary table.
     ///
     /// There is no fix.
     ///

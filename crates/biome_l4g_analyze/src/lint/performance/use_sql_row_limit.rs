@@ -10,7 +10,7 @@ use crate::utils::sql_findings;
 declare_lint_rule! {
     /// Require a row limit with `ORDER BY`.
     ///
-    /// Sorting an open-ended result sorts every row before the first is returned. The rule reports outer `ORDER BY` in a statement with no outer `TOP n`, `TOP (n)`, `FETCH NEXT` or `OFFSET`.
+    /// Sorting an open-ended result sorts every row before the first is returned. An offset alone does not limit the result.
     ///
     /// There is no fix.
     ///
@@ -68,7 +68,7 @@ impl Rule for UseSqlRowLimit {
                 "Every row is sorted before the first is returned."
             })
             .note(markup! {
-                "Add TOP n, or OFFSET and FETCH, or drop the sort if the caller does not need it."
+                "Use TOP on SQL Server or a supported FETCH clause, or drop the sort if unnecessary."
             }),
         )
     }

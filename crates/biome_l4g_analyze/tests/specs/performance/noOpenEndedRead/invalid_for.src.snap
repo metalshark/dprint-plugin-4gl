@@ -18,7 +18,7 @@ End
 ```
 invalid_for.src:4:1 lint/performance/noOpenEndedRead ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
 
-  ! This read has no TOP and no WHERE.
+  ! This read has no row limit and no WHERE.
   
     2 │ Subprog SAMPLE
     3 │ Local Char NAMEV(30)
@@ -29,7 +29,7 @@ invalid_for.src:4:1 lint/performance/noOpenEndedRead ━━━━━━━━━
   
   i The whole table can be returned.
   
-  i Add a WHERE and a TOP n, and page with the key.
+  i Filter the rows or use a row limit supported by the selected database.
   
 
 ```

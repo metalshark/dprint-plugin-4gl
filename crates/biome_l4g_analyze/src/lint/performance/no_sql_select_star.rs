@@ -10,7 +10,7 @@ use crate::utils::sql_findings;
 declare_lint_rule! {
     /// Disallow `SELECT *`.
     ///
-    /// `SELECT *` reads every column, including columns added later, and breaks when the column list changes. The rule reports `SELECT *`, `SELECT TOP n *` and `SELECT TOP (n) *`.
+    /// `SELECT *` reads every column, including columns added later, and breaks when the column list changes. The rule reports `SELECT *`, `SELECT TOP n *` and `SELECT TOP (expression) *`.
     ///
     /// There is no fix.
     ///

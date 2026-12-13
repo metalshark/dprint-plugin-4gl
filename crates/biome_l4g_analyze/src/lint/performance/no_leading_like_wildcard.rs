@@ -10,7 +10,7 @@ use crate::utils::sql_findings;
 declare_lint_rule! {
     /// Disallow `LIKE` with a leading wildcard.
     ///
-    /// A pattern that starts with `%` cannot use an index range and scans the table. The rule reports `LIKE` followed by a string that starts with `%`.
+    /// The rule reports patterns beginning with `%` or `_`, including national and Oracle alternative literals.
     ///
     /// There is no fix.
     ///

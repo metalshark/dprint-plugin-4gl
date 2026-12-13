@@ -14,7 +14,7 @@ declare_lint_rule! {
     ///
     /// A direct write skips the business rules of the product and leaves the audit columns (`UPDDATTIM`, `UPDUSR`,
     /// `UPDTICK`) unset, so the change is invisible to the delta feeds. The rule reports a statement that starts with
-    /// `INSERT INTO`, `UPDATE`, `DELETE FROM` or `DELETE` on a table whose name does not start with a custom prefix.
+    /// `INSERT`, `MERGE`, `UPDATE` or `DELETE` on a table whose name does not start with a custom prefix.
     ///
     /// A table named by a variable piece is not a table name and is not reported here; `noDynamicTableName` reports it.
     ///
@@ -88,7 +88,7 @@ impl Rule for NoDirectX3Write {
             .sql_with_tokens()
             .filter(|(s, _)| s.kind == ExecsqlKind::Execsql)
             .flat_map(|(s, tokens)| {
-                SqlView::new(&s.text, tokens)
+                SqlView::new(&s.text, tokens, s.dialect())
                     .direct_writes()
                     .filter(|write| !options.is_custom_table(&write.table))
                     .map(move |write| (s.range, write.table, write.audit_referenced))

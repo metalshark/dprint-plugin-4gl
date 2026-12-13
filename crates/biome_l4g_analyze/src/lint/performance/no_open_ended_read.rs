@@ -8,9 +8,9 @@ use crate::services::semantic::Semantic;
 use crate::utils::sql_findings;
 
 declare_lint_rule! {
-    /// Disallow a read with no `TOP` and no `WHERE`.
+    /// Disallow a read with no row limit and no `WHERE`.
     ///
-    /// A read with no condition and no `TOP` returns the whole table to the caller. The rule reports a `SELECT` statement whose outer query has neither.
+    /// A read with no condition and no row limit returns the whole table to the caller. The rule reports a `SELECT` statement whose outer query has neither.
     ///
     /// There is no fix.
     ///
@@ -61,14 +61,14 @@ impl Rule for NoOpenEndedRead {
                 rule_category!(),
                 *range,
                 markup! {
-                    "This read has no TOP and no WHERE."
+                    "This read has no row limit and no WHERE."
                 },
             )
             .note(markup! {
                 "The whole table can be returned."
             })
             .note(markup! {
-                "Add a WHERE and a TOP n, and page with the key."
+                "Filter the rows or use a row limit supported by the selected database."
             }),
         )
     }

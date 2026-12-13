@@ -10,7 +10,8 @@ use crate::utils::sql_findings;
 declare_lint_rule! {
     /// Disallow a function on a column in `WHERE`.
     ///
-    /// A function that wraps a column stops the index being used for the search. The rule reports `UPPER`, `LOWER`, `YEAR`, `MONTH`, `DAY`, `CONVERT`, `CAST`, `ISNULL`, `COALESCE`, `LEFT`, `RIGHT`, `SUBSTRING`, `LTRIM`, `RTRIM`, `DATEPART` and `DATEADD` applied to one column in the `WHERE` clause.
+    /// Wrapping a column can prevent an index lookup. The rule recognises common string, date and conversion
+    /// functions, including Oracle `TRUNC` and `NVL`. Bind variables and constants are excluded.
     ///
     /// There is no fix.
     ///

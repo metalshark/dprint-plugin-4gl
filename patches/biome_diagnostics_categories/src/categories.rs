@@ -345,6 +345,7 @@ define_categories! {
     "lint/nursery/noSharedBranchCode": "https://biomejs.dev/linter/rules/no-shared-branch-code",
     "lint/nursery/noShortTimeValues": "https://biomejs.dev/linter/rules/no-short-time-values",
     "lint/nursery/noSinglePromiseInPromiseMethods": "https://biomejs.dev/linter/rules/no-single-promise-in-promise-methods",
+    "lint/nursery/noOracleOnlySyntax": "https://github.com/metalshark/dprint-plugin-4gl/blob/main/crates/biome_l4g_analyze/README.md#nooracleonlysyntax",
     "lint/nursery/noSqlServerOnlySyntax": "https://github.com/metalshark/dprint-plugin-4gl/blob/main/crates/biome_l4g_analyze/README.md#nosqlserveronlysyntax",
     "lint/nursery/noSubtractionComparison": "https://biomejs.dev/linter/rules/no-subtraction-comparison",
     "lint/nursery/noSvelteAddEventListener": "https://biomejs.dev/linter/rules/no-svelte-add-event-listener",

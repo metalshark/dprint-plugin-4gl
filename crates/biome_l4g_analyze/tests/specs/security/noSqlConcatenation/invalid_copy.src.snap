@@ -29,7 +29,7 @@ invalid_copy.src:8:1 lint/security/noSqlConcatenation ━━━━━━━━�
      9 │ End
     10 │ 
   
-  i A parameter joined into the SQL text runs as T-SQL with the rights of the database user.
+  i A parameter joined into the SQL text runs as SQL with the rights of the database user.
   
   i Do not join the input into the SQL. Validate it strictly (a date pattern, a length, no quote) and reject anything else, or move the read to a GraphQL or REST route.
   

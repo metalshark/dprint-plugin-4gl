@@ -29,7 +29,7 @@ invalid_for.src:4:1 lint/performance/useSqlRowLimit ━━━━━━━━━�
   
   i Every row is sorted before the first is returned.
   
-  i Add TOP n, or OFFSET and FETCH, or drop the sort if the caller does not need it.
+  i Use TOP on SQL Server or a supported FETCH clause, or drop the sort if unnecessary.
   
 
 ```

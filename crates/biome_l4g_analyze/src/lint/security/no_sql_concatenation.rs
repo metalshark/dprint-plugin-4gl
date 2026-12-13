@@ -11,7 +11,7 @@ use crate::utils::marked_names;
 declare_lint_rule! {
     /// Disallow input joined into SQL text.
     ///
-    /// A parameter that is joined into the text of an `Execsql` statement runs as T-SQL with the rights of the database
+    /// A parameter that is joined into the text of an `Execsql` statement runs as SQL with the rights of the database
     /// user. The rule reports a statement whose assembled text has a piece that reads an input of the subprogram, or a
     /// variable that holds one.
     ///
@@ -83,7 +83,7 @@ impl Rule for NoSqlConcatenation {
                 },
             )
             .note(markup! {
-                "A parameter joined into the SQL text runs as T-SQL with the rights of the database user."
+                "A parameter joined into the SQL text runs as SQL with the rights of the database user."
             })
             .note(markup! {
                 "Do not join the input into the SQL. Validate it strictly (a date pattern, a length, no quote) and reject anything else, or move the read to a GraphQL or REST route."
