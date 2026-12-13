@@ -226,7 +226,12 @@ pub(crate) fn sql_findings(
 ) -> Box<[TextRange]> {
     model
         .sql_with_tokens()
-        .filter(|(s, tokens)| test(s, &crate::sql_checks::SqlView::new(&s.text, tokens)))
+        .filter(|(s, tokens)| {
+            test(
+                s,
+                &crate::sql_checks::SqlView::new(&s.text, tokens, s.dialect()),
+            )
+        })
         .map(|(s, _)| s.range)
         .collect()
 }

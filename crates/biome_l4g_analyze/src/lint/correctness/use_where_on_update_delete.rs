@@ -10,7 +10,7 @@ use crate::utils::sql_findings;
 declare_lint_rule! {
     /// Require a `WHERE` on `UPDATE` and `DELETE`.
     ///
-    /// An `UPDATE` or `DELETE` without a `WHERE` changes every row of the table. The rule checks each semicolon-separated statement starting with either word for an outer `WHERE`.
+    /// An `UPDATE` or `DELETE` without a `WHERE` changes every row of the table. The rule checks each semicolon-separated statement including one preceded by a common table expression for an outer `WHERE`.
     ///
     /// There is no fix.
     ///

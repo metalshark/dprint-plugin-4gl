@@ -361,6 +361,10 @@
                       "description": "Whether the recommended rules of `nursery` run when the rule is not set.",
                       "type": "boolean"
                     },
+                    "noOracleOnlySyntax": {
+                      "description": "Report Oracle-specific syntax.",
+                      "$ref": "#/properties/linter/definitions/rule"
+                    },
                     "noSqlServerOnlySyntax": {
                       "description": "Report SQL Server-only syntax.",
                       "$ref": "#/properties/linter/definitions/rule"
@@ -400,7 +404,7 @@
                       "$ref": "#/properties/linter/definitions/rule"
                     },
                     "noOpenEndedRead": {
-                      "description": "Disallow a read with no `TOP` and no `WHERE`. Recommended.",
+                      "description": "Disallow a read with no row limit and no `WHERE`. Recommended.",
                       "$ref": "#/properties/linter/definitions/rule"
                     },
                     "noOrAcrossColumns": {

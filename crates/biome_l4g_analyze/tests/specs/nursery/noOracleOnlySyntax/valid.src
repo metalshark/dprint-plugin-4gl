@@ -1,0 +1,4 @@
+# should not generate diagnostics
+Subprog SAMPLE
+Execsql From "S" Sql "select 'SYSDATE' from ORDERS where id = 1"
+End

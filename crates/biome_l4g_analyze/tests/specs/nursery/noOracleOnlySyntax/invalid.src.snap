@@ -1,0 +1,33 @@
+---
+source: crates/biome_l4g_analyze/tests/spec_test/mod.rs
+expression: invalid.src
+---
+# Input
+```src
+# should generate diagnostics
+Subprog SAMPLE
+For (Char A) From "O" Sql "select nvl(a, 0) from ORDERS where rownum <= 5" As [RES]
+Next
+End
+
+```
+
+# Diagnostics
+```
+invalid.src:3:1 lint/nursery/noOracleOnlySyntax ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+  i This SQL text uses Oracle-specific syntax.
+  
+    1 │ # should generate diagnostics
+    2 │ Subprog SAMPLE
+  > 3 │ For (Char A) From "O" Sql "select nvl(a, 0) from ORDERS where rownum <= 5" As [RES]
+      │ ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    4 │ Next
+    5 │ End
+  
+  i Check the database selected by From before using this statement on SQL Server.
+  
+  i This rule belongs to the nursery group, which means it is not yet stable and may change in the future. Visit https://biomejs.dev/linter/#nursery for more information.
+  
+
+```

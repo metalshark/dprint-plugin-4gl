@@ -1,0 +1,5 @@
+# should generate diagnostics
+Subprog SAMPLE
+For (Char A) From "O" Sql "select nvl(a, 0) from ORDERS where rownum <= 5" As [RES]
+Next
+End

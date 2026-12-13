@@ -61,7 +61,7 @@ impl Rule for NoUnassembledSql {
             .sql_with_tokens()
             .filter(|(s, _)| s.kind == ExecsqlKind::Execsql)
             .filter_map(|(s, tokens)| {
-                SqlView::new(&s.text, tokens)
+                SqlView::new(&s.text, tokens, s.dialect())
                     .unassembled(&s.tokens)
                     .map(|reason| (s.range, reason))
             })

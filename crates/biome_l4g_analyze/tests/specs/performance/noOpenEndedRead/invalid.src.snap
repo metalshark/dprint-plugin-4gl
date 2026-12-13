@@ -17,7 +17,7 @@ End
 ```
 invalid.src:5:1 lint/performance/noOpenEndedRead ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
 
-  ! This read has no TOP and no WHERE.
+  ! This read has no row limit and no WHERE.
   
     3 │ Local Char QUERY(300)
     4 │ QUERY = "select a from ORDERS"
@@ -28,7 +28,7 @@ invalid.src:5:1 lint/performance/noOpenEndedRead ━━━━━━━━━━�
   
   i The whole table can be returned.
   
-  i Add a WHERE and a TOP n, and page with the key.
+  i Filter the rows or use a row limit supported by the selected database.
   
 
 ```

@@ -419,6 +419,128 @@ mod lint_tests {
   }
 
   #[test]
+  fn sql_dialects_follow_each_from_selector() {
+    let req = request().with_only(vec!["performance/noFunctionOnColumn".into()]);
+    let mut text = String::from("Subprog SAMPLE(DB)\nValue Char DB\n");
+    for selector in ["\"3\"", "\"o\"", "\"O\"", "\"5\"", "\"s\"", "\"S\"", "DB"] {
+      text.push_str(&format!(
+        "For (Char A) From {selector} Sql \"select a from t where trunc(created_at)=trunc(sysdate)\" As [RES]\nNext\n"
+      ));
+    }
+    text.push_str("End\n");
+    let analysis = lint(&text, &req);
+    assert!(!analysis.has_errors);
+    assert_eq!(categories(&analysis), ["lint/performance/noFunctionOnColumn"; 4]);
+    for (d, expected) in analysis.diagnostics.iter().zip(["\"3\"", "\"o\"", "\"O\"", "DB"]) {
+      assert!(slice(&text, d.range.unwrap()).contains(expected));
+    }
+  }
+
+  #[test]
+  fn sql_dialect_regressions() {
+    for (db, query, rule, count) in [
+      (
+        "3",
+        "select a from t order by a fetch first 10 rows only",
+        "performance/noOpenEndedRead",
+        0,
+      ),
+      (
+        "O",
+        "select a from t order by a fetch first 10 rows only",
+        "performance/useSqlRowLimit",
+        0,
+      ),
+      (
+        "O",
+        "select a from t where rownum <= 10 order by a",
+        "performance/useSqlRowLimit",
+        0,
+      ),
+      (
+        "O",
+        "select a from t where a=q'[it's a select *]'",
+        "suspicious/noUnassembledSql",
+        0,
+      ),
+      (
+        "O",
+        "select a from t where a=q'[it's a select *]'",
+        "performance/noSqlSelectStar",
+        0,
+      ),
+      (
+        "O",
+        "select a from t where trunc(:p)=a",
+        "performance/noFunctionOnColumn",
+        0,
+      ),
+      (
+        "5",
+        "select a from t order by a offset 0 rows fetch next 10 rows only",
+        "performance/noOpenEndedRead",
+        0,
+      ),
+      (
+        "5",
+        "select a from t where b=1 order by a offset 0 rows",
+        "performance/useSqlRowLimit",
+        1,
+      ),
+      (
+        "S",
+        "select top (@n) * from t order by a",
+        "performance/noSqlSelectStar",
+        1,
+      ),
+      (
+        "S",
+        "select top (@n) * from t order by a",
+        "performance/useSqlRowLimit",
+        0,
+      ),
+      (
+        "5",
+        "select a from t where a like N'%x'",
+        "performance/noLeadingLikeWildcard",
+        1,
+      ),
+      (
+        "O",
+        "select a from t where a like q'[_x]'",
+        "performance/noLeadingLikeWildcard",
+        1,
+      ),
+      (
+        "O",
+        "select a from t where a like '_x'",
+        "performance/noLeadingLikeWildcard",
+        1,
+      ),
+      (
+        "5",
+        "with src as (select a from u where b=1) update ORDERS set a=(select max(a) from src)",
+        "correctness/useWhereOnUpdateDelete",
+        1,
+      ),
+      (
+        "5",
+        "update #tmp set a=1; update @tmp set b=2",
+        "security/noDirectX3Write",
+        0,
+      ),
+      ("5", "select NOLOCK_FLAG from t", "nursery/noSqlServerOnlySyntax", 0),
+      ("5", "select a from [Order Lines]", "nursery/noSqlServerOnlySyntax", 1),
+      ("O", "select nvl(a,0) from t", "nursery/noOracleOnlySyntax", 1),
+    ] {
+      let text = format!("Subprog SAMPLE\nExecsql From \"{db}\" Sql \"{query}\"\nEnd\n");
+      let result = lint(&text, &request().with_only(vec![rule.into()]));
+      assert!(!result.has_errors, "{query}");
+      assert_eq!(result.diagnostics.len(), count, "{query} {rule}");
+    }
+  }
+
+  #[test]
   fn direct_writes_after_custom_tables_and_reads() {
     let req = request().with_only(vec!["security/noDirectX3Write".into()]);
     let text = "Subprog SAMPLE\nLocal Char QUERY(300)\nQUERY = \"select ';'; update ZONE set a=1; update ORDERS set b=2; delete from ITEMS where id=1\"\nExecsql From \"5\" Sql QUERY\nEnd\n";

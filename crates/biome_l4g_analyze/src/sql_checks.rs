@@ -5,7 +5,7 @@
 //! is the word before an operator, a table is the name after `FROM`, `JOIN`, `UPDATE` or `INTO`. Each function says what
 //! it reads.
 
-use biome_l4g_semantic::sql::{SqlToken, SqlTokenKind, SqlTokens};
+use biome_l4g_semantic::sql::{self, SqlDialect, SqlToken, SqlTokenKind, SqlTokens};
 use biome_string_case::StrLikeExtension;
 use rustc_hash::FxHashSet;
 use std::ops::Range;
@@ -30,6 +30,18 @@ const COLUMN_FUNCTIONS: &[&str] = &[
     "DATEADD",
 ];
 
+const ORACLE_COLUMN_FUNCTIONS: &[&str] = &[
+    "TRUNC",
+    "NVL",
+    "NVL2",
+    "TO_CHAR",
+    "TO_DATE",
+    "TO_NUMBER",
+    "SUBSTR",
+    "INSTR",
+    "LENGTH",
+];
+
 /// Keywords that can follow a table name in a `FROM` or `JOIN`, and so are not its alias.
 const AFTER_TABLE_KEYWORDS: &[&str] = &[
     "WHERE", "ON", "JOIN", "INNER", "LEFT", "RIGHT", "FULL", "CROSS", "OUTER", "GROUP", "ORDER",
@@ -41,6 +53,7 @@ const AFTER_TABLE_KEYWORDS: &[&str] = &[
 pub(crate) struct SqlView<'a> {
     text: &'a str,
     toks: &'a [SqlToken],
+    dialect: SqlDialect,
 }
 
 /// What the `Unassembled` check found.
@@ -64,8 +77,12 @@ pub(crate) struct DirectWrite {
 }
 
 impl<'a> SqlView<'a> {
-    pub(crate) fn new(text: &'a str, toks: &'a [SqlToken]) -> Self {
-        Self { text, toks }
+    pub(crate) fn new(text: &'a str, toks: &'a [SqlToken], dialect: SqlDialect) -> Self {
+        Self {
+            text,
+            toks,
+            dialect,
+        }
     }
 
     fn kind(&self, i: usize) -> Option<SqlTokenKind> {
@@ -106,12 +123,10 @@ impl<'a> SqlView<'a> {
 
     /// A single assembled string may hold multiple statements.
     fn statements(self) -> impl Iterator<Item = Self> {
-        self.toks
-            .split(move |t| {
-                t.depth == 0 && t.kind == SqlTokenKind::Punct && t.text(self.text) == ";"
-            })
-            .filter(|tokens| !tokens.is_empty())
-            .map(move |tokens| Self::new(self.text, tokens))
+        sql::statements(self.text, self.toks).map(move |s| Self {
+            toks: sql::main_query(self.text, s),
+            ..self
+        })
     }
 
     fn branches(self) -> impl Iterator<Item = Self> {
@@ -122,9 +137,15 @@ impl<'a> SqlView<'a> {
                     && t.text(self.text).eq_ignore_ascii_case("UNION")
             })
             .map(move |tokens| {
-                let branch = Self::new(self.text, tokens);
+                let branch = Self {
+                    toks: tokens,
+                    ..self
+                };
                 if branch.first_is(&["ALL", "DISTINCT"]) {
-                    Self::new(self.text, &tokens[1..])
+                    Self {
+                        toks: &tokens[1..],
+                        ..self
+                    }
                 } else {
                     branch
                 }
@@ -135,18 +156,16 @@ impl<'a> SqlView<'a> {
         (0..self.toks.len()).filter(|&i| self.toks[i].depth == 0)
     }
 
-    /// The token after a numeric TOP clause, with or without parentheses.
     fn after_top(&self, i: usize) -> Option<usize> {
-        if !self.is_word(i, "TOP") {
+        sql::after_top(self.toks, self.text, i)
+    }
+
+    fn select_top(&self, i: usize) -> Option<usize> {
+        if !self.is_word(i, "SELECT") {
             return None;
         }
-        if self.kind(i + 1) == Some(SqlTokenKind::Number) {
-            return Some(i + 2);
-        }
-        (self.is_punct(i + 1, "(")
-            && self.kind(i + 2) == Some(SqlTokenKind::Number)
-            && self.is_punct(i + 3, ")"))
-        .then_some(i + 4)
+        let at = i + 1 + usize::from(self.is_word(i + 1, "DISTINCT") || self.is_word(i + 1, "ALL"));
+        self.after_top(at)
     }
 
     /// The statement is empty, holds no SQL word, or the tokeniser could not balance it.
@@ -215,7 +234,8 @@ impl<'a> SqlView<'a> {
     /// Only the first equals sign of each SET item assigns. A subquery can
     /// contain comparisons and WHERE clauses without ending the SET list.
     pub(crate) fn equals_null(&self) -> bool {
-        self.statements().any(|s| {
+        sql::statements(self.text, self.toks).any(|toks| {
+            let s = Self { toks, ..*self };
             let mut in_set = false;
             let mut assigning = false;
             (0..s.toks.len()).any(|i| {
@@ -285,7 +305,10 @@ impl<'a> SqlView<'a> {
     fn is_column_start(&self, i: usize) -> bool {
         self.is_name_part(i)
             && !self.is_word(i, "NULL")
-            && !(self.kind(i) == Some(SqlTokenKind::Word) && self.text_at(i).starts_with('@'))
+            && !(self.dialect != SqlDialect::SqlServer
+                && (self.is_word(i, "SYSDATE") || self.is_word(i, "SYSTIMESTAMP")))
+            && !(self.kind(i) == Some(SqlTokenKind::Word)
+                && self.text_at(i).starts_with(['@', ':']))
     }
 
     fn column_end(&self, start: usize, end: usize) -> usize {
@@ -300,7 +323,9 @@ impl<'a> SqlView<'a> {
         self.where_ranges().any(|range| {
             self.query_indices(range.clone()).any(|i| {
                 if !self.is_punct(i + 1, "(")
-                    || !COLUMN_FUNCTIONS.iter().any(|f| self.is_word(i, f))
+                    || !(COLUMN_FUNCTIONS.iter().any(|f| self.is_word(i, f))
+                        || self.dialect != SqlDialect::SqlServer
+                            && ORACLE_COLUMN_FUNCTIONS.iter().any(|f| self.is_word(i, f)))
                 {
                     return false;
                 }
@@ -338,12 +363,20 @@ impl<'a> SqlView<'a> {
         })
     }
 
-    /// `LIKE` followed by a string that starts with `%`.
     pub(crate) fn leading_like_wildcard(&self) -> bool {
         (0..self.toks.len()).any(|i| {
-            self.is_word(i, "LIKE")
-                && self.kind(i + 1) == Some(SqlTokenKind::String)
-                && self.text_at(i + 1).starts_with("'%")
+            if !self.is_word(i, "LIKE") || self.kind(i + 1) != Some(SqlTokenKind::String) {
+                return false;
+            }
+            let literal = self.text_at(i + 1).trim_start_matches(['n', 'N']);
+            let Some((prefix, contents)) = literal.split_once('\'') else {
+                return false;
+            };
+            let mut chars = contents.chars();
+            if !prefix.is_empty() {
+                chars.next();
+            }
+            matches!(chars.next(), Some('%' | '_'))
         })
     }
 
@@ -384,17 +417,7 @@ impl<'a> SqlView<'a> {
     }
 
     fn identifier(&self, i: usize) -> &'a str {
-        let text = self.text_at(i);
-        match self.kind(i) {
-            Some(SqlTokenKind::BracketIdent) => {
-                text.strip_prefix('[').and_then(|s| s.strip_suffix(']'))
-            }
-            Some(SqlTokenKind::QuotedIdent) => {
-                text.strip_prefix('"').and_then(|s| s.strip_suffix('"'))
-            }
-            _ => None,
-        }
-        .unwrap_or(text)
+        self.toks.get(i).map_or("", |t| t.identifier(self.text))
     }
 
     fn is_word_operator(&self, i: usize) -> bool {
@@ -430,26 +453,57 @@ impl<'a> SqlView<'a> {
         })
     }
 
-    pub(crate) fn order_by_without_limit(&self) -> bool {
+    // ROWNUM comparisons within grouped predicates count, but a nested
+    // SELECT's ROWNUM cannot limit the outer result.
+    fn rownum_bound(&self) -> bool {
+        self.where_ranges().any(|range| {
+            self.toks[range.start - 1].depth == 0
+                && self.query_indices(range).any(|i| {
+                    self.is_word(i, "ROWNUM")
+                        && (self.is_punct(i + 1, "=")
+                            || (self.is_punct(i + 1, "<") && !self.is_punct(i + 2, ">"))
+                            || (i > 0 && self.is_punct(i - 1, ">"))
+                            || (i > 1 && self.is_punct(i - 2, ">") && self.is_punct(i - 1, "=")))
+                })
+        })
+    }
+
+    // FETCH limits the compound result. TOP and ROWNUM apply to one branch.
+    // OFFSET alone only skips rows.
+    fn unbounded(&self, ordered_only: bool) -> bool {
         self.statements().any(|s| {
             let mut ordered = false;
-            // OFFSET/FETCH applies to the result, TOP only to one SELECT.
-            let mut unlimited = false;
+            let mut unbounded = false;
             for branch in s.branches() {
-                let mut top = false;
+                let mut bounded = false;
+                let mut has_where = false;
                 for i in branch.outer() {
-                    if branch.is_word(i, "OFFSET")
-                        || (branch.is_word(i, "FETCH") && branch.is_word(i + 1, "NEXT"))
+                    if branch.is_word(i, "FETCH")
+                        && (branch.is_word(i + 1, "FIRST") || branch.is_word(i + 1, "NEXT"))
                     {
                         return false;
                     }
-                    top |= branch.after_top(i).is_some();
-                    ordered |= branch.is_word(i, "ORDER") && branch.is_word(i + 1, "BY");
+                    if branch.is_word(i, "WHERE") {
+                        has_where = true;
+                    }
+                    if branch.is_word(i, "ORDER") && branch.is_word(i + 1, "BY") {
+                        ordered = true;
+                    }
+                    bounded |=
+                        branch.dialect != SqlDialect::Oracle && branch.select_top(i).is_some();
                 }
-                unlimited |= !top;
+                if !bounded && has_where {
+                    bounded = !ordered_only
+                        || (branch.dialect != SqlDialect::SqlServer && branch.rownum_bound());
+                }
+                unbounded |= !bounded && (ordered_only || branch.is_word(0, "SELECT"));
             }
-            ordered && unlimited
+            unbounded && (!ordered_only || ordered)
         })
+    }
+
+    pub(crate) fn order_by_without_limit(&self) -> bool {
+        self.unbounded(true)
     }
 
     /// `NOT IN (SELECT`.
@@ -462,14 +516,8 @@ impl<'a> SqlView<'a> {
         })
     }
 
-    /// A `SELECT` with no `TOP n` and no `WHERE`.
     pub(crate) fn open_ended_read(&self) -> bool {
-        self.statements().flat_map(Self::branches).any(|s| {
-            s.is_word(0, "SELECT")
-                && !s
-                    .outer()
-                    .any(|i| s.after_top(i).is_some() || s.is_word(i, "WHERE"))
-        })
+        self.unbounded(false)
     }
 
     fn subquery_end(&self, open: usize) -> Option<usize> {
@@ -545,24 +593,10 @@ impl<'a> SqlView<'a> {
         self.statements().filter_map(|s| s.direct_write())
     }
 
-    /// A statement that starts with `INSERT INTO`, `UPDATE`, `DELETE FROM` or `DELETE` and the table it names.
-    ///
-    /// A table named by a placeholder is not a table name and is not reported.
     fn direct_write(&self) -> Option<DirectWrite> {
-        let at = if self.is_word(0, "INSERT") && self.is_word(1, "INTO") {
-            2
-        } else if self.is_word(0, "UPDATE") {
-            1
-        } else if self.is_word(0, "DELETE") {
-            if self.is_word(1, "FROM") { 2 } else { 1 }
-        } else {
-            return None;
-        };
-        if !self.is_name_part(at) {
-            return None;
-        }
-        let last = self.column_end(at, self.toks.len()) - 1;
-        if self.kind(last) == Some(SqlTokenKind::Placeholder) {
+        let target = sql::write_target(self.toks, self.text)?;
+        let table = target.identifier(self.text);
+        if target.kind == SqlTokenKind::Placeholder || table.starts_with(['#', '@']) {
             return None;
         }
         let audit_referenced = (0..self.toks.len()).any(|i| {
@@ -577,7 +611,7 @@ impl<'a> SqlView<'a> {
             })
         });
         Some(DirectWrite {
-            table: self.identifier(last).to_ascii_uppercase(),
+            table: table.to_ascii_uppercase(),
             audit_referenced,
         })
     }
@@ -596,28 +630,48 @@ impl<'a> SqlView<'a> {
         })
     }
 
-    /// T-SQL features another database may lack: `TOP n`, `GETDATE(`, `ISNULL(`, `NOLOCK`, `SCOPE_IDENTITY`,
-    /// `TRY_CONVERT`, `IIF(`, a bracketed name, a `#` temporary table.
     pub(crate) fn server_only_syntax(&self) -> bool {
-        if (0..self.toks.len()).any(|i| self.after_top(i).is_some()) {
-            return true;
-        }
         (0..self.toks.len()).any(|i| match self.kind(i) {
-            Some(SqlTokenKind::BracketIdent) => {
-                let inner = self
-                    .text_at(i)
-                    .trim_start_matches('[')
-                    .trim_end_matches(']');
-                !inner.is_empty() && inner.chars().all(|c| c.is_alphanumeric() || c == '_')
-            }
+            Some(SqlTokenKind::BracketIdent) => true,
             Some(SqlTokenKind::Word) => {
-                let word = self.text_at(i).to_ascii_uppercase();
-                word.starts_with('#') && word.len() > 1
-                    || word.contains("NOLOCK")
-                    || word.starts_with("SCOPE_IDENTITY")
-                    || word.starts_with("TRY_CONVERT")
-                    || ((word == "GETDATE" || word == "ISNULL" || word == "IIF")
-                        && self.is_punct(i + 1, "("))
+                let word = self.text_at(i);
+                (word.starts_with('#') && word.len() > 1)
+                    || self.after_top(i).is_some()
+                    || (self.is_word(i, "NOLOCK")
+                        && i > 0
+                        && (self.is_punct(i - 1, "(") || self.is_punct(i - 1, ",")))
+                    || (self.is_punct(i + 1, "(")
+                        && ["GETDATE", "ISNULL", "IIF", "SCOPE_IDENTITY", "TRY_CONVERT"]
+                            .iter()
+                            .any(|f| word.eq_ignore_ascii_case(f)))
+            }
+            _ => false,
+        })
+    }
+
+    pub(crate) fn oracle_only_syntax(&self) -> bool {
+        (0..self.toks.len()).any(|i| match self.kind(i) {
+            Some(SqlTokenKind::String) => self
+                .text_at(i)
+                .trim_start_matches(['N', 'n'])
+                .starts_with(['q', 'Q']),
+            Some(SqlTokenKind::Word) => {
+                self.is_word(i, "ROWNUM")
+                    || self.is_word(i, "SYSDATE")
+                    || (self.is_word(i, "CONNECT") && self.is_word(i + 1, "BY"))
+                    || (self.is_punct(i + 1, "(")
+                        && [
+                            "NVL",
+                            "NVL2",
+                            "DECODE",
+                            "TO_CHAR",
+                            "TO_DATE",
+                            "TO_NUMBER",
+                            "TRUNC",
+                            "SUBSTR",
+                        ]
+                        .iter()
+                        .any(|f| self.is_word(i, f)))
             }
             _ => false,
         })
@@ -632,7 +686,7 @@ mod tests {
     fn check<T>(sql: &str, f: impl Fn(&SqlView, &SqlTokens) -> T) -> T {
         let tokens = tokenize(sql);
         let code = tokens.significant();
-        let view = SqlView::new(sql, &code);
+        let view = SqlView::new(sql, &code, SqlDialect::Unknown);
         f(&view, &tokens)
     }
 
@@ -705,6 +759,34 @@ mod tests {
     }
 
     #[test]
+    fn row_limits_respect_query_scope() {
+        for (sql, needs_limit) in [
+            ("select a from t where (rownum <= :n) order by a", false),
+            ("select a from t where 10 >= rownum order by a", false),
+            ("select a from t where rownum <> 3 order by a", true),
+            (
+                "select a from t where exists (select b from u where rownum=1) order by a",
+                true,
+            ),
+            (
+                "select a from t union all select a from u order by a fetch first 3 rows only",
+                false,
+            ),
+            ("select top (@n + 1) * from t order by a", false),
+        ] {
+            assert_eq!(
+                check(sql, |v, _| v.order_by_without_limit()),
+                needs_limit,
+                "{sql}"
+            );
+        }
+        assert!(check(
+            "with c as (select a from t where b=null) select a from c",
+            |v, _| v.equals_null()
+        ));
+    }
+
+    #[test]
     fn column_checks_understand_delimited_names_and_constants() {
         for (clause, expected) in [
             ("[A]=1 or [B]=2", true),
@@ -772,7 +854,7 @@ mod tests {
             ),
             (
                 "select a from t union select a from u order by a offset 1 rows",
-                false,
+                true,
             ),
             (
                 "select top 1 a from t where exists (select b from u union select c from v) order by a",
