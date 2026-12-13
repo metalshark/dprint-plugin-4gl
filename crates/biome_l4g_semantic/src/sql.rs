@@ -289,10 +289,18 @@ pub struct SqlFacts {
     pub unresolved: bool,
 }
 
-fn word_is(tokens: &[SqlToken], text: &str, index: usize, word: &str) -> bool {
-    tokens
-        .get(index)
-        .is_some_and(|t| t.kind == SqlTokenKind::Word && t.text(text).eq_ignore_ascii_case(word))
+/// Match an unquoted SQL word, ignoring ASCII case. Most candidates can be
+/// rejected by byte length before looking at the source.
+#[inline]
+pub fn word_is(tokens: &[SqlToken], text: &str, index: usize, word: &str) -> bool {
+    tokens.get(index).is_some_and(|t| {
+        t.kind == SqlTokenKind::Word
+            && t.range.len() == word.len()
+            && text
+                .as_bytes()
+                .get(t.range.clone())
+                .is_some_and(|bytes| bytes.eq_ignore_ascii_case(word.as_bytes()))
+    })
 }
 
 /// Split significant tokens on outer semicolons.
@@ -322,10 +330,12 @@ pub fn main_query<'a>(text: &str, s: &'a [SqlToken]) -> &'a [SqlToken] {
     }
 }
 
-fn punct(tokens: &[SqlToken], text: &str, i: usize, p: &str) -> bool {
-    tokens
-        .get(i)
-        .is_some_and(|t| t.kind == SqlTokenKind::Punct && t.text(text) == p)
+/// Match punctuation at a token index.
+#[inline]
+pub fn punct(tokens: &[SqlToken], text: &str, i: usize, p: &str) -> bool {
+    tokens.get(i).is_some_and(|t| {
+        t.kind == SqlTokenKind::Punct && text.as_bytes().get(t.range.clone()) == Some(p.as_bytes())
+    })
 }
 
 /// Skip a numeric TOP or a parenthesised expression, plus optional PERCENT and WITH TIES.
