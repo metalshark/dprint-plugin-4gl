@@ -117,6 +117,23 @@ impl<'a> SqlView<'a> {
             .map(|tokens| Self::new(self.text, tokens))
     }
 
+    fn branches(self) -> impl Iterator<Item = Self> {
+        self.toks
+            .split(move |t| {
+                t.depth == 0
+                    && t.kind == SqlTokenKind::Word
+                    && t.text(self.text).eq_ignore_ascii_case("UNION")
+            })
+            .map(move |tokens| {
+                let branch = Self::new(self.text, tokens);
+                if branch.first_is(&["ALL", "DISTINCT"]) {
+                    Self::new(self.text, &tokens[1..])
+                } else {
+                    branch
+                }
+            })
+    }
+
     fn outer(&self) -> impl Iterator<Item = usize> + '_ {
         (0..self.toks.len()).filter(|&i| self.toks[i].depth == 0)
     }
@@ -268,6 +285,12 @@ impl<'a> SqlView<'a> {
             })
     }
 
+    fn is_column_start(&self, i: usize) -> bool {
+        self.is_name_part(i)
+            && !self.is_word(i, "NULL")
+            && !(self.kind(i) == Some(SqlTokenKind::Word) && self.text_at(i).starts_with('@'))
+    }
+
     fn column_end(&self, start: usize, end: usize) -> usize {
         let mut at = start + 1;
         while at + 1 < end && self.is_punct(at, ".") && self.is_name_part(at + 1) {
@@ -307,7 +330,7 @@ impl<'a> SqlView<'a> {
                     }
                     start = sep + 1;
                 }
-                if !self.is_name_part(start) || self.is_word(start, "NULL") {
+                if !self.is_column_start(start) {
                     return false;
                 }
                 let at = self.column_end(start, range.end);
@@ -331,8 +354,8 @@ impl<'a> SqlView<'a> {
     fn operand_before_operator(&self, range: Range<usize>) -> Option<Range<usize>> {
         let mut i = range.start;
         while i < range.end {
-            if !self.is_name_part(i) {
-                i += 1;
+            if !self.is_column_start(i) {
+                i = self.subquery_end(i).unwrap_or(i) + 1;
                 continue;
             }
             let op = self.column_end(i, range.end);
@@ -413,16 +436,22 @@ impl<'a> SqlView<'a> {
     pub(crate) fn order_by_without_limit(&self) -> bool {
         self.statements().any(|s| {
             let mut ordered = false;
-            for i in s.outer() {
-                if s.after_top(i).is_some()
-                    || s.is_word(i, "OFFSET")
-                    || (s.is_word(i, "FETCH") && s.is_word(i + 1, "NEXT"))
-                {
-                    return false;
+            // OFFSET/FETCH applies to the result, TOP only to one SELECT.
+            let mut unlimited = false;
+            for branch in s.branches() {
+                let mut top = false;
+                for i in branch.outer() {
+                    if branch.is_word(i, "OFFSET")
+                        || (branch.is_word(i, "FETCH") && branch.is_word(i + 1, "NEXT"))
+                    {
+                        return false;
+                    }
+                    top |= branch.after_top(i).is_some();
+                    ordered |= branch.is_word(i, "ORDER") && branch.is_word(i + 1, "BY");
                 }
-                ordered |= s.is_word(i, "ORDER") && s.is_word(i + 1, "BY");
+                unlimited |= !top;
             }
-            ordered
+            ordered && unlimited
         })
     }
 
@@ -438,12 +467,24 @@ impl<'a> SqlView<'a> {
 
     /// A `SELECT` with no `TOP n` and no `WHERE`.
     pub(crate) fn open_ended_read(&self) -> bool {
-        self.statements().any(|s| {
+        self.statements().flat_map(Self::branches).any(|s| {
             s.is_word(0, "SELECT")
                 && !s
                     .outer()
                     .any(|i| s.after_top(i).is_some() || s.is_word(i, "WHERE"))
         })
+    }
+
+    fn subquery_end(&self, open: usize) -> Option<usize> {
+        if !self.is_punct(open, "(") || !self.is_word(open + 1, "SELECT") {
+            return None;
+        }
+        let depth = self.toks[open].depth + 1;
+        Some(
+            (open + 2..self.toks.len())
+                .find(|&i| self.toks[i].depth == depth && self.is_punct(i, ")"))
+                .unwrap_or(self.toks.len()),
+        )
     }
 
     /// The first alias a subquery uses that it neither declares nor names as a table, upper case.
@@ -454,22 +495,9 @@ impl<'a> SqlView<'a> {
     pub(crate) fn correlated_alias(&self) -> Option<String> {
         let n = self.toks.len();
         for open in 0..n {
-            if !(self.is_punct(open, "(") && self.is_word(open + 1, "SELECT")) {
+            let Some(close) = self.subquery_end(open) else {
                 continue;
-            }
-            let mut depth = 0i32;
-            let mut close = n;
-            for i in open..n {
-                if self.is_punct(i, "(") {
-                    depth += 1;
-                } else if self.is_punct(i, ")") {
-                    depth -= 1;
-                    if depth == 0 {
-                        close = i;
-                        break;
-                    }
-                }
-            }
+            };
             let mut defined: Vec<String> = Vec::new();
             let mut tables: Vec<String> = Vec::new();
             for i in open..close {
@@ -533,9 +561,7 @@ impl<'a> SqlView<'a> {
     }
 
     fn part_name(&self, i: usize) -> String {
-        self.text_at(i)
-            .trim_matches(|c| matches!(c, '[' | ']' | '"'))
-            .to_ascii_uppercase()
+        self.identifier(i).to_ascii_uppercase()
     }
 
     /// A statement that starts with `INSERT INTO`, `UPDATE`, `DELETE FROM` or `DELETE` and the table it names.
@@ -761,6 +787,86 @@ mod tests {
                 "{expr}"
             );
         }
+    }
+
+    #[test]
+    fn union_branches_do_not_share_filters_or_limits() {
+        for sql in [
+            "select a from t where b=1 union all select a from u",
+            "select a from t union select top 2 a from u",
+            "select top (1) a from t union all select a from u order by a",
+        ] {
+            assert!(check(sql, |v, _| v.open_ended_read()), "{sql}");
+        }
+        for (sql, expected) in [
+            (
+                "select top 1 a from t union all select a from u order by a",
+                true,
+            ),
+            (
+                "select a from t union select top 1 a from u order by a",
+                true,
+            ),
+            (
+                "select top 1 a from t union all select top 2 a from u order by a",
+                false,
+            ),
+            (
+                "select a from t union select a from u order by a offset 1 rows",
+                false,
+            ),
+            (
+                "select top 1 a from t where exists (select b from u union select c from v) order by a",
+                false,
+            ),
+        ] {
+            assert_eq!(
+                check(sql, |v, _| v.order_by_without_limit()),
+                expected,
+                "{sql}"
+            );
+        }
+        assert!(!check(
+            "select a from t where a=1 union all select top 1 a from u",
+            |v, _| v.open_ended_read()
+        ));
+    }
+
+    #[test]
+    fn nested_predicates_belong_to_their_own_query() {
+        for (clause, expected) in [
+            ("exists (select 1 from u where b=1) or a=1", false),
+            ("a=1 or exists (select 1 from u where b=1)", false),
+            ("exists (select 1 from u where b=1 or c=2) or a=1", true),
+            ("exists (select 1 from u where b=1) and c=1 or a=1", true),
+            ("(a=1) or (b=2)", true),
+        ] {
+            assert_eq!(
+                check(&format!("select a from t where {clause}"), |v, _| v
+                    .or_across_columns()),
+                expected,
+                "{clause}"
+            );
+        }
+    }
+
+    #[test]
+    fn parameters_are_not_column_references() {
+        for (expr, expected) in [
+            ("YEAR(@p)", false),
+            ("YEAR([@p])", true),
+            ("YEAR(t.created)", true),
+            ("DATEADD(day, 1, @start)", false),
+        ] {
+            assert_eq!(
+                check(&format!("select a from t where {expr}=1"), |v, _| v
+                    .function_on_column_in_where()),
+                expected,
+                "{expr}"
+            );
+        }
+        assert!(!check("select a from t where a=1 or @p=1", |v, _| v
+            .or_across_columns()));
     }
 
     #[test]
