@@ -15,9 +15,6 @@ declare_lint_rule! {
     /// default schema written in front of a table (`X3.table`) and every name of the `folderNames` option, which is empty
     /// by default.
     ///
-    /// The SQL text is assembled from the literal pieces of the statement and, when it names a variable, every
-    /// assignment to that variable before the statement in the same unit, from the last one that sets it afresh.
-    ///
     /// There is no fix.
     ///
     /// ## Examples
@@ -80,10 +77,8 @@ impl Rule for NoHardCodedSchema {
     type Options = NoHardCodedSchemaOptions;
 
     fn run(ctx: &RuleContext<Self>) -> Self::Signals {
-        let names: Vec<&str> = ctx.options().folder_names.iter().map(|n| &**n).collect();
-        sql_findings(ctx.model(), |_, view| {
-            view.default_schema_prefix() || view.names_used(&names).is_some()
-        })
+        let names = &ctx.options().folder_names;
+        sql_findings(ctx.model(), |_, view| view.hard_coded_schema(names))
     }
 
     fn diagnostic(_: &RuleContext<Self>, range: &Self::State) -> Option<RuleDiagnostic> {

@@ -419,6 +419,14 @@ mod lint_tests {
   }
 
   #[test]
+  fn direct_writes_after_custom_tables_and_reads() {
+    let req = request().with_only(vec!["security/noDirectX3Write".into()]);
+    let text = "Subprog SAMPLE\nLocal Char QUERY(300)\nQUERY = \"select ';'; update ZONE set a=1; update ORDERS set b=2; delete from ITEMS where id=1\"\nExecsql From \"5\" Sql QUERY\nEnd\n";
+    let analysis = lint(text, &req);
+    assert_eq!(categories(&analysis), ["lint/security/noDirectX3Write"; 2]);
+  }
+
+  #[test]
   fn whole_file_syntax_limits_preserve_error_state() {
     let text = "Subprog A(\n".repeat(10);
     let syntax = request().with_categories(vec![AnalysisCategory::Syntax]);
