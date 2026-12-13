@@ -165,6 +165,15 @@ pub(crate) fn placed_comments<'a>(
     token: &L4gSyntaxToken,
     leading: bool,
 ) -> Vec<&'a SourceComment<L4gLanguage>> {
+    // Most token sides have no comment. Avoid walking ancestors to find an empty placement.
+    let has_comments = if leading {
+        token.has_leading_comments()
+    } else {
+        token.has_trailing_comments()
+    };
+    if !has_comments {
+        return Vec::new();
+    }
     let Some((node, own)) = L4gCommentStyle::anchor(token, leading) else {
         return Vec::new();
     };

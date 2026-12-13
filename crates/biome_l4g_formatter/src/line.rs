@@ -198,7 +198,7 @@ fn comment_positions(comments: &L4gComments, tokens: &[L4gSyntaxToken]) -> Vec<u
                 .map(|_| i + 1),
         );
     }
-    at.sort_unstable();
+    // Trailing comments at i and leading comments at i + 1 share the same position.
     at
 }
 
@@ -244,7 +244,9 @@ pub(crate) fn plan_line(
                 .iter()
                 .any(|c| in_range(usize::from(c.piece().text_range().start())))
     };
-    if let Some(cut) = tokens.iter().skip(1).position(region_at).map(|i| i + 1) {
+    if !facts.verbatim.is_empty()
+        && let Some(cut) = tokens.iter().skip(1).position(region_at).map(|i| i + 1)
+    {
         after = Some(tokens[cut].clone());
         tokens.truncate(cut);
     }
