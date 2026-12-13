@@ -132,39 +132,18 @@ fn tokenize_for(text: &str, dialect: SqlDialect) -> SqlTokens {
             let end = rest.find('\n').map_or(text.len(), |n| i + n);
             (SqlTokenKind::Comment, end)
         } else if rest.starts_with("/*") {
-            // T-SQL block comments nest.
-            let mut level = 1usize;
-            let mut j = i + 2;
-            let mut closed = false;
-            while j < bytes.len() {
-                if dialect != SqlDialect::Oracle && text[j..].starts_with("/*") {
-                    level += 1;
-                    j += 2;
-                } else if text[j..].starts_with("*/") {
-                    level -= 1;
-                    j += 2;
-                    if level == 0 {
-                        closed = true;
-                        break;
-                    }
-                } else {
-                    j += text[j..].chars().next().map_or(1, char::len_utf8);
-                }
-            }
+            let (end, closed) = scan_comment(bytes, i, dialect != SqlDialect::Oracle);
             balanced &= closed;
-            (SqlTokenKind::Comment, j.min(text.len()))
-        } else if c == '\'' {
-            let (end, closed) = scan_quoted(text, i, '\'');
+            (SqlTokenKind::Comment, end)
+        } else if matches!(c, '\'' | '"' | '[') {
+            let (kind, close) = match c {
+                '\'' => (SqlTokenKind::String, b'\''),
+                '"' => (SqlTokenKind::QuotedIdent, b'"'),
+                _ => (SqlTokenKind::BracketIdent, b']'),
+            };
+            let (end, closed) = scan_delimited(bytes, i, close);
             balanced &= closed;
-            (SqlTokenKind::String, end)
-        } else if c == '"' {
-            let (end, closed) = scan_quoted(text, i, '"');
-            balanced &= closed;
-            (SqlTokenKind::QuotedIdent, end)
-        } else if c == '[' {
-            let (end, closed) = scan_bracket(text, i);
-            balanced &= closed;
-            (SqlTokenKind::BracketIdent, end)
+            (kind, end)
         } else if c.is_ascii_digit() {
             let mut j = i;
             while j < bytes.len() && (bytes[j].is_ascii_alphanumeric() || bytes[j] == b'.') {
@@ -184,7 +163,7 @@ fn tokenize_for(text: &str, dialect: SqlDialect) -> SqlTokens {
             }
             let word = &text[i..j];
             if bytes.get(j) == Some(&b'\'') && word.eq_ignore_ascii_case("N") {
-                let (end, closed) = scan_quoted(text, j, '\'');
+                let (end, closed) = scan_delimited(bytes, j, b'\'');
                 balanced &= closed;
                 (SqlTokenKind::String, end)
             } else if dialect != SqlDialect::SqlServer
@@ -242,34 +221,42 @@ fn alternative_quote_end(body: &str) -> Option<usize> {
     })
 }
 
-/// The end of a string that starts at `start` with `quote`, doubling the quote to escape it, and whether it closed.
-fn scan_quoted(text: &str, start: usize, quote: char) -> (usize, bool) {
-    let mut chars = text[start + 1..].char_indices().peekable();
-    while let Some((offset, c)) = chars.next() {
-        if c == quote {
-            if chars.peek().is_some_and(|(_, next)| *next == quote) {
-                chars.next();
+/// T-SQL block comments nest. ASCII delimiters cannot occur inside a UTF-8 character.
+fn scan_comment(bytes: &[u8], start: usize, nested: bool) -> (usize, bool) {
+    let mut level = 1usize;
+    let mut i = start + 2;
+    while i + 1 < bytes.len() {
+        match (bytes[i], bytes[i + 1]) {
+            (b'/', b'*') if nested => level += 1,
+            (b'*', b'/') => {
+                level -= 1;
+                if level == 0 {
+                    return (i + 2, true);
+                }
+            }
+            _ => {
+                i += 1;
                 continue;
             }
-            return (start + 1 + offset + 1, true);
         }
+        i += 2;
     }
-    (text.len(), false)
+    (bytes.len(), false)
 }
 
-/// The end of a bracketed name, where `]]` is a `]`.
-fn scan_bracket(text: &str, start: usize) -> (usize, bool) {
-    let mut chars = text[start + 1..].char_indices().peekable();
-    while let Some((offset, c)) = chars.next() {
-        if c == ']' {
-            if chars.peek().is_some_and(|(_, next)| *next == ']') {
-                chars.next();
-                continue;
+/// Strings, quoted identifiers and bracketed names escape the closing byte by doubling it.
+fn scan_delimited(bytes: &[u8], start: usize, close: u8) -> (usize, bool) {
+    let mut i = start + 1;
+    while let Some(&byte) = bytes.get(i) {
+        i += 1;
+        if byte == close {
+            if bytes.get(i) != Some(&close) {
+                return (i, true);
             }
-            return (start + 1 + offset + 1, true);
+            i += 1;
         }
     }
-    (text.len(), false)
+    (bytes.len(), false)
 }
 
 /// What the text does to tables.
@@ -552,6 +539,27 @@ mod tests {
         let sql = "select 1 /* outer /* inner */ 2";
         assert!(tokenize_for(sql, SqlDialect::Oracle).balanced);
         assert!(!tokenize_for(sql, SqlDialect::SqlServer).balanced);
+    }
+
+    #[test]
+    fn escaped_sql_delimiters_keep_utf8_token_boundaries() {
+        for raw in [
+            "'é''猫'",
+            "N'🙂''é'",
+            "\"猫\"\"é\"",
+            "[é]]猫]",
+            "/*é/*🙂*/猫*/",
+        ] {
+            let text = format!("{raw},x");
+            let tokens = tokenize_for(&text, SqlDialect::SqlServer);
+            assert!(tokens.balanced, "{text}");
+            assert_eq!(tokens.tokens[0].text(&text), raw);
+            assert_eq!(tokens.tokens[1].text(&text), ",");
+            let open = &raw[..raw.len() - 1];
+            let incomplete = tokenize_for(open, SqlDialect::SqlServer);
+            assert!(!incomplete.balanced, "{open}");
+            assert_eq!(incomplete.tokens[0].text(open), open);
+        }
     }
 
     #[test]
