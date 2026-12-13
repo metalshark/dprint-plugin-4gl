@@ -311,7 +311,7 @@ fn lint_selected(
             return None;
           }
           let mut converted =
-            Diagnostic::new(Severity::Error, message(&PrintDescription(diagnostic).to_string())).with_category("parse");
+            Diagnostic::new(Severity::Error, message(PrintDescription(diagnostic).to_string())).with_category("parse");
           converted.range = range;
           Some(converted)
         })
